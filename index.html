@@ -687,13 +687,13 @@ function buyItemForHero(hero, itemId) {
     if (item.isBoot) {
         let hasOtherBoot = hero.inventory.some(id => ITEM_DB[id] && ITEM_DB[id].isBoot && id !== itemId);
         if (hasOtherBoot) {
-            triggerAnnouncement('身上只能穿戴一雙鞋子！', '#ff4444');
-            return;
+            if (hero.isPlayer) triggerAnnouncement('身上只能穿戴一雙鞋子！', '#ff4444');
+            return false;
         }
     }
 
     let cost = getEffectiveBuyPrice(hero, item);
-    if (hero.gold < cost) return;
+    if (hero.gold < cost) return false;
 
     let tempInv = [...hero.inventory];
     if (item.recipe) {
@@ -703,18 +703,21 @@ function buyItemForHero(hero, itemId) {
         });
     }
     if (tempInv.length >= 6) {
-        triggerAnnouncement('裝備欄已滿 (最多6件)！', '#ff4444');
-        return;
+        if (hero.isPlayer) triggerAnnouncement('裝備欄已滿 (最多6件)！', '#ff4444');
+        return false;
     }
 
     hero.gold -= cost;
     tempInv.push(itemId);
     hero.inventory = tempInv;
     hero.recalculateEquipmentStats();
-    if (preorderedItemId === itemId) preorderedItemId = null;
-    updateTopScopeUI();
-    updateQuickBuyButton();
-    renderShopModal();
+    if (hero.isPlayer) {
+        if (preorderedItemId === itemId) preorderedItemId = null;
+        updateTopScopeUI();
+        updateQuickBuyButton();
+        renderShopModal();
+    }
+    return true;
 }
 
 function sellItemForHero(hero, slotIndex) {
@@ -725,9 +728,64 @@ function sellItemForHero(hero, slotIndex) {
     hero.gold += refund;
     hero.inventory.splice(slotIndex, 1);
     hero.recalculateEquipmentStats();
-    updateTopScopeUI();
-    updateQuickBuyButton();
-    renderShopModal();
+    if (hero.isPlayer) {
+        updateTopScopeUI();
+        updateQuickBuyButton();
+        renderShopModal();
+    }
+}
+
+function getAiBuildPlan(role) {
+    if (role === 'mage') {
+        return ['boots', 'magic_book', 'orb', 'devil_smile', 'burst_staff', 'lich_crown'];
+    }
+    if (role === 'tank') {
+        return ['boots', 'cloth_armor', 'magic_gloves', 'life_pendant', 'aegis_shield', 'druid_armor'];
+    }
+    if (role === 'assassin') {
+        return ['boots', 'short_sword', 'gladiator_spear', 'piercing_spear', 'muramasa', 'nirvana_blade'];
+    }
+    return ['boots', 'short_sword', 'dagger', 'dragon_bone_sword', 'saint_sword', 'king_of_swords'];
+}
+
+function runAiShopping(aiEntity) {
+    if (!aiEntity || !aiEntity.alive || aiEntity.isPlayer) return;
+    let plan = getAiBuildPlan(aiEntity.heroData.role);
+
+    for (let i = 0; i < 3; i++) {
+        let nextTargetId = plan.find(id => !aiEntity.inventory.includes(id));
+        if (!nextTargetId) {
+            let fallbackList = ['king_of_swords', 'lich_crown', 'aegis_shield', 'nirvana_blade'];
+            let fbId = fallbackList.find(id => !aiEntity.inventory.includes(id));
+            if (fbId && aiEntity.inventory.length < 6 && aiEntity.gold >= ITEM_DB[fbId].price) {
+                buyItemForHero(aiEntity, fbId);
+            }
+            break;
+        }
+
+        let targetItem = ITEM_DB[nextTargetId];
+        if (!targetItem) break;
+
+        let effCost = getEffectiveBuyPrice(aiEntity, targetItem);
+        if (aiEntity.gold >= effCost && aiEntity.inventory.length < 6) {
+            if (!buyItemForHero(aiEntity, nextTargetId)) break;
+            continue;
+        }
+
+        let subItems = getRecommendedSubItems(aiEntity, targetItem);
+        let boughtSub = false;
+        for (let sub of subItems) {
+            if (sub.isBoot && aiEntity.inventory.some(id => ITEM_DB[id] && ITEM_DB[id].isBoot)) continue;
+            let subCost = getEffectiveBuyPrice(aiEntity, sub);
+            if (aiEntity.gold >= subCost && aiEntity.inventory.length < 6) {
+                if (buyItemForHero(aiEntity, sub.id)) {
+                    boughtSub = true;
+                    break;
+                }
+            }
+        }
+        if (!boughtSub) break;
+    }
 }
 
 function updateQuickBuyButton() {
@@ -966,7 +1024,6 @@ function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = wind
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
-// 短距離120、中距離180、長距離240
 const HERO_DB = {
     'valhein': { 
         name: '凡恩', type: '射手 / 遠距輸出', role: 'shooter', baseHp: 5200, hpGrowth: 200, 
@@ -1173,6 +1230,7 @@ function confirmStartGame() {
 
     player = new Hero(380, MAP_SIZE - 380, 'blue', selectedHeroKey, true, 1.0);
     aiHero = new Hero(MAP_SIZE - 380, 380, 'red', randomAiKey, false, aiMultiplier);
+    runAiShopping(aiHero);
 
     entities.push(blueCore, redCore, blueTower, redTower, player, aiHero);
     minionSpawnTimer = 300; 
@@ -1704,7 +1762,6 @@ class Hero extends Entity {
         this.maxHp = this.baseGrowthHpTotal; 
         this.hp = this.maxHp;
         
-        // 剛開始物攻、魔攻為 0；物防、魔防依職業而定（戰士/坦克 70、法師/射手 55、刺客 40）
         this.basePAtk = 0;
         this.baseMAtk = 0;
         let roleDef = ROLE_DEF_MAP[data.role] || 55;
@@ -1968,6 +2025,8 @@ class Hero extends Entity {
         this.gold += goldAmt;
         this.totalEarnedGold += goldAmt;
         if (this.isPlayer) { currentUserData.gold = this.gold; saveUserData(); }
+        else { runAiShopping(this); }
+
         this.exp += expAmt;
         let reqExp = LEVEL_EXP_TABLE[this.level] || 150;
         
@@ -2065,6 +2124,7 @@ class Hero extends Entity {
                 this.x = MAP_SIZE - 380; this.y = 380;
                 this.alive = true;
                 this.isSlowed = false; this.isSilenced = false; this.towerSlowStacks = 0;
+                runAiShopping(this);
             }, respawnTime * 1000);
         }
         updateTopScopeUI();
@@ -3452,335 +3512,311 @@ function castSkill(skillId, dirX, dirY, customDist) {
                 if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - targetX, e.y - targetY) <= 80) {
                     e.takeDamage(dmg, player.team, 'physical', player);
                     applyEquipmentSkillHitBonus(player, e);
-                    damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(dmg)}`, color: '#ff9800', life: 0.8 });
+                    damageTexts.
+                    pushAngle = Math.atan2(e.y - targetY, e.x - targetX);
+                    let pX = e.x + Math.cos(pushAngle) * 140;
+                    let pY = e.y + Math.sin(pushAngle) * 140;
+                    let clampedP = clampPosition(pX, pY, e.radius);
+                    e.x = clampedP.x; e.y = clampedP.y;
                 }
             });
         } else if (skillId === 3) {
-            skillCooldowns[3] = Math.max(11.0, 25.0 - (sLv - 1) * 4.0) * cdrMult;
-            player.tarraUltimateTimer = 360;
-            player.tarraUltTick = 0;
-            damageTexts.push({ x: player.x, y: player.y - 45, value: '狂血再生 6秒！', color: '#00e676', life: 1.2 });
+            skillCooldowns[3] = Math.max(12.0, 22.0 - (sLv - 1) * 2.0) * cdrMult;
+            player.tarraUltimateTimer = 300; 
+            player.tarraUltTick = 29;
+            skillEffects.push({ x: player.x, y: player.y, life: 0.6, size: 120, color: 'rgba(0, 230, 118, 0.5)', team: player.team });
         }
-    } else if (heroKey === 'alice') {
-        if (skillId === 1) {
-            skillCooldowns[1] = Math.max(3.0, 6.0 - (sLv - 1) * 0.3) * cdrMult;
-            let dmg = calcRandomDmg(600 + (sLv - 1) * 50 + mAtkBonus * 1.0);
-            let dist = customDist || 240;
-            let targetX = player.x + dirX * dist;
-            let targetY = player.y + dirY * dist;
+        updateSkillUI();
+        return;
+    }
 
-            skillEffects.push({ x: targetX, y: targetY, life: 0.4, size: 75, color: 'rgba(224, 64, 251, 0.75)', team: player.team });
+    if (heroKey === 'alice') {
+        let dist = customDist || 240;
+        let tx = player.x + dirX * dist;
+        let ty = player.y + dirY * dist;
+
+        if (skillId === 1) {
+            skillCooldowns[1] = Math.max(4.5, 8.0 - (sLv - 1) * 0.5) * cdrMult;
+            let dmg = calcRandomDmg(550 + (sLv - 1) * 50 + mAtkBonus * 0.8 + krixiPassive);
+            skillEffects.push({ x: tx, y: ty, life: 0.5, size: 75, color: 'rgba(130, 177, 255, 0.8)', team: player.team });
             entities.forEach(e => {
-                if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - targetX, e.y - targetY) <= 75) {
+                if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - tx, e.y - ty) <= 75) {
                     e.takeDamage(dmg, player.team, 'magical', player);
                     applyEquipmentSkillHitBonus(player, e);
-                    damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(dmg)}`, color: '#e040fb', life: 0.8 });
-                    if (e instanceof Hero) e.applyStun(1.0);
+                    damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(dmg)}`, color: '#82b1ff', life: 0.8 });
+                    if (e instanceof Hero) e.applyStun(1.0, '暈眩');
                 }
             });
         } else if (skillId === 2) {
-            skillCooldowns[2] = Math.max(4.0, 8.0 - (sLv - 1) * 0.5) * cdrMult;
-            let shieldAmt = mAtkBonus;
-
+            skillCooldowns[2] = Math.max(5.0, 9.0 - (sLv - 1) * 0.5) * cdrMult;
+            let shieldAmt = 500 + (sLv - 1) * 120 + mAtkBonus * 1.2 + krixiPassive * 2;
+            player.shield = Math.min(player.maxHp * 0.8, (player.shield || 0) + shieldAmt);
+            player.speedBuffTimer = 120;
+            skillEffects.push({ x: player.x, y: player.y, life: 0.5, size: 120, color: 'rgba(130, 177, 255, 0.5)', team: player.team });
+            damageTexts.push({ x: player.x, y: player.y - 45, value: `護盾 +${Math.floor(shieldAmt)}`, color: '#82b1ff', life: 1.0 });
+            setTimeout(() => {
+                if (player) player.shield = Math.max(0, (player.shield || 0) - shieldAmt);
+            }, 3500);
+        } else if (skillId === 3) {
+            skillCooldowns[3] = Math.max(12.0, 20.0 - (sLv - 1) * 2.0) * cdrMult;
+            let dmg = calcRandomDmg(350 + (sLv - 1) * 40 + mAtkBonus * 0.5 + krixiPassive);
+            skillEffects.push({ x: tx, y: ty, life: 1.2, size: 110, color: 'rgba(100, 149, 237, 0.55)', team: player.team });
             entities.forEach(e => {
-                if (e instanceof Hero && e.alive && e.team === player.team && Math.hypot(e.x - player.x, e.y - player.y) <= 240) {
-                    e.shield = Math.min(e.maxHp * 0.5, (e.shield || 0) + shieldAmt);
-                    e.speedBuffTimer = 180; 
-                    setTimeout(() => {
-                        if (e.alive && e.shield > 0) e.shield = Math.max(0, e.shield - shieldAmt);
-                    }, 5000);
-                }
-            });
-        } else if (skillId === 3) {
-            skillCooldowns[3] = Math.max(11.0, 23.0 - (sLv - 1) * 4.0) * cdrMult;
-            let secDmg = calcRandomDmg(300 + (sLv - 1) * 50 + mAtkBonus * 0.3);
-            let dist = customDist || 240;
-            let targetX = player.x + dirX * dist;
-            let targetY = player.y + dirY * dist;
-
-            for (let t = 0; t < 5; t++) {
-                setTimeout(() => {
-                    if (!isRunning) return;
-                    skillEffects.push({ x: targetX, y: targetY, life: 0.5, size: 140, color: 'rgba(156, 39, 176, 0.45)', team: player.team });
-                    entities.forEach(e => {
-                        if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - targetX, e.y - targetY) <= 140) {
-                            e.takeDamage(secDmg, player.team, 'magical', player);
-                            applyEquipmentSkillHitBonus(player, e);
-                            damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(secDmg)}`, color: '#e040fb', life: 0.8 });
-                            if (e instanceof Hero) {
-                                e.isSilenced = true;
-                                setTimeout(() => { e.isSilenced = false; }, 3000 * (1 - (e.equipBonuses.tenacity || 0)));
-                            }
-                        }
-                    });
-                }, t * 1000);
-            }
-        }
-    } else if (heroKey === 'nakroth') {
-        if (skillId === 1) {
-            let stInfo = heroSkillStage['nakroth'][1];
-            let dist = customDist || 240;
-            let dashX = player.x + dirX * dist;
-            let dashY = player.y + dirY * dist;
-            let dmg = calcRandomDmg(600 + (sLv - 1) * 40 + pAtkBonus * 0.4);
-
-            if (stInfo.stage === 1) {
-                player.startDash(dashX, dashY, 40);
-                entities.forEach(e => {
-                    if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - dashX, e.y - dashY) <= 70) {
-                        e.takeDamage(dmg, player.team, 'physical', player);
-                        applyEquipmentSkillHitBonus(player, e);
-                        damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(dmg)}`, color: '#ba68c8', life: 0.8 });
-                        if (e instanceof Hero) e.applyStun(0.8, '擊飛');
-                    }
-                });
-                stInfo.stage = 2;
-                stInfo.timer = 5.0;
-                skillCooldowns[1] = 0;
-            } else {
-                player.startDash(dashX, dashY, 40);
-                entities.forEach(e => {
-                    if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - dashX, e.y - dashY) <= 70) {
-                        e.takeDamage(dmg, player.team, 'physical', player);
-                        applyEquipmentSkillHitBonus(player, e);
-                        damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(dmg)}`, color: '#ba68c8', life: 0.8 });
-                        if (e instanceof Hero) e.applyStun(0.8, '擊飛');
-                    }
-                });
-                stInfo.stage = 1;
-                stInfo.timer = 0;
-                skillCooldowns[1] = Math.max(3.0, 5.0 - (sLv - 1) * 0.2) * cdrMult;
-            }
-        } else if (skillId === 2) {
-            skillCooldowns[2] = Math.max(5.5, 8.0 - (sLv - 1) * 0.5) * cdrMult;
-            let dashX = player.x - dirX * 240;
-            let dashY = player.y - dirY * 240;
-            player.startDash(dashX, dashY, 45);
-            player.hasEnhancedAttack = true;
-        } else if (skillId === 3) {
-            skillCooldowns[3] = Math.max(11.0, 20.0 - (sLv - 1) * 3.0) * cdrMult;
-            player.isSuperArmor = true;
-            player.setStatus('霸體連刺', 0.9);
-            player.isCastingAction = true; 
-            let strikeDmg = calcRandomDmg(50 + (sLv - 1) * 20 + pAtkBonus * 0.3);
-
-            let strikesDone = 0;
-            let nakrothUltInterval = setInterval(() => {
-                if (!player.alive || strikesDone >= 6) {
-                    clearInterval(nakrothUltInterval);
-                    player.isSuperArmor = false;
-                    player.isCastingAction = false; 
-                    return;
-                }
-                strikesDone++;
-                let isLast = (strikesDone === 6);
-                skillEffects.push({ x: player.x, y: player.y, life: 0.2, size: 180, color: 'rgba(142, 68, 173, 0.8)', team: player.team });
-                
-                entities.forEach(e => {
-                    if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - player.x, e.y - player.y) <= 180) {
-                        e.takeDamage(strikeDmg, player.team, 'physical', player);
-                        applyEquipmentSkillHitBonus(player, e);
-                        damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(strikeDmg)}`, color: '#ba68c8', life: 0.8 });
-                        if (isLast && e instanceof Hero) e.applyStun(0.5, '擊飛');
-                    }
-                });
-            }, 150);
-        }
-    } else if (heroKey === 'ryoma') {
-        if (skillId === 1) {
-            let stInfo = heroSkillStage['ryoma'][1];
-            let dmg = calcRandomDmg(400 + (sLv - 1) * 30 + pAtkBonus * 0.8);
-
-            if (!stInfo.canSecondCast) {
-                let dashX = player.x - dirX * 180;
-                let dashY = player.y - dirY * 180;
-                player.startDash(dashX, dashY, 40);
-                
-                let frontX = player.x + dirX * 180;
-                let frontY = player.y + dirY * 180;
-                skillEffects.push({ x: frontX, y: frontY, life: 0.3, size: 70, color: 'rgba(46, 125, 50, 0.8)', team: player.team });
-                
-                entities.forEach(e => {
-                    if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - frontX, e.y - frontY) <= 75) {
-                        e.takeDamage(dmg, player.team, 'physical', player);
-                        applyEquipmentSkillHitBonus(player, e);
-                        damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(dmg)}`, color: '#2e7d32', life: 0.8 });
-                    }
-                });
-
-                stInfo.canSecondCast = true;
-                stInfo.timer = 3.0;
-                skillCooldowns[1] = 0;
-            } else {
-                let dashX = player.x + dirX * 180;
-                let dashY = player.y + dirY * 180;
-                player.startDash(dashX, dashY, 45);
-
-                skillEffects.push({ x: dashX, y: dashY, life: 0.3, size: 75, color: 'rgba(46, 125, 50, 0.9)', team: player.team });
-                entities.forEach(e => {
-                    if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - dashX, e.y - dashY) <= 80) {
-                        e.takeDamage(dmg, player.team, 'physical', player);
-                        applyEquipmentSkillHitBonus(player, e);
-                        damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(dmg)}`, color: '#2e7d32', life: 0.8 });
-                    }
-                });
-
-                stInfo.canSecondCast = false;
-                stInfo.timer = 0;
-                skillCooldowns[1] = 5.0 * cdrMult;
-            }
-        } else if (skillId === 2) {
-            skillCooldowns[2] = Math.max(5.0, 8.0 - (sLv - 1) * 0.6) * cdrMult;
-            let baseDmg = calcRandomDmg(700 + (sLv - 1) * 50 + pAtkBonus * 1.2);
-            let tipHitX = player.x + dirX * 180;
-            let tipHitY = player.y + dirY * 180;
-            skillEffects.push({ x: tipHitX, y: tipHitY, life: 0.35, size: 70, color: 'rgba(46, 125, 50, 0.8)', team: player.team });
-
-            entities.forEach(e => {
-                if (!(e instanceof Building) && e.alive && e.team !== player.team) {
-                    let distFromPlayer = Math.hypot(e.x - player.x, e.y - player.y);
-                    if (distFromPlayer <= 180) {
-                        let isTip = (distFromPlayer >= 90 && distFromPlayer <= 180);
-                        let finalDmg = isTip ? baseDmg * 1.5 : baseDmg;
-                        e.takeDamage(finalDmg, player.team, 'physical', player);
-                        applyEquipmentSkillHitBonus(player, e);
-                        damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(finalDmg)}`, color: '#2e7d32', life: 0.8 });
-                        if (isTip && e instanceof Hero) e.applyStun(1.0);
+                if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - tx, e.y - ty) <= 115) {
+                    e.takeDamage(dmg, player.team, 'magical', player);
+                    applyEquipmentSkillHitBonus(player, e);
+                    damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(dmg)}`, color: '#6495ed', life: 0.9 });
+                    if (e instanceof Hero) {
+                        e.isSilenced = true;
+                        e.isSlowed = true;
+                        e.slowFactor = 0.5;
+                        e.setStatus('沉默/緩速', 1.5);
+                        setTimeout(() => {
+                            e.isSilenced = false;
+                            e.isSlowed = false;
+                        }, 1500);
                     }
                 }
             });
-        } else if (skillId === 3) {
-            skillCooldowns[3] = Math.max(8.0, 13.0 - (sLv - 1) * 1.5) * cdrMult;
-            let strikeDmg = calcRandomDmg(300 + (sLv - 1) * 100 + pAtkBonus * 0.6);
-            let healPercent = (7 + (sLv - 1) * 2) / 100;
-            player.isCastingAction = true;
-            player.setStatus('施法中', 0.6);
-
-            for (let i = 0; i < 4; i++) {
-                setTimeout(() => {
-                    if (!player.alive) {
-                        player.isCastingAction = false;
-                        return;
-                    }
-                    let tx = player.x + dirX * 180;
-                    let ty = player.y + dirY * 180;
-                    skillEffects.push({ x: tx, y: ty, life: 0.2, size: 75, color: 'rgba(46, 125, 50, 0.7)', team: player.team });
-                    let hitAny = false;
-                    entities.forEach(e => {
-                        if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - tx, e.y - ty) <= 85) {
-                            e.takeDamage(strikeDmg, player.team, 'physical', player);
-                            applyEquipmentSkillHitBonus(player, e);
-                            damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(strikeDmg)}`, color: '#2e7d32', life: 0.8 });
-                            hitAny = true;
-                        }
-                    });
-                    if (hitAny) {
-                        let healAmt = player.maxHp * healPercent;
-                        player.hp = Math.min(player.maxHp, player.hp + healAmt);
-                        skillCooldowns[2] = Math.max(0, skillCooldowns[2] - 1.0);
-                    }
-                    if (i === 3) {
-                        player.isCastingAction = false;
-                    }
-                }, (i + 1) * 150);
-            }
         }
-    } else if (heroKey === 'krixi') {
-        if (skillId === 1) {
-            skillCooldowns[1] = Math.max(5.0, 7.0 - (sLv - 1) * 0.4) * cdrMult;
-            let dmg = calcRandomDmg(800 + (sLv - 1) * 40 + mAtkBonus * 0.6 + krixiPassive);
+        updateSkillUI();
+        return;
+    }
 
-            let startX = player.x;
-            let startY = player.y;
+    if (heroKey === 'krixi') {
+        let dist = customDist || 240;
+        let tx = player.x + dirX * dist;
+        let ty = player.y + dirY * dist;
+
+        if (skillId === 1) {
+            skillCooldowns[1] = Math.max(3.5, 6.0 - (sLv - 1) * 0.4) * cdrMult;
+            let dmg = calcRandomDmg(600 + (sLv - 1) * 70 + mAtkBonus * 1.1 + krixiPassive);
+            let startX = player.x, startY = player.y;
             let targetX = startX + dirX * 240;
             let targetY = startY + dirY * 240;
 
             projectiles.push({
                 x: startX, y: startY, startX: startX, startY: startY,
-                targetX: targetX, targetY: targetY, speed: 9.5, radius: 22,
-                returning: false, owner: player, team: player.team,
-                damage: dmg, hitTargets: new Set()
+                targetX: targetX, targetY: targetY, speed: 10, radius: 22,
+                isKrixiButterfly: true, owner: player, team: player.team, damage: dmg, hitSet: new Set()
             });
         } else if (skillId === 2) {
-            skillCooldowns[2] = Math.max(6.0, 8.0 - (sLv - 1) * 0.5) * cdrMult;
-            let dmg = calcRandomDmg(200 + (sLv - 1) * 20 + mAtkBonus * 0.5 + krixiPassive);
-            let dist = customDist || 240;
-            let targetX = player.x + dirX * dist;
-            let targetY = player.y + dirY * dist;
-
-            setTimeout(() => {
-                if (!isRunning || !player.alive) return;
-                skillEffects.push({ x: targetX, y: targetY, life: 0.4, size: 75, color: 'rgba(0, 210, 255, 0.8)', team: player.team });
-                entities.forEach(e => {
-                    if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - targetX, e.y - targetY) <= 75) {
-                        e.takeDamage(dmg, player.team, 'magical', player);
-                        applyEquipmentSkillHitBonus(player, e);
-                        damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(dmg)}`, color: '#00d2ff', life: 0.8 });
-                        if (e instanceof Hero) e.applyStun(0.75);
-                    }
-                });
-            }, 500);
+            skillCooldowns[2] = Math.max(4.5, 8.0 - (sLv - 1) * 0.5) * cdrMult;
+            let dmg = calcRandomDmg(450 + (sLv - 1) * 50 + mAtkBonus * 0.7 + krixiPassive);
+            skillEffects.push({ x: tx, y: ty, life: 0.5, size: 75, color: 'rgba(255, 105, 180, 0.75)', team: player.team });
+            entities.forEach(e => {
+                if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - tx, e.y - ty) <= 75) {
+                    e.takeDamage(dmg, player.team, 'magical', player);
+                    applyEquipmentSkillHitBonus(player, e);
+                    damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(dmg)}`, color: '#ff69b4', life: 0.8 });
+                    if (e instanceof Hero) e.applyStun(1.0, '擊飛');
+                }
+            });
         } else if (skillId === 3) {
-            skillCooldowns[3] = Math.max(16.0, 24.0 - (sLv - 1) * 4.0) * cdrMult;
-            let perHitDmg = calcRandomDmg(400 + (sLv - 1) * 50 + mAtkBonus * 0.3 + krixiPassive);
-            player.speedBuffTimer = 360;
-
-            for (let i = 0; i < 6; i++) {
+            skillCooldowns[3] = Math.max(10.0, 18.0 - (sLv - 1) * 2.0) * cdrMult;
+            for (let wave = 0; wave < 4; wave++) {
                 setTimeout(() => {
-                    if (!player.alive) return;
-                    let heroTarget = entities.find(e => e instanceof Hero && e.alive && e.team !== player.team && Math.hypot(e.x - player.x, e.y - player.y) <= 240);
-                    let target = heroTarget || entities.find(e => e instanceof Minion && e.alive && e.team !== player.team && Math.hypot(e.x - player.x, e.y - player.y) <= 240);
-                    if (target) {
-                        skillEffects.push({ x: target.x, y: target.y, life: 0.2, size: 50, color: 'rgba(255, 105, 180, 0.8)', team: player.team });
-                        target.takeDamage(perHitDmg, player.team, 'magical', player);
-                        applyEquipmentSkillHitBonus(player, target);
-                        damageTexts.push({ x: target.x, y: target.y - 40, value: `${Math.floor(perHitDmg)}`, color: '#ff69b4', life: 0.8 });
-                    }
-                }, i * 300);
+                    if (!player || !player.alive) return;
+                    let waveDmg = calcRandomDmg(320 + (sLv - 1) * 40 + mAtkBonus * 0.4 + krixiPassive);
+                    skillEffects.push({ x: player.x, y: player.y, life: 0.35, size: 220, color: 'rgba(255, 105, 180, 0.35)', team: player.team });
+                    entities.forEach(e => {
+                        if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - player.x, e.y - player.y) <= 240) {
+                            e.takeDamage(waveDmg, player.team, 'magical', player);
+                            applyEquipmentSkillHitBonus(player, e);
+                            damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(waveDmg)}`, color: '#ff69b4', life: 0.7 });
+                        }
+                    });
+                }, wave * 350);
             }
         }
+        updateSkillUI();
+        return;
     }
 
-    updateSkillUI();
+    if (heroKey === 'ryoma') {
+        if (skillId === 1) {
+            let st1 = heroSkillStage['ryoma'][1] || { canSecondCast: false, timer: 0 };
+            if (!st1.canSecondCast) {
+                skillCooldowns[1] = 0.5;
+                let tx = player.x + dirX * 180;
+                let ty = player.y + dirY * 180;
+                player.startDash(tx, ty, 40);
+                player.hasEnhancedAttack = true;
+                st1.canSecondCast = true;
+                st1.timer = 180;
+                heroSkillStage['ryoma'][1] = st1;
+                damageTexts.push({ x: player.x, y: player.y - 45, value: '二段位移就緒', color: '#00e676', life: 0.9 });
+            } else {
+                skillCooldowns[1] = Math.max(4.0, 8.0 - (sLv - 1) * 0.5) * cdrMult;
+                let tx = player.x - dirX * 160;
+                let ty = player.y - dirY * 160;
+                player.startDash(tx, ty, 40);
+                st1.canSecondCast = false;
+                st1.timer = 0;
+            }
+        } else if (skillId === 2) {
+            skillCooldowns[2] = Math.max(4.0, 7.5 - (sLv - 1) * 0.5) * cdrMult;
+            let dmg = calcRandomDmg(650 + (sLv - 1) * 70 + pAtkBonus * 1.4);
+            let startX = player.x, startY = player.y;
+            let targetX = startX + dirX * 180;
+            let targetY = startY + dirY * 180;
+
+            projectiles.push({
+                x: startX, y: startY, startX: startX, startY: startY,
+                targetX: targetX, targetY: targetY, speed: 12.0, radius: 22,
+                isRyomaThrust: true, owner: player, team: player.team, damage: dmg, hitSet: new Set()
+            });
+        } else if (skillId === 3) {
+            skillCooldowns[3] = Math.max(9.0, 16.0 - (sLv - 1) * 2.0) * cdrMult;
+            for (let i = 0; i < 4; i++) {
+                setTimeout(() => {
+                    if (!player || !player.alive) return;
+                    let slashX = player.x + dirX * 130;
+                    let slashY = player.y + dirY * 130;
+                    let dmg = calcRandomDmg(340 + (sLv - 1) * 50 + pAtkBonus * 0.65);
+                    let heal = 180 + (sLv - 1) * 40 + pAtkBonus * 0.35;
+                    player.hp = Math.min(player.maxHp, player.hp + heal);
+                    skillEffects.push({ x: slashX, y: slashY, life: 0.25, size: 85, color: 'rgba(255, 215, 0, 0.75)', team: player.team });
+                    entities.forEach(e => {
+                        if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - slashX, e.y - slashY) <= 95) {
+                            e.takeDamage(dmg, player.team, 'physical', player);
+                            applyEquipmentSkillHitBonus(player, e);
+                            damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(dmg)}`, color: '#ffd700', life: 0.75 });
+                        }
+                    });
+                }, i * 180);
+            }
+        }
+        updateSkillUI();
+        return;
+    }
+
+    if (heroKey === 'nakroth') {
+        if (skillId === 1) {
+            let n1 = heroSkillStage['nakroth'][1] || { stage: 1, timer: 0 };
+            let dist = customDist || 240;
+            let tx = player.x + dirX * dist;
+            let ty = player.y + dirY * dist;
+            let dmg = calcRandomDmg(420 + (sLv - 1) * 50 + pAtkBonus * 0.85);
+
+            player.startDash(tx, ty, 45);
+            skillEffects.push({ x: tx, y: ty, life: 0.35, size: 75, color: 'rgba(186, 104, 200, 0.8)', team: player.team });
+            entities.forEach(e => {
+                if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - tx, e.y - ty) <= 75) {
+                    e.takeDamage(dmg, player.team, 'physical', player);
+                    applyEquipmentSkillHitBonus(player, e);
+                    damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(dmg)}`, color: '#ba68c8', life: 0.8 });
+                    if (n1.stage === 2 && e instanceof Hero) e.applyStun(0.8, '擊飛');
+                }
+            });
+
+            if (n1.stage === 1) {
+                n1.stage = 2;
+                n1.timer = 180;
+                skillCooldowns[1] = 0.4;
+            } else {
+                n1.stage = 1;
+                n1.timer = 0;
+                skillCooldowns[1] = Math.max(4.0, 7.5 - (sLv - 1) * 0.5) * cdrMult;
+            }
+            heroSkillStage['nakroth'][1] = n1;
+        } else if (skillId === 2) {
+            skillCooldowns[2] = Math.max(4.0, 7.0 - (sLv - 1) * 0.4) * cdrMult;
+            let tx = player.x - dirX * 200;
+            let ty = player.y - dirY * 200;
+            player.startDash(tx, ty, 45);
+            player.hasEnhancedAttack = true;
+            damageTexts.push({ x: player.x, y: player.y - 45, value: '橫掃強化就緒', color: '#00e676', life: 0.9 });
+        } else if (skillId === 3) {
+            skillCooldowns[3] = Math.max(10.0, 18.0 - (sLv - 1) * 2.0) * cdrMult;
+            player.isSuperArmor = true;
+            player.isCastingAction = true;
+            player.setStatus('霸體斬擊', 1.0);
+            for (let i = 0; i < 4; i++) {
+                setTimeout(() => {
+                    if (!player || !player.alive) return;
+                    let dmg = calcRandomDmg(320 + (sLv - 1) * 60 + pAtkBonus * 0.6);
+                    skillEffects.push({ x: player.x, y: player.y, life: 0.25, size: 140, color: 'rgba(186, 104, 200, 0.75)', team: player.team });
+                    entities.forEach(e => {
+                        if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - player.x, e.y - player.y) <= 150) {
+                            e.takeDamage(dmg, player.team, 'physical', player);
+                            applyEquipmentSkillHitBonus(player, e);
+                            damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(dmg)}`, color: '#ba68c8', life: 0.75 });
+                        }
+                    });
+                    if (i === 3) {
+                        player.isSuperArmor = false;
+                        player.isCastingAction = false;
+                        entities.forEach(e => {
+                            if (e instanceof Hero && e.alive && e.team !== player.team && Math.hypot(e.x - player.x, e.y - player.y) <= 150) {
+                                e.applyStun(0.8, '擊飛');
+                            }
+                        });
+                    }
+                }, i * 220);
+            }
+        }
+        updateSkillUI();
+    }
+}
+
+function updateTopScopeUI() {
+    if (!player || !aiHero) return;
+    document.getElementById('level-display').innerText = `Lv.${player.level}`;
+    document.getElementById('score-blue').innerText = blueKills;
+    document.getElementById('score-red').innerText = redKills;
+    document.getElementById('gold-display').innerText = `🪙 ${Math.floor(player.gold)}`;
+    document.getElementById('kda-display').innerText = `KDA: ${kills} / ${deaths} / ${assists}`;
+}
+
+function updateGameTimeUI() {
+    let mins = Math.floor(gameTimeSeconds / 60).toString().padStart(2, '0');
+    let secs = Math.floor(gameTimeSeconds % 60).toString().padStart(2, '0');
+    let el = document.getElementById('game-time-display');
+    if (el) el.innerText = `⏱️ ${mins}:${secs}`;
 }
 
 function updateStatusBuffBar() {
     const bar = document.getElementById('status-buff-bar');
     if (!bar || !player) return;
 
-    let items = [];
+    let buffs = [];
 
     if (player.equipBonuses && player.equipBonuses.hasAegisShield) {
         if (player.aegisShieldActiveTimer > 0) {
-            items.push({
+            buffs.push({
                 name: '聖光護盾',
-                icon: '盾',
-                time: player.aegisShieldActiveTimer.toFixed(1) + 's',
-                border: '#00d2ff'
+                icon: `🛡️${Math.ceil(player.aegisShieldVal)}`,
+                timer: `${player.aegisShieldActiveTimer.toFixed(1)}s`,
+                color: '#38bdf8',
+                border: '#38bdf8'
             });
         } else {
-            items.push({
-                name: '聖光冷卻',
-                icon: '盾',
-                time: player.aegisCycleTimer.toFixed(1) + 's',
-                border: '#94a3b8'
+            buffs.push({
+                name: '護盾冷卻',
+                icon: '盾CD',
+                timer: `${player.aegisCycleTimer.toFixed(1)}s`,
+                color: '#94a3b8',
+                border: '#64748b'
             });
         }
     }
 
     if (player.equipBonuses && player.equipBonuses.hasNirvana) {
         if (player.nirvanaOnCd) {
-            items.push({
+            buffs.push({
                 name: '涅槃冷卻',
-                icon: '涅槃',
-                time: player.nirvanaCdTimer.toFixed(0) + 's',
-                border: '#ff4444'
+                icon: '涅槃CD',
+                timer: `${Math.ceil(player.nirvanaCdTimer)}s`,
+                color: '#f87171',
+                border: '#ef4444'
             });
         } else {
-            items.push({
+            buffs.push({
                 name: '涅槃就緒',
                 icon: '涅槃',
-                time: '就緒',
+                timer: '就緒',
+                color: '#ffd700',
                 border: '#ffd700'
             });
         }
@@ -3788,36 +3824,89 @@ function updateStatusBuffBar() {
 
     if (player.heroKey === 'slimz') {
         let st = heroSkillStage['slimz'];
-        if (st) {
-            if (st.ultActiveTimer > 0) {
-                items.push({
-                    name: '兔子增幅',
-                    icon: '增幅',
-                    time: st.ultActiveTimer.toFixed(1) + 's',
-                    border: '#ff3366'
-                });
-            }
-            if (st.s2ActiveTimer > 0) {
-                items.push({
-                    name: '二技強化',
-                    icon: '強化',
-                    time: st.s2ActiveTimer.toFixed(1) + 's',
-                    border: '#ff9800'
-                });
-            }
+        if (st && st.s2ActiveTimer > 0) {
+            buffs.push({
+                name: '二技強化',
+                icon: '攻速',
+                timer: `${st.s2ActiveTimer.toFixed(1)}s`,
+                color: '#ff9800',
+                border: '#ff9800'
+            });
+        }
+        if (st && st.ultActiveTimer > 0) {
+            buffs.push({
+                name: '兔子增幅',
+                icon: '大招',
+                timer: `${st.ultActiveTimer.toFixed(1)}s`,
+                color: '#ff3366',
+                border: '#ff3366'
+            });
         }
     }
 
-    if (items.length === 0) {
+    if (player.heroKey === 'valhein' && player.valheinPassiveStacks > 0) {
+        buffs.push({
+            name: '獵魔印記',
+            icon: `${player.valheinPassiveStacks}層`,
+            timer: `${(player.valheinPassiveTimer / 60).toFixed(1)}s`,
+            color: '#ffd700',
+            border: '#ffd700'
+        });
+    }
+
+    if (player.heroKey === 'tarra') {
+        if (player.tarraBuffStacks > 0) {
+            buffs.push({
+                name: '戰意疊層',
+                icon: `${player.tarraBuffStacks}層`,
+                timer: `${(player.tarraBuffTimer / 60).toFixed(1)}s`,
+                color: '#ff9800',
+                border: '#ff9800'
+            });
+        }
+        if (player.tarraUltimateTimer > 0) {
+            buffs.push({
+                name: '大招回血',
+                icon: '狂血',
+                timer: `${(player.tarraUltimateTimer / 60).toFixed(1)}s`,
+                color: '#00e676',
+                border: '#00e676'
+            });
+        }
+    }
+
+    if (player.heroKey === 'murad') {
+        if (player.muradStacks > 0 || player.muradIsUnlocked) {
+            buffs.push({
+                name: player.muradIsUnlocked ? '大招解鎖' : '劍氣印記',
+                icon: player.muradIsUnlocked ? '解鎖' : `${player.muradStacks}/4`,
+                timer: player.muradIsUnlocked ? `${player.muradUnlockTimer.toFixed(1)}s` : `${(5 - player.muradStackTimer).toFixed(1)}s`,
+                color: '#00d2ff',
+                border: '#00d2ff'
+            });
+        }
+    }
+
+    if (player.heroKey === 'butterfly' && player.butterflyStacks > 0) {
+        buffs.push({
+            name: '嗜血層數',
+            icon: `${player.butterflyStacks}/3`,
+            timer: '常駐',
+            color: '#e74c3c',
+            border: '#e74c3c'
+        });
+    }
+
+    if (buffs.length === 0) {
         bar.innerHTML = '';
         return;
     }
 
-    bar.innerHTML = items.map(it => `
-        <div class="status-buff-item" style="border-color:${it.border};">
-            <div class="status-buff-name">${it.name}</div>
-            <div class="status-buff-icon">${it.icon}</div>
-            <div class="status-buff-timer">${it.time}</div>
+    bar.innerHTML = buffs.map(b => `
+        <div class="status-buff-item" style="border-color:${b.border};">
+            <span class="status-buff-name">${b.name}</span>
+            <span class="status-buff-icon" style="color:${b.color};">${b.icon}</span>
+            <span class="status-buff-timer">${b.timer}</span>
         </div>
     `).join('');
 }
@@ -3825,149 +3914,126 @@ function updateStatusBuffBar() {
 function updateSkillUI() {
     [1, 2, 3].forEach(id => {
         let btn = document.getElementById(`skill-${id}`);
-        let cdEl = document.getElementById(`cd-${id}`);
-        let lblEl = document.getElementById(`lbl-skill-${id}`);
+        let cdOverlay = document.getElementById(`cd-${id}`);
+        let lbl = document.getElementById(`lbl-skill-${id}`);
         let upBtn = document.getElementById(`up-btn-${id}`);
-        if (!btn || !cdEl || !lblEl) return;
-
         let sLv = skillLevels[id];
-        let maxLv = (id === 3) ? SKILL_MAX_LEVEL_ULT : SKILL_MAX_LEVEL_NORMAL;
+
+        if (id === 3) {
+            let requiredLevel = (sLv === 0) ? 4 : (sLv === 1 ? 8 : 12);
+            if (unallocatedPoints > 0 && sLv < SKILL_MAX_LEVEL_ULT && player && player.level >= requiredLevel) {
+                upBtn.classList.remove('hidden');
+            } else {
+                upBtn.classList.add('hidden');
+            }
+        } else {
+            if (unallocatedPoints > 0 && sLv < SKILL_MAX_LEVEL_NORMAL) {
+                upBtn.classList.remove('hidden');
+            } else {
+                upBtn.classList.add('hidden');
+            }
+        }
 
         if (sLv === 0) {
             btn.classList.add('locked');
-            lblEl.innerText = `未解鎖`;
+            lbl.innerText = id === 3 ? `Lv.${player ? player.level : 1}/4 大招` : `未解鎖`;
         } else {
             btn.classList.remove('locked');
-            lblEl.innerText = `Lv.${sLv}`;
-        }
-
-        if (id === 3 && player && player.heroKey === 'murad') {
-            if (!player.muradIsUnlocked) btn.classList.add('locked');
-            else btn.classList.remove('locked');
+            lbl.innerText = `Lv.${sLv} ${id === 3 ? '大招' : (id === 2 ? '二技' : '一技')}`;
         }
 
         if (skillCooldowns[id] > 0) {
-            cdEl.classList.remove('hidden');
-            cdEl.innerText = skillCooldowns[id].toFixed(1);
+            cdOverlay.classList.remove('hidden');
+            cdOverlay.innerText = skillCooldowns[id].toFixed(1);
         } else {
-            cdEl.classList.add('hidden');
-        }
-
-        let canUpgrade = false;
-        if (unallocatedPoints > 0 && sLv < maxLv) {
-            if (id === 3) {
-                let requiredLevel = (sLv === 0) ? 4 : (sLv === 1 ? 8 : 12);
-                if (player && player.level >= requiredLevel) canUpgrade = true;
-            } else {
-                canUpgrade = true;
-            }
-        }
-        if (upBtn) {
-            if (canUpgrade) upBtn.classList.remove('hidden');
-            else upBtn.classList.add('hidden');
+            cdOverlay.classList.add('hidden');
         }
     });
 
-    let chCdEl = document.getElementById('cd-challenger');
-    let chPill = document.getElementById('status-challenger-pill');
-    if (chCdEl) {
-        if (challengerCooldown > 0) {
-            chCdEl.classList.remove('hidden');
-            chCdEl.innerText = Math.ceil(challengerCooldown);
-            if (chPill) { chPill.innerText = `順移 ${Math.ceil(challengerCooldown)}s`; chPill.style.color = '#94a3b8'; }
-        } else {
-            chCdEl.classList.add('hidden');
-            if (chPill) { chPill.innerText = `順移就緒`; chPill.style.color = '#00e676'; }
-        }
+    let healCdOverlay = document.getElementById('cd-heal');
+    let healPill = document.getElementById('status-heal-pill');
+    if (healSpellCooldown > 0) {
+        healCdOverlay.classList.remove('hidden');
+        healCdOverlay.innerText = healSpellCooldown.toFixed(1);
+        if (healPill) { healPill.innerText = `恢復 ${healSpellCooldown.toFixed(0)}s`; healPill.style.color = '#ff9800'; }
+    } else {
+        healCdOverlay.classList.add('hidden');
+        if (healPill) { healPill.innerText = '恢復就緒'; healPill.style.color = '#00e676'; }
     }
-    let hCdEl = document.getElementById('cd-heal');
-    let hPill = document.getElementById('status-heal-pill');
-    if (hCdEl) {
-        if (healSpellCooldown > 0) {
-            hCdEl.classList.remove('hidden');
-            hCdEl.innerText = Math.ceil(healSpellCooldown);
-            if (hPill) { hPill.innerText = `恢復 ${Math.ceil(healSpellCooldown)}s`; hPill.style.color = '#94a3b8'; }
-        } else {
-            hCdEl.classList.add('hidden');
-            if (hPill) { hPill.innerText = `恢復就緒`; hPill.style.color = '#00e676'; }
-        }
+
+    let chalCdOverlay = document.getElementById('cd-challenger');
+    let chalPill = document.getElementById('status-challenger-pill');
+    if (challengerCooldown > 0) {
+        chalCdOverlay.classList.remove('hidden');
+        chalCdOverlay.innerText = challengerCooldown.toFixed(1);
+        if (chalPill) { chalPill.innerText = `順移 ${challengerCooldown.toFixed(0)}s`; chalPill.style.color = '#ff9800'; }
+    } else {
+        chalCdOverlay.classList.add('hidden');
+        if (chalPill) { chalPill.innerText = '順移就緒'; chalPill.style.color = '#00e676'; }
     }
 }
 
-function updateTopScopeUI() {
-    document.getElementById('score-blue').innerText = blueKills;
-    document.getElementById('score-red').innerText = redKills;
-    if (player) {
-        document.getElementById('level-display').innerText = `Lv.${player.level}`;
-        document.getElementById('gold-display').innerText = `🪙 ${Math.floor(player.gold)}`;
-        document.getElementById('kda-display').innerText = `KDA: ${kills} / ${deaths} / ${assists}`;
-    }
-    let mins = Math.floor(gameTimeSeconds / 60).toString().padStart(2, '0');
-    let secs = Math.floor(gameTimeSeconds % 60).toString().padStart(2, '0');
-    let timeEl = document.getElementById('game-time-display');
-    if (timeEl) timeEl.innerText = `⏱️ ${mins}:${secs}`;
+function drawBuildingAttackRange(building) {
+    if (!building || !building.alive || !building.attackRange) return;
+    let isBlue = building.team === 'blue';
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(building.x, building.y, building.attackRange, 0, Math.PI * 2);
+    ctx.fillStyle = isBlue ? 'rgba(0, 210, 255, 0.06)' : 'rgba(255, 68, 68, 0.07)';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([12, 8]);
+    ctx.strokeStyle = isBlue ? 'rgba(0, 210, 255, 0.65)' : 'rgba(255, 68, 68, 0.72)';
+    ctx.stroke();
+    ctx.setLineDash([]);
 
-    const econModal = document.getElementById('economy-modal');
-    if (econModal && !econModal.classList.contains('hidden')) {
-        renderEconomyModal();
-    }
+    let label = building.type === 'core'
+        ? (isBlue ? '藍方主堡攻擊範圍' : '紅方主堡攻擊範圍')
+        : (isBlue ? '藍方防禦塔攻擊範圍' : '紅方防禦塔攻擊範圍');
+    ctx.font = 'bold 13px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = isBlue ? 'rgba(125, 211, 252, 0.85)' : 'rgba(252, 165, 165, 0.9)';
+    ctx.fillText(label, building.x, building.y - building.attackRange + 18);
+    ctx.restore();
 }
 
 function gameLoop() {
     if (!isRunning) return;
 
     gameTimeSeconds += 1 / 60;
-    if (Math.floor(gameTimeSeconds * 60) % 60 === 0) updateTopScopeUI();
+    updateGameTimeUI();
 
-    passiveExpTimer++;
-    if (passiveExpTimer >= 60) {
+    passiveExpTimer += 1 / 60;
+    if (passiveExpTimer >= 1.0) {
         passiveExpTimer = 0;
-        if (player && player.alive) {
-            player.gainExpAndGold(1.5, 4);
-        }
-        if (aiHero && aiHero.alive) {
-            aiHero.gainExpAndGold(1.5, 4);
-        }
+        if (player && player.alive) player.gainExpAndGold(1, 0);
+        if (aiHero && aiHero.alive) aiHero.gainExpAndGold(1, 0);
     }
 
-    if (challengerCooldown > 0) { challengerCooldown = Math.max(0, challengerCooldown - 1 / 60); }
-    if (healSpellCooldown > 0) { healSpellCooldown = Math.max(0, healSpellCooldown - 1 / 60); }
-
+    if (challengerCooldown > 0) challengerCooldown = Math.max(0, challengerCooldown - 1 / 60);
+    if (healSpellCooldown > 0) healSpellCooldown = Math.max(0, healSpellCooldown - 1 / 60);
     [1, 2, 3].forEach(id => {
-        if (skillCooldowns[id] > 0) { skillCooldowns[id] = Math.max(0, skillCooldowns[id] - 1 / 60); }
+        if (skillCooldowns[id] > 0) skillCooldowns[id] = Math.max(0, skillCooldowns[id] - 1 / 60);
     });
-
-    if (player && player.heroKey === 'nakroth') {
-        let st1 = heroSkillStage['nakroth'][1];
-        if (st1.stage === 2 && st1.timer > 0) {
-            st1.timer -= 1 / 60;
-            if (st1.timer <= 0) {
-                st1.stage = 1; st1.timer = 0;
-                let cdrMult = 1 - (player.equipBonuses.cdr || 0);
-                skillCooldowns[1] = Math.max(3.0, 5.0 - (skillLevels[1] - 1) * 0.2) * cdrMult;
-            }
-        }
-    }
 
     if (player && player.heroKey === 'ryoma') {
         let st1 = heroSkillStage['ryoma'][1];
-        if (st1.canSecondCast && st1.timer > 0) {
-            st1.timer -= 1 / 60;
+        if (st1 && st1.canSecondCast) {
+            st1.timer--;
             if (st1.timer <= 0) {
-                st1.canSecondCast = false; st1.timer = 0;
-                let cdrMult = 1 - (player.equipBonuses.cdr || 0);
-                skillCooldowns[1] = 5.0 * cdrMult;
+                st1.canSecondCast = false;
+                skillCooldowns[1] = Math.max(4.0, 8.0 - (skillLevels[1] - 1) * 0.5) * (1 - (player.equipBonuses.cdr || 0));
             }
         }
     }
 
-    if (player && player.heroKey === 'liliana') {
-        let st2 = heroSkillStage['liliana'][2];
-        if (st2 && st2.foxStage2Ready) {
-            if (!st2.foxTimer) st2.foxTimer = 5.0;
-            st2.foxTimer -= 1 / 60;
-            if (st2.foxTimer <= 0) {
-                st2.foxStage2Ready = false; st2.foxTimer = 0;
+    if (player && player.heroKey === 'nakroth') {
+        let n1 = heroSkillStage['nakroth'][1];
+        if (n1 && n1.stage === 2) {
+            n1.timer--;
+            if (n1.timer <= 0) {
+                n1.stage = 1;
+                skillCooldowns[1] = Math.max(4.0, 7.5 - (skillLevels[1] - 1) * 0.5) * (1 - (player.equipBonuses.cdr || 0));
             }
         }
     }
@@ -3975,23 +4041,14 @@ function gameLoop() {
     if (player && player.heroKey === 'lindis') {
         let st = heroSkillStage['lindis'];
         if (st && st.globalButterfly && st.globalButterfly.active) {
-            let gb = st.globalButterfly;
-            gb.timer--;
-            if (gb.type === 2 && gb.centerPos) {
-                if (!gb.angle) gb.angle = 0;
-                gb.angle += 0.06;
-                gb.pos.x = gb.centerPos.x + Math.cos(gb.angle) * 240;
-                gb.pos.y = gb.centerPos.y + Math.sin(gb.angle) * 240;
-            } else if (gb.type === 3) {
-                if (!gb.dirX) gb.dirX = 1;
-                if (!gb.dirY) gb.dirY = 0;
-                gb.pos.x += gb.dirX * 3.0;
-                gb.pos.y += gb.dirY * 3.0;
-            }
-            if (gb.timer <= 0) {
-                gb.active = false; gb.type = null; gb.pos = null; gb.timer = 0;
+            st.globalButterfly.timer--;
+            if (st.globalButterfly.timer <= 0) {
+                let expiredType = st.globalButterfly.type;
+                st.globalButterfly.active = false;
+                st.globalButterfly.type = null;
+                st.globalButterfly.pos = null;
                 const cdMap = { 1: 4.8, 2: 7.6, 3: 15.0 };
-                skillCooldowns[gb.type || 1] = cdMap[gb.type || 1] * (1 - player.equipBonuses.cdr);
+                if (expiredType) skillCooldowns[expiredType] = cdMap[expiredType] * (1 - (player.equipBonuses.cdr || 0));
             }
         }
     }
@@ -3999,474 +4056,414 @@ function gameLoop() {
     updateSkillUI();
     updateStatusBuffBar();
 
+    if (!document.getElementById('economy-modal').classList.contains('hidden')) {
+        renderEconomyModal();
+    }
+
     minionSpawnTimer++;
-    if (minionSpawnTimer >= 1200) { 
+    if (minionSpawnTimer >= 1200) {
         minionSpawnTimer = 0;
-        let spawnWave = (team, sx, sy) => {
-            for (let i = 0; i < 3; i++) {
-                let m = new Minion(sx + i * 25, sy - i * 25, team, 'melee');
-                entities.push(m);
-            }
-            let rMinion = new Minion(sx + 75, sy - 75, team, 'ranged');
-            entities.push(rMinion);
-        };
-        spawnWave('blue', 450, MAP_SIZE - 450);
-        spawnWave('red', MAP_SIZE - 450, 450);
+        let blueM1 = new Minion(500, MAP_SIZE - 500, 'blue', 'melee');
+        let blueM2 = new Minion(530, MAP_SIZE - 470, 'blue', 'ranged');
+        let redM1 = new Minion(MAP_SIZE - 500, 500, 'red', 'melee');
+        let redM2 = new Minion(MAP_SIZE - 530, 470, 'red', 'ranged');
+        entities.push(blueM1, blueM2, redM1, redM2);
     }
 
     for (let i = projectiles.length - 1; i >= 0; i--) {
         let p = projectiles[i];
-        
+        p.lifeTimer = (p.lifeTimer || 120) - 1;
+
         if (p.isLilianaHomingBall) {
             if (!p.targetEntity || !p.targetEntity.alive) {
-                projectiles.splice(i, 1);
-                continue;
+                p.targetEntity = entities.find(e => e.alive && e.team !== p.team);
             }
-            let dx = p.targetEntity.x - p.x;
-            let dy = p.targetEntity.y - p.y;
-            let dist = Math.hypot(dx, dy);
+            if (p.targetEntity) {
+                let angle = Math.atan2(p.targetEntity.y - p.y, p.targetEntity.x - p.x);
+                p.speed = Math.min(p.maxSpeed || 12.5, p.speed + 0.35);
+                p.x += Math.cos(angle) * p.speed;
+                p.y += Math.sin(angle) * p.speed;
 
-            if (p.speed < p.maxSpeed) p.speed += 0.35;
-
-            if (dist <= p.speed + p.targetEntity.radius) {
-                p.targetEntity.takeDamage(p.damage, p.team, 'magical', p.owner);
-                applyEquipmentSkillHitBonus(p.owner, p.targetEntity);
-                damageTexts.push({ x: p.targetEntity.x, y: p.targetEntity.y - 45, value: `${Math.floor(p.damage)}`, color: '#e040fb', life: 1.2 });
-                skillEffects.push({ x: p.targetEntity.x, y: p.targetEntity.y, life: 0.4, size: 70, color: 'rgba(224, 64, 251, 0.85)', team: p.team });
+                if (Math.hypot(p.targetEntity.x - p.x, p.targetEntity.y - p.y) <= p.radius + p.targetEntity.radius) {
+                    let finalDmg = calcRandomDmg(p.damage);
+                    p.targetEntity.takeDamage(finalDmg, p.team, 'magical', p.owner);
+                    applyEquipmentSkillHitBonus(p.owner, p.targetEntity);
+                    damageTexts.push({ x: p.targetEntity.x, y: p.targetEntity.y - 45, value: `${Math.floor(finalDmg)}`, color: '#e040fb', life: 1.0 });
+                    attackEffects.push({ x: p.x, y: p.y, life: 0.3, radius: 40, color: '#e040fb' });
+                    projectiles.splice(i, 1);
+                    continue;
+                }
+            }
+            if (p.lifeTimer <= 0) {
                 projectiles.splice(i, 1);
                 continue;
-            } else {
-                p.x += (dx / dist) * p.speed;
-                p.y += (dy / dist) * p.speed;
             }
             continue;
         }
 
+        let dx = p.targetX - p.x;
+        let dy = p.targetY - p.y;
+        let dist = Math.hypot(dx, dy);
+
+        if (dist <= p.speed || p.lifeTimer <= 0) {
+            projectiles.splice(i, 1);
+            continue;
+        }
+
+        p.x += (dx / dist) * p.speed;
+        p.y += (dy / dist) * p.speed;
+
         if (p.isSlimzSpear) {
-            let dx = p.targetX - p.x;
-            let dy = p.targetY - p.y;
-            let dist = Math.hypot(dx, dy);
-            let step = Math.min(p.speed, dist);
-            if (dist > 0) {
-                p.x += (dx / dist) * step;
-                p.y += (dy / dist) * step;
-            }
-
-            let hitTarget = entities.find(e => e !== p.owner && e.alive && e.team !== p.team && !(e instanceof Building) && Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius);
-            if (hitTarget) {
-                let traveled = Math.hypot(p.x - p.startX, p.y - p.startY);
-                let stunSec = Math.max(0.5, Math.min(3.0, (traveled / 480) * 3.0));
-                hitTarget.takeDamage(p.damage, p.team, 'physical', p.owner);
-                applyEquipmentSkillHitBonus(p.owner, hitTarget);
-                damageTexts.push({ x: hitTarget.x, y: hitTarget.y - 45, value: `${Math.floor(p.damage)}`, color: '#ff9800', life: 1.0 });
-                if (hitTarget instanceof Hero) hitTarget.applyStun(stunSec, `定身 ${stunSec.toFixed(1)}s`);
-                skillEffects.push({ x: hitTarget.x, y: hitTarget.y, life: 0.35, size: 75, color: 'rgba(255, 152, 0, 0.85)', team: p.team });
-                projectiles.splice(i, 1);
-                continue;
-            }
-
-            if (dist <= 1) {
-                projectiles.splice(i, 1);
+            let distTraveled = Math.hypot(p.x - p.startX, p.y - p.startY);
+            let bonusDmg = Math.min(300, distTraveled * 0.625);
+            for (let j = 0; j < entities.length; j++) {
+                let e = entities[j];
+                if ((e instanceof Hero || e instanceof Minion) && e.alive && e.team !== p.team) {
+                    if (Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius) {
+                        let finalDmg = calcRandomDmg(p.damage + bonusDmg);
+                        e.takeDamage(finalDmg, p.team, 'physical', p.owner);
+                        applyEquipmentSkillHitBonus(p.owner, e);
+                        damageTexts.push({ x: e.x, y: e.y - 45, value: `${Math.floor(finalDmg)}`, color: '#ff9800', life: 1.0 });
+                        if (e instanceof Hero) {
+                            let stunSec = Math.min(2.0, 0.8 + (distTraveled / 480) * 1.2);
+                            e.applyStun(stunSec, '暈眩');
+                        }
+                        projectiles.splice(i, 1);
+                        break;
+                    }
+                }
             }
             continue;
         }
 
         if (p.isRazFireball) {
-            let dx = p.targetX - p.x;
-            let dy = p.targetY - p.y;
-            let dist = Math.hypot(dx, dy);
-            let step = Math.min(p.speed, dist);
-            if (dist > 0) {
-                p.x += (dx / dist) * step;
-                p.y += (dy / dist) * step;
-            }
-
-            let hitTarget = entities.find(e => e !== p.owner && e.alive && e.team !== p.team && Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius);
-            if (hitTarget) {
-                hitTarget.takeDamage(p.damage, p.team, 'magical', p.owner);
-                applyEquipmentSkillHitBonus(p.owner, hitTarget);
-                damageTexts.push({ x: hitTarget.x, y: hitTarget.y - 45, value: `${Math.floor(p.damage)}`, color: '#ff9800', life: 1.0 });
-                if (hitTarget instanceof Hero) {
-                    hitTarget.isSlowed = true;
-                    hitTarget.slowFactor = p.slowRatio;
-                    hitTarget.razMDefDebuff = p.defReduce;
-                    hitTarget.razMDefDebuffTimer = 180;
-                    setTimeout(() => { hitTarget.isSlowed = false; }, 2000);
-                }
-
-                skillEffects.push({ x: hitTarget.x, y: hitTarget.y, life: 0.4, size: 90, color: 'rgba(255, 140, 0, 0.85)', team: p.team });
-                entities.forEach(subE => {
-                    if (subE !== hitTarget && !(subE instanceof Building) && subE.alive && subE.team !== p.team && Math.hypot(subE.x - hitTarget.x, subE.y - hitTarget.y) <= 100) {
-                        let subDmg = calcRandomDmg(p.damage * 0.7);
-                        subE.takeDamage(subDmg, p.team, 'magical', p.owner);
-                        applyEquipmentSkillHitBonus(p.owner, subE);
-                        damageTexts.push({ x: subE.x, y: subE.y - 35, value: `${Math.floor(subDmg)}`, color: '#ff9800', life: 0.8 });
-                    }
-                });
-
-                if (!p.hasBounced) {
-                    let nextTarget = entities.find(e => e !== hitTarget && !(e instanceof Building) && e.alive && e.team !== p.team && Math.hypot(e.x - hitTarget.x, e.y - hitTarget.y) <= 220);
-                    if (nextTarget) {
-                        p.hasBounced = true;
-                        p.targetX = nextTarget.x; p.targetY = nextTarget.y;
-                        p.damage *= 0.8;
-                        continue;
+            for (let j = 0; j < entities.length; j++) {
+                let e = entities[j];
+                if ((e instanceof Hero || e instanceof Minion) && e.alive && e.team !== p.team) {
+                    if (Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius) {
+                        e.takeDamage(p.damage, p.team, 'magical', p.owner);
+                        applyEquipmentSkillHitBonus(p.owner, e);
+                        damageTexts.push({ x: e.x, y: e.y - 45, value: `${Math.floor(p.damage)}`, color: '#ff9800', life: 0.9 });
+                        if (e instanceof Hero) {
+                            e.isSlowed = true;
+                            e.slowFactor = p.slowRatio;
+                            e.razMDefDebuff = p.defReduce;
+                            e.razMDefDebuffTimer = 180;
+                            setTimeout(() => { e.isSlowed = false; }, 2000);
+                        }
+                        projectiles.splice(i, 1);
+                        break;
                     }
                 }
-
-                projectiles.splice(i, 1);
-                continue;
-            }
-
-            if (dist <= 1) {
-                projectiles.splice(i, 1);
             }
             continue;
         }
 
         if (p.isLilianaHumanBall) {
-            let dx = p.targetX - p.x;
-            let dy = p.targetY - p.y;
-            let dist = Math.hypot(dx, dy);
-            let step = Math.min(p.speed, dist);
-            if (dist > 0) {
-                p.x += (dx / dist) * step;
-                p.y += (dy / dist) * step;
-            }
-
-            let hitHero = entities.find(e => e instanceof Hero && e.alive && e.team !== p.team && Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius);
-            if (hitHero) {
-                hitHero.takeDamage(p.damage, p.team, 'magical', p.owner);
-                applyEquipmentSkillHitBonus(p.owner, hitHero);
-                damageTexts.push({ x: hitHero.x, y: hitHero.y - 45, value: `${Math.floor(p.damage)}`, color: '#e040fb', life: 1.0 });
-                hitHero.applyStun(1.5, '昏迷 1.5s');
-                skillEffects.push({ x: hitHero.x, y: hitHero.y, life: 0.5, size: 90, color: 'rgba(224, 64, 251, 0.8)', team: p.team });
-                projectiles.splice(i, 1);
-                continue;
-            }
-
-            if (dist <= 1) {
-                skillEffects.push({ x: p.x, y: p.y, life: 0.4, size: 70, color: 'rgba(224, 64, 251, 0.75)', team: p.team });
-                projectiles.splice(i, 1);
+            for (let j = 0; j < entities.length; j++) {
+                let e = entities[j];
+                if ((e instanceof Hero || e instanceof Minion) && e.alive && e.team !== p.team) {
+                    if (Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius) {
+                        let extraDmg = calcRandomDmg(p.damage + 200);
+                        e.takeDamage(extraDmg, p.team, 'magical', p.owner);
+                        applyEquipmentSkillHitBonus(p.owner, e);
+                        damageTexts.push({ x: e.x, y: e.y - 45, value: `${Math.floor(extraDmg)}`, color: '#e040fb', life: 0.9 });
+                        if (e instanceof Hero) e.applyStun(1.0, '暈眩');
+                        projectiles.splice(i, 1);
+                        break;
+                    }
+                }
             }
             continue;
         }
 
-        let targetX = p.returning ? p.owner.x : p.targetX;
-        let targetY = p.returning ? p.owner.y : p.targetY;
-        let dx = targetX - p.x;
-        let dy = targetY - p.y;
-        let dist = Math.hypot(dx, dy);
-        let step = Math.min(p.speed, dist);
-        if (dist > 0) {
-            p.x += (dx / dist) * step;
-            p.y += (dy / dist) * step;
-        }
-
-        entities.forEach(e => {
-            if (!(e instanceof Building) && e.alive && e.team !== p.team && !p.hitTargets.has(e)) {
-                if (Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius) {
-                    p.hitTargets.add(e);
-                    e.takeDamage(p.damage, p.team, 'magical', p.owner);
-                    applyEquipmentSkillHitBonus(p.owner, e);
-                    damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(p.damage)}`, color: '#ff69b4', life: 0.8 });
+        if (p.isKrixiButterfly || p.isRyomaThrust) {
+            entities.forEach(e => {
+                if (!(e instanceof Building) && e.alive && e.team !== p.team && !p.hitSet.has(e)) {
+                    if (Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius) {
+                        p.hitSet.add(e);
+                        e.takeDamage(p.damage, p.team, p.isKrixiButterfly ? 'magical' : 'physical', p.owner);
+                        applyEquipmentSkillHitBonus(p.owner, e);
+                        damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(p.damage)}`, color: p.isKrixiButterfly ? '#ff69b4' : '#ffd700', life: 0.8 });
+                    }
                 }
-            }
-        });
-
-        if (dist <= 2) {
-            if (!p.returning) {
-                p.returning = true;
-                p.hitTargets.clear(); 
-            } else {
-                projectiles.splice(i, 1);
-            }
+            });
         }
     }
 
     entities.forEach(e => {
-        if (e.alive) {
-            if (e.lancePierceTimer > 0) {
-                e.lancePierceTimer--;
-                if (e.lancePierceTimer === 0) e.lancePierceStacks = 0;
+        if ((e.orbBurstCd || 0) > 0) e.orbBurstCd = Math.max(0, e.orbBurstCd - 1 / 60);
+        if ((e.staffBurstCd || 0) > 0) e.staffBurstCd = Math.max(0, e.staffBurstCd - 1 / 60);
+        if ((e.lancePierceTimer || 0) > 0) {
+            e.lancePierceTimer--;
+            if (e.lancePierceTimer === 0) e.lancePierceStacks = 0;
+        }
+        if ((e.razMDefDebuffTimer || 0) > 0) {
+            e.razMDefDebuffTimer--;
+            if (e.razMDefDebuffTimer === 0) e.razMDefDebuff = 0;
+        }
+        if ((e.burnTimer || 0) > 0 && e.alive) {
+            e.burnTimer -= 1 / 60;
+            e.burnTickTimer -= 1 / 60;
+            if (e.burnTickTimer <= 0) {
+                e.burnTickTimer = 0.5;
+                let burnDmg = 50 + (e.burnMAtk || 0) * 0.04 + e.maxHp * 0.005;
+                e.takeDamage(burnDmg, e.burnOwner ? e.burnOwner.team : 'blue', 'magical', e.burnOwner);
             }
-            if (e.razMDefDebuffTimer > 0) {
-                e.razMDefDebuffTimer--;
-                if (e.razMDefDebuffTimer === 0) e.razMDefDebuff = 0;
-            }
-            if (e.orbBurstCd > 0) e.orbBurstCd = Math.max(0, e.orbBurstCd - 1 / 60);
-            if (e.staffBurstCd > 0) e.staffBurstCd = Math.max(0, e.staffBurstCd - 1 / 60);
-            if (e.burnTimer > 0) {
-                e.burnTimer -= 1 / 60;
-                e.burnTickTimer -= 1 / 60;
-                if (e.burnTickTimer <= 0) {
-                    e.burnTickTimer = 0.5;
-                    let burnDmg = 50 + (e.burnMAtk || 0) * 0.04 + e.maxHp * 0.005;
-                    e.hp = Math.max(1, e.hp - burnDmg);
-                    damageTexts.push({ x: e.x, y: e.y - 50, value: `燃燒 -${Math.floor(burnDmg)}`, color: '#fb923c', life: 0.5 });
-                }
+            if (e.burnTimer <= 0) {
+                e.burnTimer = 0;
+                e.burnOwner = null;
             }
         }
-        e.update();
+        if (e.update) e.update();
     });
+    entities = entities.filter(e => e.alive || (e instanceof Hero && e.respawnRemaining > 0));
 
-    entities = entities.filter(e => e.alive || (e instanceof Hero && e.deaths < 999));
-
-    if (player) {
-        camera.x = Math.max(0, Math.min(MAP_SIZE - canvas.width, player.x - canvas.width / 2));
-        camera.y = Math.max(0, Math.min(MAP_SIZE - canvas.height, player.y - canvas.height / 2));
+    if (player && (player.alive || player.isReviving)) {
+        camera.x = player.x - canvas.width / 2;
+        camera.y = player.y - canvas.height / 2;
+        camera.x = Math.max(0, Math.min(MAP_SIZE - canvas.width, camera.x));
+        camera.y = Math.max(0, Math.min(MAP_SIZE - canvas.height, camera.y));
     }
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
     ctx.translate(-camera.x, -camera.y);
 
-    // 繪製地圖道路與地形
-    ctx.fillStyle = '#0d2218'; ctx.fillRect(0, 0, MAP_SIZE, MAP_SIZE);
-    ctx.strokeStyle = '#2d4a3e'; ctx.lineWidth = ROAD_WIDTH; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(450, MAP_SIZE - 450); ctx.lineTo(MAP_SIZE - 450, 450); ctx.stroke();
+    ctx.fillStyle = '#0d2219';
+    ctx.fillRect(0, 0, MAP_SIZE, MAP_SIZE);
 
-    ctx.fillStyle = 'rgba(0, 210, 255, 0.25)'; ctx.beginPath(); ctx.arc(380, MAP_SIZE - 380, 100, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(255, 68, 68, 0.25)'; ctx.beginPath(); ctx.arc(MAP_SIZE - 380, 380, 100, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#2d4a3e';
+    ctx.lineWidth = ROAD_WIDTH;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(450, MAP_SIZE - 450);
+    ctx.lineTo(MAP_SIZE - 450, 450);
+    ctx.stroke();
 
-    // 只有在按下普攻鍵時才繪製玩家普攻範圍圈
-    if (isAttackingPressed && player && player.alive) {
-        let atkRange = player.range;
-        if (player.heroKey === 'liliana') atkRange = player.lilianaForm === 'human' ? 240 : 120;
+    ctx.beginPath();
+    ctx.arc(380, MAP_SIZE - 380, 100, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0, 210, 255, 0.25)'; ctx.fill();
+    ctx.strokeStyle = '#00d2ff'; ctx.lineWidth = 3; ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(MAP_SIZE - 380, 380, 100, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 68, 68, 0.25)'; ctx.fill();
+    ctx.strokeStyle = '#ff4444'; ctx.lineWidth = 3; ctx.stroke();
+
+    // 繪製主堡與防禦塔攻擊範圍
+    [blueCore, redCore, blueTower, redTower].forEach(b => drawBuildingAttackRange(b));
+
+    for (let i = afterimages.length - 1; i >= 0; i--) {
+        let img = afterimages[i];
+        img.life -= 0.03;
+        if (img.life <= 0) { afterimages.splice(i, 1); continue; }
         ctx.save();
-        ctx.strokeStyle = 'rgba(243, 198, 84, 0.5)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([8, 6]);
         ctx.beginPath();
-        ctx.arc(player.x, player.y, atkRange, 0, Math.PI * 2);
+        ctx.arc(img.x, img.y, img.radius, 0, Math.PI * 2);
+        ctx.fillStyle = img.team === 'blue' ? `rgba(0, 210, 255, ${img.life * 0.4})` : `rgba(255, 68, 68, ${img.life * 0.4})`;
+        ctx.fill();
+        ctx.restore();
+    }
+
+    if (player && player.heroKey === 'lindis') {
+        let st = heroSkillStage['lindis'];
+        if (st && st.globalButterfly && st.globalButterfly.active && st.globalButterfly.pos) {
+            let gbPos = st.globalButterfly.pos;
+            let remainingSec = (st.globalButterfly.timer / 60).toFixed(1);
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(gbPos.x, gbPos.y, 18, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 210, 255, 0.45)';
+            ctx.fill();
+            ctx.strokeStyle = '#00d2ff';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#00d2ff';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(`🦋${remainingSec}s`, gbPos.x, gbPos.y - 24);
+            ctx.restore();
+        }
+    }
+
+    if (player && player.heroKey === 'murad' && player.muradShadowPos) {
+        let sp = player.muradShadowPos;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 16, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 210, 255, 0.35)';
+        ctx.fill();
+        ctx.strokeStyle = '#00d2ff';
+        ctx.lineWidth = 2;
         ctx.stroke();
         ctx.restore();
     }
 
-    // 繪製殘影
-    afterimages.forEach((img, idx) => {
-        img.life -= 1/60;
-        if (img.life <= 0) { afterimages.splice(idx, 1); return; }
+    if (player && player.alive && activeSkillDrag) {
         ctx.save();
-        ctx.globalAlpha = img.life * 1.5;
-        ctx.fillStyle = img.team === 'blue' ? '#00d2ff' : '#ff4444';
-        ctx.beginPath(); ctx.arc(img.x, img.y, img.radius, 0, Math.PI*2); ctx.fill();
-        ctx.restore();
-    });
+        let angle = Math.atan2(activeSkillDrag.dirY, activeSkillDrag.dirX);
+        if (activeSkillDrag.type === 'direction') {
+            ctx.beginPath();
+            ctx.moveTo(player.x, player.y);
+            ctx.lineTo(player.x + Math.cos(angle) * activeSkillDrag.maxRange, player.y + Math.sin(angle) * activeSkillDrag.maxRange);
+            ctx.strokeStyle = 'rgba(255, 235, 59, 0.85)';
+            ctx.lineWidth = 18;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+        } else if (activeSkillDrag.type === 'position' || activeSkillDrag.type === 'pointing') {
+            let targetX = player.x + Math.cos(angle) * activeSkillDrag.currentDist;
+            let targetY = player.y + Math.sin(angle) * activeSkillDrag.currentDist;
+            ctx.beginPath();
+            ctx.moveTo(player.x, player.y);
+            ctx.lineTo(targetX, targetY);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
 
-    // 繪製實體
+            ctx.beginPath();
+            ctx.arc(targetX, targetY, activeSkillDrag.circleRadius, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 210, 255, 0.25)';
+            ctx.fill();
+            ctx.strokeStyle = '#00d2ff';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+        } else if (activeSkillDrag.type === 'range') {
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, activeSkillDrag.maxRange, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 105, 180, 0.18)';
+            ctx.fill();
+            ctx.strokeStyle = '#ff69b4';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
     entities.forEach(e => {
         if (!e.alive) return;
 
-        ctx.save();
-        ctx.beginPath(); ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
-        ctx.fillStyle = e instanceof Hero ? (e.team === 'blue' ? '#0088cc' : '#cc2222') : (e instanceof Building ? '#475569' : '#64748b');
-        ctx.fill();
-        ctx.lineWidth = 3; ctx.strokeStyle = e.team === 'blue' ? '#00d2ff' : '#ff4444'; ctx.stroke();
-
-        // 英雄朝向指示
-        if (e instanceof Hero) {
-            ctx.beginPath();
-            ctx.moveTo(e.x + Math.cos(e.rotation) * (e.radius - 4), e.y + Math.sin(e.rotation) * (e.radius - 4));
-            ctx.lineTo(e.x + Math.cos(e.rotation) * (e.radius + 10), e.y + Math.sin(e.rotation) * (e.radius + 10));
-            ctx.strokeStyle = '#ffd700';
-            ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+        if (e instanceof Building) {
+            ctx.fillStyle = e.team === 'blue' ? '#1a5276' : '#922b21';
+            ctx.fill();
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = e.team === 'blue' ? '#00d2ff' : '#ff4444';
             ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center';
+            ctx.fillText(e.type === 'core' ? '主堡' : '防禦塔', e.x, e.y + 5);
+        } else if (e instanceof Minion) {
+            ctx.fillStyle = e.team === 'blue' ? '#2980b9' : '#c0392b';
+            ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center';
+            ctx.fillText(e.type === 'melee' ? '兵' : '遠', e.x, e.y + 4);
+        } else if (e instanceof Hero) {
+            ctx.fillStyle = e.team === 'blue' ? '#0088cc' : '#cc2222';
+            if (e.isUntargetable) ctx.globalAlpha = 0.5;
+            ctx.fill();
+            ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+            ctx.globalAlpha = 1.0;
+
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center';
+            let displayName = e.heroData.name;
+            if (e.isReviving) {
+                displayName = '復活中';
+            } else if (e.heroKey === 'liliana') {
+                displayName += e.lilianaForm === 'fox' ? '(狐)' : '(人)';
+            }
+            ctx.fillText(displayName, e.x, e.y - 38);
+
+            if (e.statusDuration > 0 && e.statusText) {
+                ctx.fillStyle = '#ffeb3b';
+                ctx.font = 'bold 11px Arial';
+                ctx.fillText(`${e.statusText} ${e.statusDuration.toFixed(1)}s`, e.x, e.y - 52);
+            }
         }
 
-        // 血條、名稱、等級、每1000血量刻度、控制薄條、特殊被動條
-        let barW = e instanceof Building ? 90 : 68;
-        let barH = 8;
-        let barX = e.x - barW / 2;
-        let barY = e.y - e.radius - 20;
-
-        if (e instanceof Hero) {
-            ctx.font = 'bold 12px Arial';
-            ctx.textAlign = 'center';
-            ctx.fillStyle = e.team === 'blue' ? '#38bdf8' : '#f87171';
-            ctx.fillText(`Lv.${e.level} ${e.heroData.name}`, e.x, barY - 6);
-        }
-
-        ctx.fillStyle = 'rgba(0,0,0,0.75)';
-        ctx.fillRect(barX, barY, barW, barH);
-
-        let hpRatio = Math.max(0, Math.min(1, e.hp / e.maxHp));
+        let hpPct = Math.max(0, e.hp / e.maxHp);
+        let barW = e instanceof Building ? 70 : (e instanceof Hero ? 46 : 30);
+        let barY = e.y - e.radius - 10;
+        ctx.fillStyle = '#222'; ctx.fillRect(e.x - barW / 2, barY, barW, 5);
         ctx.fillStyle = e.team === 'blue' ? '#00e676' : '#ff3366';
-        ctx.fillRect(barX, barY, barW * hpRatio, barH);
+        ctx.fillRect(e.x - barW / 2, barY, barW * hpPct, 5);
 
-        // 每 1000 血量繪製刻度線
-        if (e.maxHp >= 1000) {
-            let ticks = Math.floor(e.maxHp / 1000);
-            ctx.strokeStyle = 'rgba(10, 15, 25, 0.85)';
-            ctx.lineWidth = 1;
-            for (let t = 1; t <= ticks; t++) {
-                let tickX = barX + barW * ((t * 1000) / e.maxHp);
-                if (tickX < barX + barW - 1) {
-                    ctx.beginPath();
-                    ctx.moveTo(tickX, barY);
-                    ctx.lineTo(tickX, barY + barH);
-                    ctx.stroke();
-                }
-            }
+        if (e.shield > 0) {
+            let shieldPct = Math.min(1, e.shield / e.maxHp);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.fillRect(e.x - barW / 2, barY - 3, barW * shieldPct, 2);
         }
-
-        // 控制狀態薄條疊在血量條上
-        if (e instanceof Hero && e.statusDuration > 0 && e.statusMaxDuration > 0) {
-            let ctrlRatio = Math.max(0, Math.min(1, e.statusDuration / e.statusMaxDuration));
-            ctx.fillStyle = 'rgba(255, 235, 59, 0.85)';
-            ctx.fillRect(barX, barY, barW * ctrlRatio, 3);
-        }
-
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(barX, barY, barW, barH);
-
-        // 英雄特殊被動條（血條下 / 經驗條上）
-        if (e instanceof Hero) {
-            let expY = barY + barH + 5;
-            let reqExp = LEVEL_EXP_TABLE[e.level] || 150;
-            let expRatio = Math.max(0, Math.min(1, e.exp / reqExp));
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-            ctx.fillRect(barX, expY, barW, 4);
-            ctx.fillStyle = '#38bdf8';
-            ctx.fillRect(barX, expY, barW * expRatio, 4);
-
-            let pLabel = '';
-            let pVal = 0;
-            let pColor = '#ffd700';
-            if (e.heroKey === 'valhein') {
-                pLabel = `被動 ${e.valheinPassiveStacks}/4`;
-                pVal = e.valheinPassiveStacks / 4;
-            } else if (e.heroKey === 'murad') {
-                pLabel = e.muradIsUnlocked ? '大招已解鎖' : `劍氣 ${e.muradStacks}/4`;
-                pVal = e.muradIsUnlocked ? 1 : e.muradStacks / 4;
-                pColor = e.muradIsUnlocked ? '#00e676' : '#00d2ff';
-            } else if (e.heroKey === 'butterfly') {
-                pLabel = `收割 ${e.butterflyStacks}/3`;
-                pVal = e.butterflyStacks / 3;
-                pColor = '#e74c3c';
-            } else if (e.heroKey === 'slimz') {
-                let st = heroSkillStage['slimz'];
-                pLabel = `戳刺 ${st ? st.atks : 0}/3`;
-                pVal = (st ? st.atks : 0) / 3;
-                pColor = '#ff9800';
-            } else if (e.heroKey === 'nakroth') {
-                pLabel = `挑飛 ${e.nakrothPassiveCounter}/4`;
-                pVal = e.nakrothPassiveCounter / 4;
-                pColor = '#ba68c8';
-            } else if (e.heroKey === 'tarra') {
-                pLabel = `戰意 ${e.tarraBuffStacks}/3`;
-                pVal = e.tarraBuffStacks / 3;
-                pColor = '#ff9800';
-            }
-
-            if (pLabel) {
-                let passiveY = expY + 6;
-                ctx.fillStyle = 'rgba(0,0,0,0.65)';
-                ctx.fillRect(barX, passiveY, barW, 4);
-                ctx.fillStyle = pColor;
-                ctx.fillRect(barX, passiveY, barW * pVal, 4);
-                ctx.font = 'bold 10px Arial';
-                ctx.fillStyle = pColor;
-                ctx.fillText(pLabel, e.x, passiveY + 13);
-            }
-        }
-
-        ctx.restore();
     });
 
-    // 繪製投射物
     projectiles.forEach(p => {
         ctx.save();
-        ctx.fillStyle = p.isLilianaHumanBall || p.isLilianaHomingBall ? '#e040fb' : (p.isRazFireball || p.isSlimzSpear ? '#ff9800' : '#ff69b4');
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius || 14, 0, Math.PI * 2);
+        ctx.fillStyle = p.isLilianaHomingBall || p.isLilianaHumanBall ? '#e040fb' : (p.isRazFireball || p.isSlimzSpear ? '#ff9800' : (p.isKrixiButterfly ? '#ff69b4' : '#ffd700'));
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
         ctx.restore();
     });
 
-    // 繪製技能特效
-    skillEffects.forEach((fx, idx) => {
-        fx.life -= 1/60;
-        if (fx.life <= 0) { skillEffects.splice(idx, 1); return; }
-        ctx.save();
-        ctx.fillStyle = fx.color;
-        ctx.beginPath(); ctx.arc(fx.x, fx.y, fx.size, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-    });
+    for (let i = skillEffects.length - 1; i >= 0; i--) {
+        let s = skillEffects[i];
+        s.life -= 0.03;
+        if (s.life <= 0) { skillEffects.splice(i, 1); continue; }
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fillStyle = s.color; ctx.fill();
+    }
 
-    // 繪製普攻/防禦塔特效
-    attackEffects.forEach((ax, idx) => {
-        ax.life -= 1/60;
-        if (ax.life <= 0) { attackEffects.splice(idx, 1); return; }
-        ctx.save();
-        if (ax.isLaser) {
-            ctx.strokeStyle = ax.color; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.moveTo(ax.startX, ax.startY); ctx.lineTo(ax.x, ax.y); ctx.stroke();
+    for (let i = attackEffects.length - 1; i >= 0; i--) {
+        let a = attackEffects[i];
+        a.life -= 0.03;
+        if (a.life <= 0) { attackEffects.splice(i, 1); continue; }
+        if (a.isLaser) {
+            ctx.beginPath(); ctx.moveTo(a.startX, a.startY); ctx.lineTo(a.x, a.y);
+            ctx.strokeStyle = a.color || '#f3c654'; ctx.lineWidth = 5; ctx.stroke();
         } else {
-            ctx.strokeStyle = ax.color; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.arc(ax.x, ax.y, ax.radius, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(a.x, a.y, a.radius, 0, Math.PI * 2);
+            ctx.fillStyle = a.color || 'rgba(243, 198, 84, 0.4)'; ctx.fill();
         }
-        ctx.restore();
-    });
+    }
 
-    // 繪製傷害與狀態文字
-    damageTexts.forEach((dt, idx) => {
-        dt.life -= 1/60;
-        dt.y -= 1.2;
-        if (dt.life <= 0) { damageTexts.splice(idx, 1); return; }
-        ctx.save();
-        ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center';
-        ctx.fillStyle = dt.color; ctx.fillText(dt.value, dt.x, dt.y);
-        ctx.restore();
-    });
+    for (let i = damageTexts.length - 1; i >= 0; i--) {
+        let d = damageTexts[i];
+        d.life -= 0.025;
+        d.y -= 1.2;
+        if (d.life <= 0) { damageTexts.splice(i, 1); continue; }
+        ctx.fillStyle = d.color; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center';
+        ctx.fillText(d.value, d.x, d.y);
+    }
 
     ctx.restore();
 
-    // 拖曳技能指示與取消按鈕（螢幕座標）
-    if (activeSkillDrag && player && player.alive) {
+    if (activeSkillDrag) {
         ctx.save();
-        let px = player.x - camera.x;
-        let py = player.y - camera.y;
-        let angle = Math.atan2(activeSkillDrag.dirY, activeSkillDrag.dirX);
-        let dist = activeSkillDrag.currentDist || activeSkillDrag.maxRange;
-
-        ctx.strokeStyle = 'rgba(0, 210, 255, 0.7)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(px, py, activeSkillDrag.maxRange, 0, Math.PI * 2);
-        ctx.stroke();
-
-        if (activeSkillDrag.type === 'position' || activeSkillDrag.type === 'pointing') {
-            let tx = px + Math.cos(angle) * dist;
-            let ty = py + Math.sin(angle) * dist;
-            ctx.fillStyle = 'rgba(255, 215, 0, 0.25)';
-            ctx.strokeStyle = '#ffd700';
-            ctx.beginPath();
-            ctx.arc(tx, ty, activeSkillDrag.circleRadius, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-        } else if (activeSkillDrag.type === 'direction') {
-            let endX = px + Math.cos(angle) * activeSkillDrag.maxRange;
-            let endY = py + Math.sin(angle) * activeSkillDrag.maxRange;
-            ctx.strokeStyle = '#ffd700';
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(px, py);
-            ctx.lineTo(endX, endY);
-            ctx.stroke();
-        }
-
-        // 右上角取消施法圈
         let cancelX = canvas.width - 60;
         let cancelY = 55;
-        ctx.fillStyle = 'rgba(220, 38, 38, 0.75)';
+        let distToCancel = Math.hypot(activeSkillDrag.currentX - cancelX, activeSkillDrag.currentY - cancelY);
+        let isHovered = distToCancel <= 35;
+
         ctx.beginPath();
-        ctx.arc(cancelX, cancelY, 32, 0, Math.PI * 2);
+        ctx.arc(cancelX, cancelY, isHovered ? 36 : 30, 0, Math.PI * 2);
+        ctx.fillStyle = isHovered ? 'rgba(255, 51, 102, 0.9)' : 'rgba(20, 30, 45, 0.75)';
         ctx.fill();
-        ctx.font = 'bold 13px Arial';
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = isHovered ? '#fff' : '#ff3366';
+        ctx.stroke();
+
         ctx.fillStyle = '#fff';
+        ctx.font = 'bold 12px Arial';
         ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('取消', cancelX, cancelY);
+        ctx.fillText('取消', cancelX, cancelY + 4);
         ctx.restore();
     }
 
