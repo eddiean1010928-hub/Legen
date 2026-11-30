@@ -494,7 +494,7 @@ const ITEM_DB = {
     'blood_staff': { id: 'blood_staff', name: '嗜血法杖', category: 'magic', price: 600, recipe: ['magic_book', 'magic_book'], stats: { spellLifesteal: 0.08 }, desc: '合成：魔法書*2\n+8% 魔法吸血' },
     'orb': { id: 'orb', name: '法球', category: 'magic', price: 800, recipe: ['magic_book'], stats: { mAtk: 50 }, uniquePassives: [{ key: 'orb_burst', name: '爆裂', desc: '技能擊中敵方單位後會爆炸，造成 200 魔法傷害，冷卻 5 秒' }], desc: '合成：魔法書\n+50 魔法攻擊\n唯一被動：爆裂 - 技能擊中敵方單位後會爆炸，造成 200 魔法傷害，冷卻 5 秒' },
     'devil_smile': { id: 'devil_smile', name: '惡魔的微笑', category: 'magic', price: 1800, recipe: ['magic_book', 'orb', 'magic_bracelet'], stats: { mAtk: 180, cdr: 0.05 }, uniquePassives: [{ key: 'devil_burn', name: '燃燒', desc: '技能擊中敵方單位後燃燒 3 秒，每 0.5 秒造成 50(+4% 魔攻)+目標 0.5% 最大生命' }], desc: '合成：魔法書+法球+魔力手鐲\n+180 魔法攻擊、5% 冷卻縮減\n唯一被動：燃燒 - 技能擊中敵方單位後會燃燒對方 3 秒，每 0.5 秒造成 50（+4% 魔法攻擊）+ 對方 0.5% 最大生命值' },
-    'burst_staff': { id: 'burst_staff', name: '爆裂法杖', category: 'magic', price: 1800, recipe: ['magic_book', 'orb'], stats: { mAtk: 220 }, uniquePassives: [{ key: 'staff_burst', name: '爆裂', desc: '技能擊中敵方單位後爆炸，造成 180(+20% 魔攻) 魔法傷害，冷卻 5 秒' }], desc: '合成：魔法書+法球\n+220 魔法攻擊\n唯一被動：爆裂 - 技能擊中敵方單位後會爆炸，造成 180（+20% 魔法攻擊），冷卻 5 秒' },
+    'burst_staff': { id: 'burst_staff', name: '爆裂法杖', category: 'magic', price: 1800, recipe: ['magic_book', 'orb'], stats: { mAtk: 220 }, uniquePassives: [{ key: 'staff_burst', name: '爆裂', desc: '技能擊中敵方單位後爆炸，造成 180(+20% 魔攻) 魔法傷害，冷卻 5 秒' }], desc: '合成：魔法書+法球\n+220 魔法攻擊\n唯一被動：爆裂 - 技能擊中敵方單位後爆炸，造成 180（+20% 魔法攻擊），冷卻 5 秒' },
     'life_staff': { id: 'life_staff', name: '生命法杖', category: 'magic', price: 1800, recipe: ['blood_staff', 'blood_staff', 'magic_bracelet'], stats: { spellLifesteal: 0.25, mAtk: 180 }, uniquePassives: [{ key: 'spell_to_cdr', name: '轉換', desc: '每 2% 魔法吸血會多增加 1% 冷卻縮減' }], desc: '合成：嗜血法杖*2+魔力手鐲\n+25% 魔法吸血、+180 魔法攻擊\n唯一被動：轉換 - 每 2% 魔法吸血會多增加 1% 冷卻縮減' },
     'lich_crown': { id: 'lich_crown', name: '巫妖皇冠', category: 'magic', price: 2400, recipe: ['magic_tome', 'magic_tome', 'magic_book'], stats: { mAtk: 300 }, uniquePassives: [{ key: 'crown_matk', name: '皇冠', desc: '增加 10% 的魔法攻擊' }], desc: '合成：魔法典*2+魔法書\n+300 魔法攻擊\n唯一被動：皇冠 - 增加 10% 的魔法攻擊' },
     'sacred_tome': { id: 'sacred_tome', name: '神聖法典', category: 'magic', price: 2690, recipe: ['magic_book', 'magic_book', 'magic_bracelet'], stats: { mAtk: 350, cdr: 0.10 }, uniquePassives: [{ key: 'sacred_light', name: '聖光', desc: '每 2 點魔法攻擊增加自身各 1 點物防、魔防、最大生命值' }], desc: '合成：魔法書*2+魔力手鐲\n+350 魔法攻擊、10% 冷卻縮減\n唯一被動：聖光 - 每 2 點魔法攻擊會增加自身各 1 點的物理防禦、魔法防禦、最大生命值' },
@@ -3850,509 +3850,571 @@ function gameLoop() {
     if (!isRunning) return;
 
     gameTimeSeconds += 1 / 60;
-    if (Math.floor(gameTimeSeconds * 60) % 60 === 0) {
+    passiveExpTimer += 1 / 60;
+    if (passiveExpTimer >= 1.0) {
+        passiveExpTimer = 0;
+        if (player && player.alive) player.gainExpAndGold(1, 3);
+        if (aiHero && aiHero.alive) aiHero.gainExpAndGold(1, 3);
         updateTopScopeUI();
     }
 
-    passiveExpTimer++;
-    if (passiveExpTimer >= 60) {
-        passiveExpTimer = 0;
-        entities.forEach(e => {
-            if (e instanceof Hero && e.alive) {
-                e.gainExpAndGold(10, 10);
+    if (player && player.heroKey === 'lindis' && heroSkillStage['lindis']) {
+        let gb = heroSkillStage['lindis'].globalButterfly;
+        if (gb && gb.active && gb.timer > 0) {
+            gb.timer--;
+            if (gb.type === 2 && gb.centerPos) {
+                let angle = (300 - gb.timer) * 0.05;
+                gb.pos.x = gb.centerPos.x + Math.cos(angle) * 240;
+                gb.pos.y = gb.centerPos.y + Math.sin(angle) * 240;
             }
-        });
+            if (gb.timer <= 0) {
+                gb.active = false;
+                const cdMap = { 1: 4.8, 2: 7.6, 3: 15.0 };
+                skillCooldowns[gb.type] = cdMap[gb.type] * (1 - player.equipBonuses.cdr);
+                gb.type = null;
+                gb.pos = null;
+            }
+        }
+    }
+
+    if (heroSkillStage['nakroth'][1].timer > 0) {
+        heroSkillStage['nakroth'][1].timer -= 1 / 60;
+        if (heroSkillStage['nakroth'][1].timer <= 0) {
+            heroSkillStage['nakroth'][1].stage = 1;
+            skillCooldowns[1] = 5.0 * (1 - (player ? player.equipBonuses.cdr : 0));
+        }
+    }
+
+    if (heroSkillStage['ryoma'][1].timer > 0) {
+        heroSkillStage['ryoma'][1].timer -= 1 / 60;
+        if (heroSkillStage['ryoma'][1].timer <= 0) {
+            heroSkillStage['ryoma'][1].canSecondCast = false;
+            skillCooldowns[1] = 5.0 * (1 - (player ? player.equipBonuses.cdr : 0));
+        }
     }
 
     minionSpawnTimer++;
-    if (minionSpawnTimer >= 1800) {
+    if (minionSpawnTimer >= 600) { 
         minionSpawnTimer = 0;
-        let blueCount = entities.filter(e => e instanceof Minion && e.alive && e.team === 'blue').length;
-        let redCount = entities.filter(e => e instanceof Minion && e.alive && e.team === 'red').length;
-
-        if (blueCount < 4) {
-            entities.push(new Minion(600, MAP_SIZE - 600, 'blue', 'melee'));
-            entities.push(new Minion(550, MAP_SIZE - 550, 'blue', 'ranged'));
-        }
-        if (redCount < 4) {
-            entities.push(new Minion(MAP_SIZE - 600, 600, 'red', 'melee'));
-            entities.push(new Minion(MAP_SIZE - 550, 550, 'red', 'ranged'));
-        }
+        entities.push(new Minion(600, MAP_SIZE - 600, 'blue', 'melee'));
+        entities.push(new Minion(550, MAP_SIZE - 550, 'blue', 'ranged'));
+        entities.push(new Minion(MAP_SIZE - 600, 600, 'red', 'melee'));
+        entities.push(new Minion(MAP_SIZE - 550, 550, 'red', 'ranged'));
     }
 
-    [1, 2, 3].forEach(id => {
-        if (skillCooldowns[id] > 0) {
-            skillCooldowns[id] = Math.max(0, skillCooldowns[id] - 1/60);
-        }
-    });
-
-    if (player && player.heroKey === 'lindis') {
-        let st = heroSkillStage['lindis'];
-        if (st && st.globalButterfly && st.globalButterfly.active) {
-            st.globalButterfly.timer--;
-            if (st.globalButterfly.timer <= 0) {
-                let gb = st.globalButterfly;
-                gb.active = false;
-                gb.type = null;
-                gb.pos = null;
-                gb.timer = 0;
-            }
-        }
-    }
-
-    if (player && player.heroKey === 'nakroth') {
-        let st1 = heroSkillStage['nakroth'][1];
-        if (st1.stage === 2) {
-            st1.timer -= 1 / 60;
-            if (st1.timer <= 0) {
-                st1.stage = 1;
-                st1.timer = 0;
-                skillCooldowns[1] = Math.max(3.0, 5.0 - (skillLevels[1] - 1) * 0.2) * (1 - (player.equipBonuses.cdr || 0));
-            }
-        }
-    }
-
-    if (player && player.heroKey === 'ryoma') {
-        let st1 = heroSkillStage['ryoma'][1];
-        if (st1.canSecondCast) {
-            st1.timer -= 1 / 60;
-            if (st1.timer <= 0) {
-                st1.canSecondCast = false;
-                st1.timer = 0;
-                skillCooldowns[1] = 5.0 * (1 - (player.equipBonuses.cdr || 0));
-            }
-        }
-    }
-
-    if (challengerCooldown > 0) challengerCooldown = Math.max(0, challengerCooldown - 1/60);
-    if (healSpellCooldown > 0) healSpellCooldown = Math.max(0, healSpellCooldown - 1/60);
+    [1, 2, 3].forEach(id => { if (skillCooldowns[id] > 0) skillCooldowns[id] = Math.max(0, skillCooldowns[id] - 1 / 60); });
+    if (challengerCooldown > 0) challengerCooldown = Math.max(0, challengerCooldown - 1 / 60);
+    if (healSpellCooldown > 0) healSpellCooldown = Math.max(0, healSpellCooldown - 1 / 60);
     updateSkillUI();
     updateStatusBuffBar();
 
     for (let i = projectiles.length - 1; i >= 0; i--) {
         let p = projectiles[i];
 
-        if (p.isSlimzSpear) {
-            let angle = Math.atan2(p.targetY - p.y, p.targetX - p.x);
-            p.x += Math.cos(angle) * p.speed;
-            p.y += Math.sin(angle) * p.speed;
-
-            let hitHero = entities.find(e => e instanceof Hero && e.alive && e.team !== p.team && Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius);
-            let hitMinion = !hitHero ? entities.find(e => e instanceof Minion && e.alive && e.team !== p.team && Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius) : null;
-            let victim = hitHero || hitMinion;
-
-            if (victim) {
-                let travelDist = Math.hypot(victim.x - p.startX, victim.y - p.startY);
-                let stunSec = 0.5 + (travelDist / 480) * 1.5;
-                let mult = 1.0 + Math.min(1.0, (travelDist / 480) * 1.0);
-                let finalDmg = calcRandomDmg(p.damage * mult);
-
-                victim.takeDamage(finalDmg, p.team, 'physical', p.owner);
-                applyEquipmentSkillHitBonus(p.owner, victim);
-                damageTexts.push({ x: victim.x, y: victim.y - 40, value: `${Math.floor(finalDmg)}`, color: '#ff9800', life: 1.0 });
-                if (victim instanceof Hero) {
-                    victim.applyStun(stunSec, '標記暈眩');
-                }
-                skillEffects.push({ x: victim.x, y: victim.y, life: 0.4, size: 70, color: 'rgba(255, 152, 0, 0.85)', team: p.team });
+        if (p.isLilianaHomingBall) {
+            p.lifeTimer--;
+            if (!p.targetEntity || !p.targetEntity.alive || p.lifeTimer <= 0) {
                 projectiles.splice(i, 1);
                 continue;
             }
+            p.speed = Math.min(p.maxSpeed, p.speed + 0.16);
+            let dx = p.targetEntity.x - p.x;
+            let dy = p.targetEntity.y - p.y;
+            let dist = Math.hypot(dx, dy);
 
-            if (Math.hypot(p.x - p.targetX, p.y - p.targetY) < p.speed || Math.hypot(p.x - p.startX, p.y - p.startY) >= 480) {
+            if (dist < p.speed + p.targetEntity.radius) {
+                let target = p.targetEntity;
+                let missingHp = Math.max(0, target.maxHp - target.hp);
+                let bonusDmg = missingHp * 0.25;
+                let totalDmg = calcRandomDmg(p.damage + bonusDmg);
+
+                target.takeDamage(totalDmg, p.team, 'magical', p.owner);
+                applyEquipmentSkillHitBonus(p.owner, target);
+                damageTexts.push({ x: target.x, y: target.y - 45, value: `${Math.floor(totalDmg)}`, color: '#e040fb', life: 1.5 });
+                skillEffects.push({ x: target.x, y: target.y, life: 0.4, size: 70, color: 'rgba(224, 64, 251, 0.9)', team: p.team });
+                projectiles.splice(i, 1);
+            } else {
+                p.x += (dx / dist) * p.speed;
+                p.y += (dy / dist) * p.speed;
+            }
+            continue;
+        }
+
+        if (p.isSlimzSpear) {
+            let dx = p.targetX - p.x;
+            let dy = p.targetY - p.y;
+            let dist = Math.hypot(dx, dy);
+
+            if (dist < p.speed) {
+                projectiles.splice(i, 1);
+                continue;
+            }
+            p.x += (dx / dist) * p.speed;
+            p.y += (dy / dist) * p.speed;
+
+            let hitTarget = null;
+            for (let e of entities) {
+                if (!(e instanceof Building) && e.alive && e.team !== p.team && Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius) {
+                    hitTarget = e;
+                    break;
+                }
+            }
+            if (hitTarget) {
+                let travelDist = Math.hypot(p.x - p.startX, p.y - p.startY);
+                let stunSec = Math.min(2.5, Math.max(0.5, (travelDist / 480) * 2.5));
+                hitTarget.takeDamage(p.damage, p.team, 'physical', p.owner);
+                applyEquipmentSkillHitBonus(p.owner, hitTarget);
+                damageTexts.push({ x: hitTarget.x, y: hitTarget.y - 40, value: `${Math.floor(p.damage)}`, color: '#ffd700', life: 0.9 });
+                if (hitTarget instanceof Hero) hitTarget.applyStun(stunSec);
+                skillEffects.push({ x: p.x, y: p.y, life: 0.35, size: 50, color: 'rgba(255, 215, 0, 0.8)', team: p.team });
                 projectiles.splice(i, 1);
             }
             continue;
         }
 
-        if (p.isLilianaHomingBall) {
-            p.lifeTimer--;
-            if (p.lifeTimer <= 0 || !p.targetEntity || !p.targetEntity.alive) {
+        let targetX = p.returning ? p.owner.x : p.targetX;
+        let targetY = p.returning ? p.owner.y : p.targetY;
+        let dx = targetX - p.x;
+        let dy = targetY - p.y;
+        let dist = Math.hypot(dx, dy);
+
+        if (dist < p.speed) {
+            if (p.isLilianaHumanBall || p.isRazFireball) {
                 projectiles.splice(i, 1);
                 continue;
             }
-            p.speed = Math.min(p.maxSpeed, p.speed + 0.15);
-            let angle = Math.atan2(p.targetEntity.y - p.y, p.targetEntity.x - p.x);
-            p.x += Math.cos(angle) * p.speed;
-            p.y += Math.sin(angle) * p.speed;
-
-            if (Math.hypot(p.x - p.targetEntity.x, p.y - p.targetEntity.y) <= p.radius + p.targetEntity.radius) {
-                let lostHp = Math.max(0, p.targetEntity.maxHp - p.targetEntity.hp);
-                let bonusDmg = lostHp * 0.25;
-                let totalDmg = calcRandomDmg(p.damage + bonusDmg);
-                p.targetEntity.takeDamage(totalDmg, p.team, 'magical', p.owner);
-                applyEquipmentSkillHitBonus(p.owner, p.targetEntity);
-                damageTexts.push({ x: p.targetEntity.x, y: p.targetEntity.y - 45, value: `${Math.floor(totalDmg)}`, color: '#e040fb', life: 1.2 });
-                skillEffects.push({ x: p.targetEntity.x, y: p.targetEntity.y, life: 0.4, size: 70, color: 'rgba(224, 64, 251, 0.9)', team: p.team });
+            if (!p.returning) {
+                p.returning = true;
+                p.hitTargets.clear();
+            } else {
                 projectiles.splice(i, 1);
+                continue;
             }
-            continue;
+        } else {
+            p.x += (dx / dist) * p.speed;
+            p.y += (dy / dist) * p.speed;
         }
 
         if (p.isLilianaHumanBall) {
-            let angle = Math.atan2(p.targetY - p.y, p.targetX - p.x);
-            p.x += Math.cos(angle) * p.speed;
-            p.y += Math.sin(angle) * p.speed;
-
-            let hitHero = entities.find(e => e instanceof Hero && e.alive && e.team !== p.team && Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius);
-            if (hitHero) {
-                hitHero.takeDamage(p.damage, p.team, 'magical', p.owner);
-                applyEquipmentSkillHitBonus(p.owner, hitHero);
-                damageTexts.push({ x: hitHero.x, y: hitHero.y - 40, value: `${Math.floor(p.damage)}`, color: '#e040fb', life: 1.0 });
-                hitHero.applyStun(1.0);
-                let st = heroSkillStage['liliana'][2];
-                if (st) { st.canSecondCast = true; st.hitHero = true; }
-                skillEffects.push({ x: p.x, y: p.y, life: 0.4, size: 70, color: 'rgba(224, 64, 251, 0.85)', team: p.team });
-                projectiles.splice(i, 1);
-                continue;
-            }
-            if (Math.hypot(p.x - p.targetX, p.y - p.targetY) < p.speed) {
-                projectiles.splice(i, 1);
-            }
+            entities.forEach(e => {
+                if (!(e instanceof Building) && e.alive && e.team !== p.team && Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius) {
+                    e.takeDamage(p.damage, p.team, 'magical', p.owner);
+                    applyEquipmentSkillHitBonus(p.owner, e);
+                    damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(p.damage)}`, color: '#e040fb', life: 0.8 });
+                    if (e instanceof Hero) e.applyStun(1.0);
+                    projectiles.splice(i, 1);
+                }
+            });
             continue;
         }
 
         if (p.isRazFireball) {
-            let angle = Math.atan2(p.targetY - p.y, p.targetX - p.x);
-            p.x += Math.cos(angle) * p.speed;
-            p.y += Math.sin(angle) * p.speed;
-
-            let hitTarget = entities.find(e => !(e instanceof Building) && e.alive && e.team !== p.team && Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius);
-            if (hitTarget) {
-                hitTarget.takeDamage(p.damage, p.team, 'magical', p.owner);
-                applyEquipmentSkillHitBonus(p.owner, hitTarget);
-                damageTexts.push({ x: hitTarget.x, y: hitTarget.y - 40, value: `${Math.floor(p.damage)}`, color: '#ff9800', life: 1.0 });
-                hitTarget.isSlowed = true;
-                hitTarget.slowFactor = p.slowRatio;
-                hitTarget.razMDefDebuff = p.defReduce;
-                hitTarget.razMDefDebuffTimer = 5.0;
-                setTimeout(() => { hitTarget.isSlowed = false; }, 2000);
-                projectiles.splice(i, 1);
-                continue;
-            }
-            if (Math.hypot(p.x - p.targetX, p.y - p.targetY) < p.speed) {
-                if (!p.hasBounced) {
-                    p.hasBounced = true;
-                    let bounceAngle = angle + Math.PI * 0.5;
-                    p.startX = p.x; p.startY = p.y;
-                    p.targetX = p.x + Math.cos(bounceAngle) * 140;
-                    p.targetY = p.y + Math.sin(bounceAngle) * 140;
-                } else {
+            entities.forEach(e => {
+                if (!(e instanceof Building) && e.alive && e.team !== p.team && Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius) {
+                    e.takeDamage(p.damage, p.team, 'magical', p.owner);
+                    applyEquipmentSkillHitBonus(p.owner, e);
+                    damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(p.damage)}`, color: '#ff9800', life: 0.8 });
+                    e.isSlowed = true;
+                    e.slowFactor = p.slowRatio;
+                    e.razMDefDebuff = p.defReduce;
+                    e.razMDefDebuffTimer = 180;
+                    setTimeout(() => { e.isSlowed = false; }, 2000);
+                    
+                    if (!p.hasBounced) {
+                        p.hasBounced = true;
+                        let bounceDirX = joystickDir.x !== 0 ? joystickDir.x : 1;
+                        let bounceDirY = joystickDir.y !== 0 ? joystickDir.y : 0;
+                        p.owner.startDash(p.owner.x + bounceDirX * 140, p.owner.y + bounceDirY * 140, 45);
+                    }
                     projectiles.splice(i, 1);
                 }
-            }
+            });
             continue;
         }
 
-        if (!p.returning) {
-            let angle = Math.atan2(p.targetY - p.y, p.targetX - p.x);
-            p.x += Math.cos(angle) * p.speed;
-            p.y += Math.sin(angle) * p.speed;
-
-            entities.forEach(e => {
-                if (!(e instanceof Building) && e.alive && e.team !== p.team && !p.hitTargets.has(e)) {
-                    if (Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius) {
-                        p.hitTargets.add(e);
-                        e.takeDamage(p.damage, p.team, 'magical', p.owner);
-                        applyEquipmentSkillHitBonus(p.owner, e);
-                        damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(p.damage)}`, color: '#ff69b4', life: 0.8 });
-                        e.speedBuffTimer = 120; 
-                    }
+        entities.forEach(e => {
+            if (!(e instanceof Building) && e.alive && e.team !== p.team && !p.hitTargets.has(e)) {
+                if (Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius) {
+                    p.hitTargets.add(e);
+                    e.takeDamage(p.damage, p.team, 'magical', p.owner);
+                    applyEquipmentSkillHitBonus(p.owner, e);
+                    damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(p.damage)}`, color: '#e040fb', life: 0.8 });
                 }
-            });
-
-            if (Math.hypot(p.x - p.targetX, p.y - p.targetY) < p.speed) {
-                p.returning = true;
             }
-        } else {
-            if (!p.owner || !p.owner.alive) { projectiles.splice(i, 1); continue; }
-            let angle = Math.atan2(p.owner.y - p.y, p.owner.x - p.x);
-            p.x += Math.cos(angle) * p.speed;
-            p.y += Math.sin(angle) * p.speed;
-
-            entities.forEach(e => {
-                if (!(e instanceof Building) && e.alive && e.team !== p.team && !p.hitTargets.has(e)) {
-                    if (Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius) {
-                        p.hitTargets.add(e);
-                        e.takeDamage(p.damage, p.team, 'magical', p.owner);
-                        applyEquipmentSkillHitBonus(p.owner, e);
-                        damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(p.damage)}`, color: '#ff69b4', life: 0.8 });
-                    }
-                }
-            });
-
-            if (Math.hypot(p.x - p.owner.x, p.y - p.owner.y) < p.speed + p.owner.radius) {
-                projectiles.splice(i, 1);
-            }
-        }
+        });
     }
 
     entities.forEach(e => {
+        if (e.orbBurstCd > 0) e.orbBurstCd = Math.max(0, e.orbBurstCd - 1 / 60);
+        if (e.staffBurstCd > 0) e.staffBurstCd = Math.max(0, e.staffBurstCd - 1 / 60);
         if (e.lancePierceTimer > 0) {
             e.lancePierceTimer--;
-            if (e.lancePierceTimer === 0) e.lancePierceStacks = 0;
+            if (e.lancePierceTimer <= 0) e.lancePierceStacks = 0;
         }
         if (e.razMDefDebuffTimer > 0) {
-            e.razMDefDebuffTimer = Math.max(0, e.razMDefDebuffTimer - 1 / 60);
-            if (e.razMDefDebuffTimer === 0) e.razMDefDebuff = 0;
+            e.razMDefDebuffTimer--;
+            if (e.razMDefDebuffTimer <= 0) e.razMDefDebuff = 0;
         }
-        if ((e.orbBurstCd || 0) > 0) e.orbBurstCd = Math.max(0, e.orbBurstCd - 1 / 60);
-        if ((e.staffBurstCd || 0) > 0) e.staffBurstCd = Math.max(0, e.staffBurstCd - 1 / 60);
-        if ((e.burnTimer || 0) > 0 && e.alive) {
-            e.burnTimer = Math.max(0, e.burnTimer - 1 / 60);
+        if (e.burnTimer > 0 && e.alive) {
+            e.burnTimer -= 1 / 60;
             e.burnTickTimer -= 1 / 60;
             if (e.burnTickTimer <= 0) {
                 e.burnTickTimer = 0.5;
-                let tickDmg = calcRandomDmg(50 + (e.burnMAtk || 0) * 0.04 + e.maxHp * 0.005);
-                e.takeDamage(tickDmg, e.burnOwner ? e.burnOwner.team : 'blue', 'magical', e.burnOwner);
+                let burnDmg = calcRandomDmg(50 + e.burnMAtk * 0.04 + e.maxHp * 0.005);
+                e.takeDamage(burnDmg, e.burnOwner ? e.burnOwner.team : 'blue', 'magical', e.burnOwner);
+                damageTexts.push({ x: e.x, y: e.y - 35, value: `${Math.floor(burnDmg)}`, color: '#f97316', life: 0.6 });
             }
         }
-        if (e.update) e.update();
+        e.update();
     });
+    entities = entities.filter(e => e.alive || e instanceof Hero || e instanceof Building);
 
     if (player) {
-        camera.x = Math.max(0, Math.min(MAP_SIZE - canvas.width, player.x - canvas.width / 2));
-        camera.y = Math.max(0, Math.min(MAP_SIZE - canvas.height, player.y - canvas.height / 2));
+        camera.x = player.x - canvas.width / 2;
+        camera.y = player.y - canvas.height / 2;
     }
 
+    renderCanvas();
+    requestAnimationFrame(gameLoop);
+}
+
+function renderCanvas() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
     ctx.save();
     ctx.translate(-camera.x, -camera.y);
 
-    ctx.fillStyle = '#0d1b12'; ctx.fillRect(0, 0, MAP_SIZE, MAP_SIZE);
+    ctx.fillStyle = '#0a1220';
+    ctx.fillRect(0, 0, MAP_SIZE, MAP_SIZE);
+
+    ctx.strokeStyle = '#1e2f4a';
+    ctx.lineWidth = ROAD_WIDTH;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(450, MAP_SIZE - 450);
+    ctx.lineTo(MAP_SIZE - 450, 450);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(243, 198, 84, 0.25)';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([20, 20]);
+    ctx.beginPath();
+    ctx.moveTo(450, MAP_SIZE - 450);
+    ctx.lineTo(MAP_SIZE - 450, 450);
+    ctx.stroke();
+    ctx.setLineDash([]);
 
     ctx.beginPath();
-    ctx.moveTo(450, MAP_SIZE - 450); ctx.lineTo(MAP_SIZE - 450, 450);
-    ctx.lineWidth = ROAD_WIDTH; ctx.strokeStyle = '#3b2d22'; ctx.stroke();
+    ctx.arc(380, MAP_SIZE - 380, 100, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0, 230, 118, 0.15)';
+    ctx.fill();
+    ctx.strokeStyle = '#00e676';
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
-    let startX = 450, startY = MAP_SIZE - 450;
-    let endX = MAP_SIZE - 450, endY = 450;
-    let lineLen = Math.hypot(endX - startX, endY - startY);
-    let uX = (endX - startX) / lineLen, uY = (endY - startY) / lineLen;
-    let pX = -uY, pY = uX;
+    ctx.beginPath();
+    ctx.arc(MAP_SIZE - 380, 380, 100, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 68, 68, 0.15)';
+    ctx.fill();
+    ctx.strokeStyle = '#ff4444';
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
-    ctx.beginPath(); ctx.moveTo(startX + pX * (ROAD_WIDTH/2), startY + pY * (ROAD_WIDTH/2)); ctx.lineTo(endX + pX * (ROAD_WIDTH/2), endY + pY * (ROAD_WIDTH/2));
-    ctx.lineWidth = 4; ctx.strokeStyle = '#ff9800'; ctx.stroke();
-
-    ctx.beginPath(); ctx.moveTo(startX - pX * (ROAD_WIDTH/2), startY - pY * (ROAD_WIDTH/2)); ctx.lineTo(endX - pX * (ROAD_WIDTH/2), endY - pY * (ROAD_WIDTH/2));
-    ctx.lineWidth = 4; ctx.strokeStyle = '#00d2ff'; ctx.stroke();
-
-    ctx.beginPath(); ctx.arc(380, MAP_SIZE - 380, 100, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(0, 230, 118, 0.2)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#00e676'; ctx.stroke();
-
-    ctx.beginPath(); ctx.arc(MAP_SIZE - 380, 380, 100, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 68, 68, 0.2)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#ff4444'; ctx.stroke();
-
-    for (let i = afterimages.length - 1; i >= 0; i--) {
-        let img = afterimages[i];
-        img.life -= 1/60;
-        if (img.life <= 0) { afterimages.splice(i, 1); continue; }
-        ctx.beginPath(); ctx.arc(img.x, img.y, img.radius, 0, Math.PI * 2);
-        ctx.fillStyle = img.team === 'blue' ? `rgba(0, 210, 255, ${img.life * 0.4})` : `rgba(255, 68, 68, ${img.life * 0.4})`;
+    if (player && player.heroKey === 'murad' && player.muradShadowPos) {
+        ctx.beginPath();
+        ctx.arc(player.muradShadowPos.x, player.muradShadowPos.y, 26, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 210, 255, 0.35)';
         ctx.fill();
+        ctx.strokeStyle = '#00d2ff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
     }
 
-    if (player && player.heroKey === 'lindis') {
-        let st = heroSkillStage['lindis'];
-        if (st && st.globalButterfly && st.globalButterfly.active && st.globalButterfly.pos) {
-            let gb = st.globalButterfly;
-            ctx.beginPath(); ctx.arc(gb.pos.x, gb.pos.y, 18, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(0, 210, 255, 0.4)'; ctx.fill();
-            ctx.lineWidth = 2; ctx.strokeStyle = '#00d2ff'; ctx.stroke();
-            ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#fff';
-            ctx.fillText(`蝶 ${(gb.timer/60).toFixed(1)}s`, gb.pos.x, gb.pos.y - 26);
+    if (player && player.heroKey === 'lindis' && heroSkillStage['lindis']) {
+        let gb = heroSkillStage['lindis'].globalButterfly;
+        if (gb && gb.active && gb.pos) {
+            ctx.beginPath();
+            ctx.arc(gb.pos.x, gb.pos.y, 16, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 210, 255, 0.85)';
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = '#00d2ff';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`🦋${gb.type}技蝴蝶`, gb.pos.x, gb.pos.y - 24);
         }
     }
 
-    if (player && player.heroKey === 'murad' && player.muradShadowPos) {
-        ctx.beginPath(); ctx.arc(player.muradShadowPos.x, player.muradShadowPos.y, 20, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0, 210, 255, 0.35)'; ctx.fill();
-        ctx.lineWidth = 2; ctx.strokeStyle = '#00d2ff'; ctx.stroke();
-        ctx.font = 'bold 11px Arial'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'center';
-        ctx.fillText('刺影', player.muradShadowPos.x, player.muradShadowPos.y - 24);
+    if (player && player.alive) {
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.range, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(243, 198, 84, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(243, 198, 84, 0.04)';
+        ctx.fill();
+
+        if (activeSkillDrag) {
+            let maxR = activeSkillDrag.maxRange;
+            let type = activeSkillDrag.type;
+            let dX = activeSkillDrag.dirX;
+            let dY = activeSkillDrag.dirY;
+            let dist = activeSkillDrag.currentDist;
+            let cR = activeSkillDrag.circleRadius;
+
+            ctx.save();
+            if (maxR > 0) {
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, maxR, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(0, 210, 255, 0.45)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.fillStyle = 'rgba(0, 210, 255, 0.08)';
+                ctx.fill();
+            }
+
+            if (type === 'direction') {
+                let endX = player.x + dX * maxR;
+                let endY = player.y + dY * maxR;
+                let angle = Math.atan2(dY, dX);
+                let width = 45;
+
+                ctx.translate(player.x, player.y);
+                ctx.rotate(angle);
+                ctx.fillStyle = 'rgba(0, 210, 255, 0.35)';
+                ctx.strokeStyle = '#00d2ff';
+                ctx.lineWidth = 2;
+                ctx.fillRect(0, -width / 2, maxR, width);
+                ctx.strokeRect(0, -width / 2, maxR, width);
+
+                ctx.beginPath();
+                ctx.moveTo(maxR - 15, -width / 2 - 5);
+                ctx.lineTo(maxR + 10, 0);
+                ctx.lineTo(maxR - 15, width / 2 + 5);
+                ctx.closePath();
+                ctx.fillStyle = '#00d2ff';
+                ctx.fill();
+            } else if (type === 'position') {
+                let targetX = player.x + dX * dist;
+                let targetY = player.y + dY * dist;
+
+                ctx.beginPath();
+                ctx.arc(targetX, targetY, cR, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 210, 255, 0.38)';
+                ctx.fill();
+                ctx.strokeStyle = '#00d2ff';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+            } else if (type === 'pointing') {
+                let targetX = player.x + dX * dist;
+                let targetY = player.y + dY * dist;
+
+                ctx.beginPath();
+                ctx.arc(targetX, targetY, cR, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 193, 7, 0.25)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 193, 7, 0.7)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                let lockedHero = null;
+                let lockedMinion = null;
+                entities.forEach(en => {
+                    if (en.alive && en.team !== player.team) {
+                        if (Math.hypot(en.x - targetX, en.y - targetY) <= cR + en.radius) {
+                            if (en instanceof Hero) lockedHero = en;
+                            else if (en instanceof Minion) lockedMinion = en;
+                        }
+                    }
+                });
+                let lockedTarget = lockedHero || lockedMinion;
+
+                if (lockedTarget) {
+                    ctx.beginPath();
+                    ctx.arc(lockedTarget.x, lockedTarget.y, lockedTarget.radius + 10, 0, Math.PI * 2);
+                    ctx.strokeStyle = '#ff3366';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(player.x, player.y);
+                    ctx.lineTo(lockedTarget.x, lockedTarget.y);
+                    ctx.strokeStyle = '#ff3366';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                }
+            } else if (type === 'range' && maxR > 0) {
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, maxR, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 210, 255, 0.3)';
+                ctx.fill();
+                ctx.strokeStyle = '#00d2ff';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
     }
+
+    for (let i = afterimages.length - 1; i >= 0; i--) {
+        let img = afterimages[i];
+        img.life -= 1 / 60;
+        if (img.life <= 0) { afterimages.splice(i, 1); continue; }
+        ctx.beginPath();
+        ctx.arc(img.x, img.y, img.radius, 0, Math.PI * 2);
+        ctx.fillStyle = img.team === 'blue' ? `rgba(0, 170, 255, ${img.life * 0.7})` : `rgba(255, 68, 68, ${img.life * 0.7})`;
+        ctx.fill();
+    }
+
+    for (let i = skillEffects.length - 1; i >= 0; i--) {
+        let s = skillEffects[i];
+        s.life -= 1 / 60;
+        if (s.life <= 0) { skillEffects.splice(i, 1); continue; }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.fill();
+    }
+
+    for (let i = attackEffects.length - 1; i >= 0; i--) {
+        let a = attackEffects[i];
+        a.life -= 1 / 60;
+        if (a.life <= 0) { attackEffects.splice(i, 1); continue; }
+        if (a.isLaser) {
+            ctx.beginPath();
+            ctx.moveTo(a.startX, a.startY);
+            ctx.lineTo(a.x, a.y);
+            ctx.strokeStyle = a.color;
+            ctx.lineWidth = 5;
+            ctx.stroke();
+        } else {
+            ctx.beginPath();
+            ctx.arc(a.x, a.y, a.radius, 0, Math.PI * 2);
+            ctx.strokeStyle = a.color;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+    }
+
+    projectiles.forEach(p => {
+        if (p.isLilianaHomingBall) {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius + 8, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(224, 64, 251, 0.35)';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#f3e5f5';
+            ctx.fill();
+            ctx.strokeStyle = '#e040fb';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            return;
+        }
+
+        if (p.isSlimzSpear) {
+            let angle = Math.atan2(p.targetY - p.y, p.targetX - p.x);
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(angle);
+            ctx.fillStyle = '#ffd700';
+            ctx.fillRect(-20, -4, 40, 8);
+            ctx.beginPath();
+            ctx.moveTo(20, -8);
+            ctx.lineTo(35, 0);
+            ctx.lineTo(20, 8);
+            ctx.closePath();
+            ctx.fillStyle = '#ff9800';
+            ctx.fill();
+            ctx.restore();
+            return;
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.isRazFireball ? '#ff9800' : '#e040fb';
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    });
 
     entities.forEach(e => {
         if (!e.alive && !e.isReviving) return;
 
-        // 僅在玩家按住普攻鍵時顯示我方普攻範圍（不含敵方、不含強普）
-        if (e instanceof Hero && e.isPlayer && e.alive && isAttackingPressed) {
-            ctx.beginPath(); ctx.arc(e.x, e.y, e.range, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(0, 210, 255, 0.08)';
-            ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0, 210, 255, 0.55)'; ctx.stroke();
+        if (e instanceof Building && e.type === 'tower') {
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, e.attackRange, 0, Math.PI * 2);
+            ctx.strokeStyle = e.team === 'blue' ? 'rgba(0, 210, 255, 0.25)' : 'rgba(255, 68, 68, 0.25)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
         }
 
-        if (e instanceof Building) {
-            ctx.beginPath(); ctx.arc(e.x, e.y, e.attackRange, 0, Math.PI * 2);
-            ctx.fillStyle = e.team === 'blue' ? 'rgba(0, 210, 255, 0.04)' : 'rgba(255, 68, 68, 0.04)';
-            ctx.fill(); ctx.lineWidth = 1; ctx.setLineDash([8, 8]);
-            ctx.strokeStyle = e.team === 'blue' ? 'rgba(0, 210, 255, 0.35)' : 'rgba(255, 68, 68, 0.35)';
-            ctx.stroke(); ctx.setLineDash([]);
-        }
-
-        if (e.alive) {
-            ctx.beginPath(); ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
-            if (e instanceof Building) ctx.fillStyle = e.type === 'core' ? (e.team === 'blue' ? '#1e88e5' : '#e53935') : (e.team === 'blue' ? '#29b6f6' : '#ef5350');
-            else if (e instanceof Minion) ctx.fillStyle = e.team === 'blue' ? '#4fc3f7' : '#e57373';
-            else if (e instanceof Hero) {
-                if (e.heroKey === 'liliana' && e.lilianaForm === 'fox') ctx.fillStyle = '#ab47bc';
-                else ctx.fillStyle = e.team === 'blue' ? '#00d2ff' : '#ff4444';
-            }
-            ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
-        }
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+        if (e instanceof Building) ctx.fillStyle = e.team === 'blue' ? '#0077b6' : '#d00000';
+        else if (e instanceof Minion) ctx.fillStyle = e.team === 'blue' ? '#48cae4' : '#ff758f';
+        else ctx.fillStyle = e.team === 'blue' ? '#00aaff' : '#ff4444';
+        ctx.fill();
+        ctx.strokeStyle = (e instanceof Hero && e.isReviving) ? '#ffd700' : '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
 
         if (e instanceof Hero) {
-            let displayName = e.isReviving ? '復活中' : e.heroData.name;
-            let barW = 64, barH = 7;
-            let x0 = e.x - barW / 2, y0 = e.y - e.radius - 16;
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.textAlign = 'center';
+            let heroNameLabel = e.isReviving ? '復活中' : e.heroData.name;
+            if (!e.isReviving && e.heroKey === 'liliana') heroNameLabel = e.lilianaForm === 'human' ? '莉莉安(人)' : '莉莉安(狐)';
+            ctx.fillText(heroNameLabel, e.x, e.y + 4);
 
-            // 上方顯示雙方名字與復活倒數
-            ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-            ctx.fillStyle = e.team === 'blue' ? '#38bdf8' : '#f87171';
-            let topLabel = displayName;
-            if (!e.alive && e.respawnRemaining > 0) {
-                topLabel += ` (${e.respawnRemaining.toFixed(1)}s)`;
+            if (e.statusDuration > 0 && e.statusText) {
+                let sBarW = 56;
+                let sRatio = Math.max(0, e.statusDuration / (e.statusMaxDuration || 1));
+                let sBarY = e.y - e.radius - 28;
+
+                ctx.fillStyle = 'rgba(0,0,0,0.75)';
+                ctx.fillRect(e.x - sBarW / 2, sBarY, sBarW, 6);
+                ctx.fillStyle = '#ffd700';
+                ctx.fillRect(e.x - sBarW / 2, sBarY, sBarW * sRatio, 6);
+
+                ctx.fillStyle = '#ffeb3b';
+                ctx.font = 'bold 11px sans-serif';
+                ctx.fillText(e.statusText, e.x, sBarY - 3);
             }
-            ctx.fillText(topLabel, e.x, y0 - 4);
-
-            if (e.statusDuration > 0) {
-                ctx.font = 'bold 11px Arial'; ctx.fillStyle = '#ffd700';
-                ctx.fillText(`${e.statusText} ${e.statusDuration.toFixed(1)}s`, e.x, y0 - 18);
-            }
-
-            // 血條（每 1000 血一格）
-            ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(x0, y0, barW, barH);
-            let pct = Math.max(0, Math.min(1, e.hp / e.maxHp));
-            ctx.fillStyle = e.team === 'blue' ? '#00e676' : '#ff3366';
-            ctx.fillRect(x0, y0, barW * pct, barH);
-            if (e.shield > 0) {
-                let sPct = Math.min(1, e.shield / e.maxHp);
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-                ctx.fillRect(x0, y0, barW * sPct, barH * 0.5);
-            }
-            let hpSegments = Math.max(1, Math.floor(e.maxHp / 1000));
-            ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)';
-            ctx.lineWidth = 1;
-            for (let seg = 1; seg < hpSegments; seg++) {
-                let sx = x0 + (barW * (seg * 1000 / e.maxHp));
-                ctx.beginPath(); ctx.moveTo(sx, y0); ctx.lineTo(sx, y0 + barH); ctx.stroke();
-            }
-
-            // 被動條（比血量薄，放在血量下方）
-            let curY = y0 + barH + 2;
-            let thinH = 4;
-            let passiveVal = 0, passiveMax = 0, showPassive = false;
-            if (e.heroKey === 'valhein') { showPassive = true; passiveMax = 4; passiveVal = e.valheinPassiveStacks; }
-            else if (e.heroKey === 'butterfly') { showPassive = true; passiveMax = 3; passiveVal = e.butterflyStacks; }
-            else if (e.heroKey === 'murad') { showPassive = true; passiveMax = 4; passiveVal = e.muradStacks; }
-            else if (e.heroKey === 'nakroth') { showPassive = true; passiveMax = 4; passiveVal = e.nakrothPassiveCounter; }
-            else if (e.heroKey === 'tarra') { showPassive = true; passiveMax = 3; passiveVal = e.tarraBuffStacks; }
-            else if (e.heroKey === 'slimz') { showPassive = true; passiveMax = 3; passiveVal = (heroSkillStage['slimz'] && heroSkillStage['slimz'].atks) || 0; }
-            else if (e.heroKey === 'raz') { showPassive = true; passiveMax = 2; passiveVal = e.razHasEnhancedAtk ? 2 : e.razAtkCount; }
-
-            if (showPassive) {
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)'; ctx.fillRect(x0, curY, barW, thinH);
-                let pFill = Math.min(1, passiveVal / passiveMax);
-                ctx.fillStyle = '#f59e0b'; ctx.fillRect(x0, curY, barW * pFill, thinH);
-                ctx.strokeStyle = 'rgba(0, 0, 0, 0.7)'; ctx.lineWidth = 1;
-                for (let g = 1; g < passiveMax; g++) {
-                    let gx = x0 + (barW * (g / passiveMax));
-                    ctx.beginPath(); ctx.moveTo(gx, curY); ctx.lineTo(gx, curY + thinH); ctx.stroke();
-                }
-                curY += thinH + 2;
-            }
-
-            // 經驗條（比血量薄，放在被動條下方）
-            let reqExp = LEVEL_EXP_TABLE[e.level] || 150;
-            let expPct = Math.max(0, Math.min(1, e.exp / reqExp));
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)'; ctx.fillRect(x0, curY, barW, thinH);
-            ctx.fillStyle = '#38bdf8'; ctx.fillRect(x0, curY, barW * expPct, thinH);
-        } else if (e instanceof Building) {
-            ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-            ctx.fillStyle = e.team === 'blue' ? '#38bdf8' : '#f87171';
-            ctx.fillText(e.type === 'core' ? '主堡' : '防禦塔', e.x, e.y - e.radius - 18);
-
-            let barW = 80, barH = 6;
-            let x0 = e.x - barW / 2, y0 = e.y - e.radius - 14;
-            ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(x0, y0, barW, barH);
-            let pct = Math.max(0, e.hp / e.maxHp);
-            ctx.fillStyle = e.team === 'blue' ? '#00e676' : '#ff3366';
-            ctx.fillRect(x0, y0, barW * pct, barH);
-        } else if (e instanceof Minion) {
-            ctx.font = 'bold 10px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-            ctx.fillStyle = e.team === 'blue' ? '#7dd3fc' : '#fca5a5';
-            ctx.fillText(e.type === 'melee' ? '近戰兵' : '遠程兵', e.x, e.y - e.radius - 16);
-
-            let barW = 46, barH = 5;
-            let x0 = e.x - barW / 2, y0 = e.y - e.radius - 12;
-            ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(x0, y0, barW, barH);
-            let pct = Math.max(0, e.hp / e.maxHp);
-            ctx.fillStyle = e.team === 'blue' ? '#00e676' : '#ff3366';
-            ctx.fillRect(x0, y0, barW * pct, barH);
         }
-    });
 
-    projectiles.forEach(p => {
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        if (p.isSlimzSpear) ctx.fillStyle = '#ff9800';
-        else if (p.isLilianaHumanBall || p.isLilianaHomingBall) ctx.fillStyle = '#e040fb';
-        else if (p.isRazFireball) ctx.fillStyle = '#ff5722';
-        else ctx.fillStyle = '#ff69b4';
-        ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
-    });
+        let barW = e.radius * 2.2;
+        let hpRatio = Math.max(0, e.hp / e.maxHp);
+        ctx.fillStyle = 'rgba(0,0,0,0.7)';
+        ctx.fillRect(e.x - barW / 2, e.y - e.radius - 14, barW, 8);
+        ctx.fillStyle = e.team === 'blue' ? '#00e676' : '#ff4444';
+        ctx.fillRect(e.x - barW / 2, e.y - e.radius - 14, barW * hpRatio, 8);
 
-    for (let i = skillEffects.length - 1; i >= 0; i--) {
-        let eff = skillEffects[i];
-        eff.life -= 1/60;
-        if (eff.life <= 0) { skillEffects.splice(i, 1); continue; }
-        ctx.beginPath(); ctx.arc(eff.x, eff.y, eff.size, 0, Math.PI * 2);
-        ctx.fillStyle = eff.color; ctx.fill();
-        ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
-    }
-
-    for (let i = attackEffects.length - 1; i >= 0; i--) {
-        let eff = attackEffects[i];
-        eff.life -= 1/60;
-        if (eff.life <= 0) { attackEffects.splice(i, 1); continue; }
-        if (eff.isLaser) {
-            ctx.beginPath(); ctx.moveTo(eff.startX, eff.startY); ctx.lineTo(eff.x, eff.y);
-            ctx.lineWidth = 5; ctx.strokeStyle = eff.color; ctx.stroke();
-        } else {
-            ctx.beginPath(); ctx.arc(eff.x, eff.y, eff.radius, 0, Math.PI * 2);
-            ctx.fillStyle = eff.color; ctx.fill();
+        if (e.shield > 0) {
+            let shieldRatio = Math.min(1, e.shield / e.maxHp);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(e.x - barW / 2, e.y - e.radius - 14, barW * shieldRatio, 4);
         }
-    }
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${Math.floor(e.hp)}`, e.x, e.y - e.radius - 17);
+    });
 
     for (let i = damageTexts.length - 1; i >= 0; i--) {
-        let dt = damageTexts[i];
-        dt.life -= 1/60;
-        if (dt.life <= 0) { damageTexts.splice(i, 1); continue; }
-        dt.y -= 1.2;
-        ctx.font = 'bold 16px Arial'; ctx.fillStyle = dt.color; ctx.textAlign = 'center';
-        ctx.fillText(dt.value, dt.x, dt.y);
-    }
-
-    if (activeSkillDrag && player && player.alive) {
-        let s = activeSkillDrag;
-        let angle = Math.atan2(s.dirY, s.dirX);
-        if (s.type === 'direction') {
-            ctx.beginPath(); ctx.moveTo(player.x, player.y);
-            ctx.lineTo(player.x + Math.cos(angle) * s.maxRange, player.y + Math.sin(angle) * s.maxRange);
-            ctx.lineWidth = 14; ctx.strokeStyle = 'rgba(0, 210, 255, 0.45)'; ctx.lineCap = 'round'; ctx.stroke();
-        } else if (s.type === 'position' || s.type === 'pointing') {
-            ctx.beginPath(); ctx.arc(player.x, player.y, s.maxRange, 0, Math.PI * 2);
-            ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)'; ctx.stroke();
-
-            let tx = player.x + Math.cos(angle) * s.currentDist;
-            let ty = player.y + Math.sin(angle) * s.currentDist;
-            ctx.beginPath(); ctx.arc(tx, ty, s.circleRadius, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(255, 215, 0, 0.35)'; ctx.fill();
-            ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffd700'; ctx.stroke();
-        } else if (s.type === 'range') {
-            ctx.beginPath(); ctx.arc(player.x, player.y, s.maxRange, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(224, 64, 251, 0.15)'; ctx.fill();
-            ctx.lineWidth = 2; ctx.strokeStyle = '#e040fb'; ctx.stroke();
-        }
+        let d = damageTexts[i];
+        d.life -= 1 / 60;
+        d.y -= 1.2;
+        if (d.life <= 0) { damageTexts.splice(i, 1); continue; }
+        ctx.fillStyle = d.color;
+        ctx.font = 'bold 15px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(d.value, d.x, d.y);
     }
 
     ctx.restore();
@@ -4361,46 +4423,40 @@ function gameLoop() {
         let cancelX = canvas.width - 60;
         let cancelY = 55;
         let distToCancel = Math.hypot(activeSkillDrag.currentX - cancelX, activeSkillDrag.currentY - cancelY);
-        let isHoveringCancel = (distToCancel <= 35);
+        let isHoveringCancel = distToCancel <= 35;
 
-        ctx.save();
-        ctx.beginPath(); ctx.arc(cancelX, cancelY, isHoveringCancel ? 38 : 30, 0, Math.PI * 2);
-        ctx.fillStyle = isHoveringCancel ? 'rgba(255, 0, 0, 0.85)' : 'rgba(200, 30, 30, 0.65)';
+        ctx.beginPath();
+        ctx.arc(cancelX, cancelY, 32, 0, Math.PI * 2);
+        ctx.fillStyle = isHoveringCancel ? 'rgba(255, 51, 102, 0.9)' : 'rgba(255, 68, 68, 0.35)';
         ctx.fill();
-        ctx.lineWidth = 3; ctx.strokeStyle = isHoveringCancel ? '#fff' : '#ff8a8a'; ctx.stroke();
-        ctx.font = 'bold 14px Arial'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('取消', cancelX, cancelY);
-        ctx.restore();
+        ctx.strokeStyle = '#ff4444';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✕ 取消', cancelX, cancelY + 5);
     }
 
-    let mmSize = 110;
-    let mmX = canvas.width - mmSize - 15;
-    let mmY = 15;
-    let mmScale = mmSize / MAP_SIZE;
-
-    ctx.save();
-    ctx.fillStyle = 'rgba(10, 20, 30, 0.75)';
-    ctx.fillRect(mmX, mmY, mmSize, mmSize);
-    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)'; ctx.strokeRect(mmX, mmY, mmSize, mmSize);
-
-    ctx.beginPath();
-    ctx.moveTo(mmX + 450 * mmScale, mmY + (MAP_SIZE - 450) * mmScale);
-    ctx.lineTo(mmX + (MAP_SIZE - 450) * mmScale, mmY + 450 * mmScale);
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)'; ctx.stroke();
+    let miniSize = 115;
+    let miniX = canvas.width - miniSize - 15;
+    let miniY = 15;
+    ctx.fillStyle = 'rgba(7, 13, 24, 0.85)';
+    ctx.fillRect(miniX, miniY, miniSize, miniSize);
+    ctx.strokeStyle = '#f3c654';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(miniX, miniY, miniSize, miniSize);
 
     entities.forEach(e => {
         if (!e.alive) return;
-        let ex = mmX + e.x * mmScale;
-        let ey = mmY + e.y * mmScale;
+        let mx = miniX + (e.x / MAP_SIZE) * miniSize;
+        let my = miniY + (e.y / MAP_SIZE) * miniSize;
         ctx.beginPath();
-        let dotR = e instanceof Building ? 4 : (e instanceof Hero ? 3.5 : 2);
-        ctx.arc(ex, ey, dotR, 0, Math.PI * 2);
+        ctx.arc(mx, my, e instanceof Building ? 4.5 : (e instanceof Hero ? 4 : 2), 0, Math.PI * 2);
         ctx.fillStyle = e.team === 'blue' ? '#00d2ff' : '#ff4444';
         ctx.fill();
     });
-    ctx.restore();
-
-    requestAnimationFrame(gameLoop);
 }
 </script>
 </body>
