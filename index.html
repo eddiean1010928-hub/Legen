@@ -9,12 +9,12 @@
         body, html { width: 100%; height: 100%; overflow: hidden; background: #071426; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #fff; }
         #game-container { position: relative; width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; }
 
-        canvas { background: #0a1f38; display: block; width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none !important; }
+        canvas { background: #0d2b4e; display: block; width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
 
-        .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; background: radial-gradient(circle at center, rgba(16, 52, 96, 0.55) 0%, rgba(5, 16, 32, 0.95) 100%); z-index: 999; padding: 15px; pointer-events: auto !important; }
+        .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; background: radial-gradient(circle at center, rgba(16, 52, 96, 0.55) 0%, rgba(5, 16, 32, 0.95) 100%); z-index: 999; padding: 15px; pointer-events: auto; }
         .hidden { display: none !important; pointer-events: none !important; }
 
-        .top-navbar { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 5px 10px; z-index: 1100; pointer-events: auto !important; }
+        .top-navbar { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 5px 10px; z-index: 1100; pointer-events: auto; }
         .profile-area { display: flex; align-items: center; gap: 10px; }
 
         .user-profile-box { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.5); padding: 4px 12px; border-radius: 20px; border: 1px solid #f3c654; }
@@ -29,17 +29,17 @@
         .hero-heroine-bg { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; opacity: 0.85; }
         .heroine-avatar { font-size: 4rem; font-weight: 900; color: #f3c654; letter-spacing: 6px; text-shadow: 0 0 30px rgba(0, 210, 255, 0.6); }
 
-        .bottom-bar { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; padding: 0 10px 5px 10px; z-index: 1100; pointer-events: auto !important; }
+        .bottom-bar { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; padding: 0 10px 5px 10px; z-index: 1100; pointer-events: auto; }
         .bottom-nav { display: flex; gap: 12px; background: rgba(6, 14, 26, 0.85); padding: 8px 18px; border-radius: 12px; border: 1px solid #1e3a5f; }
-        .nav-btn { display: flex; align-items: center; gap: 6px; font-size: 0.95rem; font-weight: bold; color: #94a3b8; cursor: pointer; pointer-events: auto !important; }
+        .nav-btn { display: flex; align-items: center; gap: 6px; font-size: 0.95rem; font-weight: bold; color: #94a3b8; cursor: pointer; pointer-events: auto; }
         .nav-btn.active { color: #fff; }
 
-        .start-group { display: flex; align-items: flex-end; gap: 15px; pointer-events: auto !important; }
-        .mode-select-btn { background: rgba(13, 27, 46, 0.9); border: 1px solid #00d2ff; border-radius: 50%; width: 55px; height: 55px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 0 15px rgba(0,210,255,0.3); pointer-events: auto !important; }
+        .start-group { display: flex; align-items: flex-end; gap: 15px; pointer-events: auto; }
+        .mode-select-btn { background: rgba(13, 27, 46, 0.9); border: 1px solid #00d2ff; border-radius: 50%; width: 55px; height: 55px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 0 15px rgba(0,210,255,0.3); pointer-events: auto; }
         .mode-select-btn .icon { font-size: 1.2rem; pointer-events: none; }
         .mode-select-btn .label { font-size: 0.65rem; color: #00d2ff; font-weight: bold; margin-top: 2px; pointer-events: none; }
 
-        .start-match-btn { background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%); border: 2px solid #fef08a; width: 170px; height: 60px; border-radius: 30px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 0 25px rgba(245, 158, 11, 0.6); pointer-events: auto !important; }
+        .start-match-btn { background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%); border: 2px solid #fef08a; width: 170px; height: 60px; border-radius: 30px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 0 25px rgba(245, 158, 11, 0.6); pointer-events: auto; }
         .start-match-btn .start-text { font-size: 1.4rem; font-weight: 900; color: #fff; letter-spacing: 2px; font-style: italic; pointer-events: none; }
 
         .top-score-bar {
@@ -48,7 +48,7 @@
             background: rgba(8, 14, 22, 0.9); border: 1.5px solid #f3c654;
             border-radius: 20px; padding: 6px 18px; z-index: 80;
             font-size: 0.95rem; font-weight: bold;
-            pointer-events: auto !important; cursor: pointer;
+            pointer-events: auto; cursor: pointer;
             box-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
             transition: transform 0.1s ease, border-color 0.2s;
         }
@@ -76,23 +76,23 @@
 
         .hud-top-left-tools {
             position: absolute; top: 12px; left: 15px; z-index: 80;
-            display: flex; flex-direction: column; gap: 6px; pointer-events: auto !important;
+            display: flex; flex-direction: column; gap: 6px; pointer-events: auto;
         }
         .hud-tool-btn {
             background: rgba(13, 27, 46, 0.92); border: 1.5px solid #f3c654;
             border-radius: 10px; padding: 6px 12px; color: #ffd700;
             font-size: 0.85rem; font-weight: bold; cursor: pointer;
             display: flex; align-items: center; gap: 5px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.5); pointer-events: auto !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5); pointer-events: auto;
         }
         .hud-tool-btn:active { transform: scale(0.95); }
 
         .announcement-banner { position: absolute; top: 92px; left: 50%; transform: translateX(-50%); background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(13, 27, 46, 0.85) 50%, rgba(0,0,0,0) 100%); padding: 8px 40px; border-top: 1px solid #ffd700; border-bottom: 1px solid #ffd700; z-index: 100; pointer-events: none; text-align: center; transition: opacity 0.3s ease; }
         .announcement-text { font-size: 1.3rem; font-weight: 900; font-style: italic; color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.8), 0 0 20px rgba(255, 69, 0, 0.6); letter-spacing: 1.5px; }
 
-        #hud-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none !important; z-index: 10; }
+        #hud-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
 
-        .joystick-container { position: absolute; bottom: 25px; left: 25px; width: 125px; height: 125px; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.25); border-radius: 50%; display: flex; justify-content: center; align-items: center; pointer-events: auto !important; touch-action: none !important; }
+        .joystick-container { position: absolute; bottom: 25px; left: 25px; width: 125px; height: 125px; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.25); border-radius: 50%; display: flex; justify-content: center; align-items: center; pointer-events: auto; touch-action: none; }
         .joystick-knob { width: 45px; height: 45px; background: rgba(243, 198, 84, 0.85); border: 2px solid #fff; border-radius: 50%; position: absolute; pointer-events: none; }
 
         .status-buff-bar {
@@ -117,15 +117,15 @@
             white-space: nowrap; text-shadow: 0 1px 3px #000; font-weight: bold;
         }
 
-        .controls-right { position: absolute; bottom: 15px; right: 20px; width: 320px; height: 200px; pointer-events: none !important; }
-        .attack-btn { position: absolute; bottom: 10px; right: 5px; width: 78px; height: 78px; background: radial-gradient(circle, #f3c654 0%, #8f5c0a 100%); border: 3px solid #ffe596; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.8rem; color: #fff; cursor: pointer; pointer-events: auto !important; touch-action: none !important; }
+        .controls-right { position: absolute; bottom: 15px; right: 20px; width: 320px; height: 200px; pointer-events: none; }
+        .attack-btn { position: absolute; bottom: 10px; right: 5px; width: 78px; height: 78px; background: radial-gradient(circle, #f3c654 0%, #8f5c0a 100%); border: 3px solid #ffe596; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.8rem; color: #fff; cursor: pointer; pointer-events: auto; touch-action: none; }
 
-        .bottom-actions-bar { position: absolute; bottom: 15px; right: 195px; display: flex; gap: 10px; pointer-events: auto !important; z-index: 60; }
-        .action-mini-btn { width: 46px; height: 46px; background: radial-gradient(circle, #263238 0%, #0d1b2a 100%); border: 2px solid #f3c654; border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 0.9rem; font-weight: bold; color: #fff; cursor: pointer; position: relative; pointer-events: auto !important; touch-action: none !important; overflow: hidden; }
+        .bottom-actions-bar { position: absolute; bottom: 15px; right: 195px; display: flex; gap: 10px; pointer-events: auto; z-index: 60; }
+        .action-mini-btn { width: 46px; height: 46px; background: radial-gradient(circle, #263238 0%, #0d1b2a 100%); border: 2px solid #f3c654; border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 0.9rem; font-weight: bold; color: #fff; cursor: pointer; position: relative; pointer-events: auto; touch-action: none; overflow: hidden; }
         .action-mini-btn .label { position: absolute; bottom: -16px; font-size: 0.55rem; color: #ffeb3b; font-weight: bold; white-space: nowrap; pointer-events: none; }
         .spell-cd-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 0.8rem; color: #ffeb3b; font-weight: bold; pointer-events: none; }
 
-        .skill-btn { position: absolute; width: 62px; height: 62px; background: rgba(15, 25, 40, 0.9); border: 2px solid #00aaff; border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 0.75rem; font-weight: bold; color: #fff; cursor: pointer; pointer-events: auto !important; touch-action: none !important; }
+        .skill-btn { position: absolute; width: 62px; height: 62px; background: rgba(15, 25, 40, 0.9); border: 2px solid #00aaff; border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 0.75rem; font-weight: bold; color: #fff; cursor: pointer; pointer-events: auto; touch-action: none; }
         .skill-btn.locked { border-color: #555; opacity: 0.5; filter: grayscale(1); }
         .skill-desc-label { position: absolute; bottom: -20px; width: 95px; text-align: center; font-size: 0.58rem; color: #ffeb3b; font-weight: bold; pointer-events: none; white-space: nowrap; }
 
@@ -135,7 +135,7 @@
             border: 2px solid #fff; border-radius: 50%; color: #000;
             font-size: 1.1rem; font-weight: 900; display: flex; justify-content: center; align-items: center;
             cursor: pointer; box-shadow: 0 0 12px rgba(255, 215, 0, 0.9); z-index: 60;
-            animation: pulse-upgrade 0.8s infinite alternate; pointer-events: auto !important;
+            animation: pulse-upgrade 0.8s infinite alternate; pointer-events: auto;
         }
         @keyframes pulse-upgrade {
             0% { transform: scale(0.95); box-shadow: 0 0 6px rgba(255, 215, 0, 0.6); }
@@ -150,13 +150,13 @@
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(4, 9, 18, 0.88); z-index: 1800;
             display: flex; justify-content: center; align-items: center;
-            pointer-events: auto !important; padding: 12px;
+            pointer-events: auto; padding: 12px;
         }
         .modal-card {
             background: #0b1628; border: 2px solid #f3c654; border-radius: 14px;
             width: 96%; max-width: 760px; max-height: 90vh;
             display: flex; flex-direction: column; overflow: hidden;
-            box-shadow: 0 0 30px rgba(0, 0, 0, 0.85); pointer-events: auto !important;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.85); pointer-events: auto;
         }
         .modal-header {
             display: flex; justify-content: space-between; align-items: center;
@@ -167,13 +167,13 @@
         .modal-tab-btn {
             background: rgba(255, 255, 255, 0.06); border: 1px solid #334155;
             color: #94a3b8; padding: 5px 11px; border-radius: 6px;
-            font-size: 0.82rem; font-weight: bold; cursor: pointer; pointer-events: auto !important;
+            font-size: 0.82rem; font-weight: bold; cursor: pointer; pointer-events: auto;
         }
         .modal-tab-btn.active { background: #d97706; border-color: #fde047; color: #fff; }
         .modal-close-btn {
             background: rgba(239, 68, 68, 0.25); border: 1px solid #ef4444;
             color: #fca5a5; border-radius: 6px; padding: 4px 10px;
-            font-weight: bold; cursor: pointer; pointer-events: auto !important;
+            font-weight: bold; cursor: pointer; pointer-events: auto;
         }
         .modal-body { padding: 12px; overflow-y: auto; flex: 1; }
 
@@ -190,7 +190,7 @@
             background: rgba(255,255,255,0.05); border: 1px solid #334155;
             color: #94a3b8; padding: 10px 8px; border-radius: 8px;
             font-size: 0.85rem; font-weight: bold; cursor: pointer; text-align: left;
-            pointer-events: auto !important;
+            pointer-events: auto;
         }
         .shop-cat-btn.active { background: #d97706; border-color: #fde047; color: #fff; }
 
@@ -200,7 +200,7 @@
         .shop-item-card {
             background: rgba(255,255,255,0.05); border: 1px solid #334155; border-radius: 8px;
             padding: 8px 10px; display: flex; justify-content: space-between; align-items: center;
-            cursor: pointer; pointer-events: auto !important;
+            cursor: pointer; pointer-events: auto;
         }
         .shop-item-card.selected { border-color: #f3c654; background: rgba(243, 198, 84, 0.12); }
         .shop-detail-box {
@@ -221,31 +221,31 @@
             position: absolute; top: -4px; right: -4px; width: 16px; height: 16px;
             background: #dc2626; color: #fff; border-radius: 50%; font-size: 0.6rem;
             display: flex; align-items: center; justify-content: center; cursor: pointer;
-            pointer-events: auto !important;
+            pointer-events: auto;
         }
         .buy-action-btn {
             background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
             border: 1px solid #fef08a; color: #fff; font-weight: bold;
             padding: 8px; border-radius: 6px; text-align: center; cursor: pointer;
-            margin-top: 8px; pointer-events: auto !important; font-size: 0.88rem;
+            margin-top: 8px; pointer-events: auto; font-size: 0.88rem;
         }
         .buy-action-btn.disabled { opacity: 0.45; filter: grayscale(1); }
 
-        .pick-screen-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #071224; z-index: 1500; display: flex; flex-direction: column; padding: 15px; pointer-events: auto !important; }
-        .pick-top-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; pointer-events: auto !important; }
+        .pick-screen-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #071224; z-index: 1500; display: flex; flex-direction: column; padding: 15px; pointer-events: auto; }
+        .pick-top-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; pointer-events: auto; }
         .pick-tabs { display: flex; gap: 20px; font-weight: bold; font-size: 1rem; color: #888; }
         .pick-tabs .active { color: #f3c654; border-bottom: 2px solid #f3c654; }
-        .pick-cancel-btn { background: none; border: none; color: #aaa; font-size: 1rem; cursor: pointer; pointer-events: auto !important; padding: 5px 10px; }
+        .pick-cancel-btn { background: none; border: none; color: #aaa; font-size: 1rem; cursor: pointer; pointer-events: auto; padding: 5px 10px; }
 
-        .pick-content-layout { display: flex; flex: 1; margin-top: 15px; gap: 20px; overflow: hidden; pointer-events: auto !important; }
+        .pick-content-layout { display: flex; flex: 1; margin-top: 15px; gap: 20px; overflow: hidden; pointer-events: auto; }
 
         .pick-hero-sidebar {
             width: 230px; height: 100%; max-height: 420px; display: grid; grid-template-columns: repeat(2, 1fr);
             gap: 10px; overflow-y: auto; padding-right: 5px; scrollbar-width: thin; scrollbar-color: #f3c654 rgba(0,0,0,0.3);
-            touch-action: pan-y; pointer-events: auto !important;
+            touch-action: pan-y; pointer-events: auto;
         }
 
-        .pick-hero-thumb { width: 95px; height: 95px; background: #132844; border: 2px solid #2b4c76; border-radius: 6px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 1rem; cursor: pointer; pointer-events: auto !important; padding: 6px; text-align: center; }
+        .pick-hero-thumb { width: 95px; height: 95px; background: #132844; border: 2px solid #2b4c76; border-radius: 6px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 1rem; cursor: pointer; pointer-events: auto; padding: 6px; text-align: center; }
         .pick-hero-thumb .hero-thumb-icon { font-size: 1.5rem; line-height: 1.1; pointer-events: none; }
         .pick-hero-thumb span { font-size: 0.8rem; color: #fff; font-weight: bold; margin-top: 4px; pointer-events: none; }
         .pick-hero-thumb.active { border-color: #f3c654; box-shadow: 0 0 10px rgba(243, 198, 84, 0.6); }
@@ -254,7 +254,7 @@
         .stage-hero-icon { font-size: 3.4rem; line-height: 1.1; margin-bottom: 6px; }
         .stage-hero-avatar { font-size: 2.2rem; font-weight: 900; color: #f3c654; margin-bottom: 8px; }
 
-        .pick-right-sidebar { width: 240px; display: flex; flex-direction: column; gap: 10px; justify-content: center; pointer-events: auto !important; }
+        .pick-right-sidebar { width: 240px; display: flex; flex-direction: column; gap: 10px; justify-content: center; pointer-events: auto; }
         .team-slot { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; font-size: 0.9rem; color: #aaa; }
 
         .ai-diff-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(243,198,84,0.35); border-radius: 8px; padding: 8px 10px; }
@@ -263,14 +263,14 @@
         .ai-diff-btn {
             background: #132238; border: 1px solid #334155; border-radius: 5px;
             color: #cbd5e1; font-size: 0.75rem; font-weight: bold; padding: 5px 2px;
-            text-align: center; cursor: pointer; pointer-events: auto !important;
+            text-align: center; cursor: pointer; pointer-events: auto;
         }
         .ai-diff-btn.active { background: #b45309; border-color: #fde047; color: #fff; box-shadow: 0 0 8px rgba(245, 158, 11, 0.6); }
 
-        .pick-confirm-btn { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border: 2px solid #fef08a; color: #fff; font-weight: bold; font-size: 1.2rem; padding: 12px; border-radius: 8px; text-align: center; cursor: pointer; pointer-events: auto !important; }
+        .pick-confirm-btn { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border: 2px solid #fef08a; color: #fff; font-weight: bold; font-size: 1.2rem; padding: 12px; border-radius: 8px; text-align: center; cursor: pointer; pointer-events: auto; }
 
-        .result-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(5, 10, 18, 0.9); z-index: 2000; pointer-events: auto !important; }
-        .result-box { background: rgba(13, 23, 38, 0.95); border: 2px solid #f3c654; border-radius: 15px; padding: 30px; text-align: center; width: 85%; max-width: 420px; pointer-events: auto !important; }
+        .result-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(5, 10, 18, 0.9); z-index: 2000; pointer-events: auto; }
+        .result-box { background: rgba(13, 23, 38, 0.95); border: 2px solid #f3c654; border-radius: 15px; padding: 30px; text-align: center; width: 85%; max-width: 420px; pointer-events: auto; }
         .result-title-win { font-size: 3rem; font-weight: 900; color: #ffd700; }
         .result-title-lose { font-size: 3rem; font-weight: 900; color: #ff3366; }
     </style>
@@ -404,7 +404,7 @@
             <div class="pick-center-stage">
                 <div class="stage-hero-icon" id="stage-hero-icon">🏹</div>
                 <div class="stage-hero-avatar" id="stage-hero-avatar">凡恩</div>
-                <div class="stage-hero-info">
+                <div class="pick-hero-info">
                     <h2 id="selected-hero-name" style="color:#f3c654; font-size: 1.8rem;">凡恩</h2>
                     <p id="selected-hero-type" style="color:#aaa; font-size: 0.95rem;">射手 / 遠距輸出</p>
                 </div>
@@ -475,10 +475,10 @@
 </div>
 
 <script>
-const LOCAL_STORAGE_KEY = 'aov_game_user_data_v53';
+const LOCAL_STORAGE_KEY = 'aov_game_user_data_v54';
 let currentUserData = { userId: '', name: '訪客玩家', avatar: 'P1', isGuest: true, gold: 300 };
 
-// 1->2: 40, 2->3: 60, 3->4: 90, 4->5: 130 ... 增量每級多 +10 (40, 60, 90, 130, 180, 240...)
+// 1->2: 40, 2->3: 60, 3->4: 90, 4->5: 130 ...
 function getRequiredExpForLevel(lv) {
     if (lv < 1) return 40;
     let req = 40;
@@ -491,7 +491,6 @@ function getRequiredExpForLevel(lv) {
 }
 
 const ITEM_DB = {
-    // 🟩 攻擊
     'short_sword': { id: 'short_sword', name: '短劍', category: 'attack', price: 250, icon: '🗡️', stats: { pAtk: 50 }, desc: '+50 物理攻擊' },
     'dagger': { id: 'dagger', name: '短刀', category: 'attack', price: 220, icon: '🔪', stats: { atkSpeed: 0.10 }, desc: '+10% 攻擊速度' },
     'knuckle_duster': { id: 'knuckle_duster', name: '指虎', category: 'attack', price: 300, icon: '🥊', stats: { critRate: 0.08 }, desc: '+8% 爆擊率' },
@@ -507,7 +506,6 @@ const ITEM_DB = {
     'saint_sword': { id: 'saint_sword', name: '聖劍', category: 'attack', price: 2600, icon: '⚡', recipe: ['knuckle_duster', 'knuckle_duster', 'broad_sword'], stats: { pAtk: 200, critRate: 0.20, critDmgBonus: 0.40 }, uniquePassives: [{ key: 'crit_rate_up', name: '爆擊', desc: '+20% 爆擊率' }, { key: 'crit_dmg_up', name: '爆傷', desc: '+40% 爆擊傷害' }], desc: '合成：指虎*2+騎士寬劍\n+200 物理攻擊\n唯一被動：爆擊 +20% / 爆傷 +40%' },
     'king_of_swords': { id: 'king_of_swords', name: '王者之劍', category: 'attack', price: 2900, icon: '👑', recipe: ['broad_sword', 'broad_sword'], stats: { pAtk: 290, cdr: 0.05 }, uniquePassives: [{ key: 'execute_low_hp', name: '斬殺', desc: '對生命低於 50% 的敵方單位多造成 30% 傷害' }], desc: '合成：騎士寬劍*2\n+290 物理攻擊、5% 冷卻縮減\n唯一被動：斬殺 - 對低於50%生命敵人多造成30%傷害' },
 
-    // 🟪 魔法
     'magic_book': { id: 'magic_book', name: '魔法書', category: 'magic', price: 250, icon: '📘', stats: { mAtk: 50 }, desc: '+50 魔法攻擊' },
     'magic_bracelet': { id: 'magic_bracelet', name: '魔力手鐲', category: 'magic', price: 300, icon: '📿', stats: {}, uniquePassives: [{ key: 'magic_cdr', name: '魔力冷卻', desc: '獲得 5% 冷卻縮減' }], desc: '唯一被動：魔力冷卻 - 獲得 5% 冷卻縮減' },
     'magic_tome_mini': { id: 'magic_tome_mini', name: '魔法典', category: 'magic', price: 850, icon: '📗', recipe: ['magic_book'], stats: { mAtk: 80 }, desc: '合成：魔法書\n+80 魔法攻擊' },
@@ -519,7 +517,6 @@ const ITEM_DB = {
     'lich_crown': { id: 'lich_crown', name: '巫妖皇冠', category: 'magic', price: 2400, icon: '👑', recipe: ['magic_tome_mini', 'magic_tome_mini', 'magic_book'], stats: { mAtk: 300 }, uniquePassives: [{ key: 'crown_matk', name: '皇冠', desc: '增加 10% 魔法攻擊' }], desc: '合成：魔法典*2+魔法書\n+300 魔法攻擊\n唯一被動：皇冠 - 增加 10% 魔法攻擊' },
     'sacred_tome': { id: 'sacred_tome', name: '神聖法典', category: 'magic', price: 2690, icon: '📖', recipe: ['magic_book', 'magic_book', 'magic_bracelet'], stats: { mAtk: 350, cdr: 0.10 }, uniquePassives: [{ key: 'sacred_light', name: '聖光', desc: '每2點魔法攻擊增加自身各1點物防、魔防、最大生命值' }], desc: '合成：魔法書*2+魔力手鐲\n+350 魔法攻擊、10% 冷卻縮減\n唯一被動：聖光' },
 
-    // ⬛️ 防禦（護脛不是鞋子）
     'cloth_armor': { id: 'cloth_armor', name: '布甲', category: 'defense', price: 220, icon: '🦺', stats: { pDef: 90 }, desc: '+90 物理防禦' },
     'magic_gloves': { id: 'magic_gloves', name: '護手', category: 'defense', price: 220, icon: '🧤', stats: { mDef: 90 }, desc: '+90 魔法防禦' },
     'life_pendant': { id: 'life_pendant', name: '生命吊墜', category: 'defense', price: 300, icon: '💎', stats: { maxHp: 200 }, desc: '+200 生命值' },
@@ -530,7 +527,6 @@ const ITEM_DB = {
     'druid_armor': { id: 'druid_armor', name: '德魯伊戰甲', category: 'defense', price: 2250, icon: '🧥', recipe: ['vitality_belt', 'life_pendant'], stats: { mDef: 300, maxHp: 1200 }, uniquePassives: [{ key: 'absorb_heal', name: '吸收', desc: '受到傷害後3秒內恢復5%最大生命值（冷卻8秒）' }, { key: 'absorb_magic_scale', name: '吸法', desc: '每減少10%生命值增加5%恢復量' }], desc: '合成：元力腰帶+生命吊墜\n+300 魔法防禦、+1200 最大生命\n唯一被動：吸收 / 吸法' },
     'nirvana_blade': { id: 'nirvana_blade', name: '涅槃之刃', category: 'defense', price: 2400, icon: '⚔️', recipe: ['cloth_armor', 'broad_sword'], stats: { pAtk: 120, pDef: 110 }, uniquePassives: [{ key: 'war_will', name: '戰意', desc: '提升 10% 物理傷害' }, { key: 'nirvana_revive', name: '涅槃', desc: '血量歸0時原地2秒後復活並獲4000生命（不可打斷/不可被攻擊/不可攻擊，名稱改為復活中），冷卻90秒（狀態欄）' }], desc: '合成：布甲+騎士寬劍\n+120 物理攻擊、+110 物理防禦\n唯一被動：戰意 / 涅槃' },
 
-    // 🟥 移動
     'boots': { id: 'boots', name: '布鞋', category: 'movement', price: 250, icon: '👟', isBoot: true, stats: {}, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }], desc: '唯一被動：跑速 - 移速加 20% (鞋類)' },
     'magic_boots': { id: 'magic_boots', name: '法術之靴', category: 'movement', price: 750, icon: '👢', isBoot: true, recipe: ['magic_book', 'boots'], stats: { mPierce: 90 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }], desc: '合成：魔法書+布鞋\n獲得 90 魔法穿透；唯一被動：跑速 - 移速加 20% (鞋類)' },
     'war_boots': { id: 'war_boots', name: '攻速之靴', category: 'movement', price: 750, icon: '👢', isBoot: true, recipe: ['dagger', 'boots'], stats: { atkSpeed: 0.20 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }, { key: 'life_steal', name: '吸取', desc: '獲得 5% 物理吸血' }], desc: '合成：短刀+布鞋\n+20% 攻速；唯一被動：跑速 / 吸取 (鞋類)' },
@@ -566,11 +562,10 @@ function calcRandomDmg(baseDmg) {
 
 function bindClickElement(el, fn) {
     if (!el) return;
-    el.onpointerdown = (e) => {
-        if (e.cancelable) e.preventDefault();
+    el.addEventListener('click', (e) => {
         e.stopPropagation();
         fn(e);
-    };
+    });
 }
 
 function bindClick(id, fn) {
@@ -682,7 +677,6 @@ function getRecommendedSubItems(hero, targetItem) {
             missing.push(ITEM_DB[compId]);
         }
     });
-    // 貴的優先；若目標為龍骨劍且含手裡劍，手裡劍優先（取龍骨劍龍息）
     missing.sort((a, b) => {
         if (targetItem.id === 'dragon_bone_sword') {
             if (a.id === 'shuriken') return -1;
@@ -961,7 +955,6 @@ let announcementTimer = null;
 let passiveTickTimer = 0;
 let projectiles = [];
 let afterimages = [];
-
 let activeSkillDrag = null;
 
 function triggerAnnouncement(text, color = '#ffd700') {
@@ -1331,8 +1324,6 @@ class Entity {
         this.bloodFeastCd = 0;
     }
 
-    // 防禦計算順序：固定減防 -> 百分比減防 -> 固定穿透 -> 百分比穿透
-    // 防禦值 = 該防禦 - 穿透 - 破防；防禦率 = 防禦值 / (600 + 防禦值)；實傷 = 攻擊 * (1 - 防禦率)
     calcReducedDamage(rawDmg, type = 'physical', attackerEntity = null) {
         let attBonuses = (attackerEntity && attackerEntity.equipBonuses) ? attackerEntity.equipBonuses : {};
         let flatBreak = (type === 'physical') ? (this.lancePierceStacks * 60) : 0;
@@ -1749,29 +1740,19 @@ class Hero extends Entity {
 
     getPassiveProgressRatio() {
         switch (this.heroKey) {
-            case 'valhein':
-                return Math.min(1, this.valheinPassiveStacks / 4);
-            case 'murad':
-                if (this.muradIsUnlocked) return 1;
-                return Math.min(1, this.muradStacks / 4);
-            case 'butterfly':
-                return Math.min(1, this.butterflyStacks / 3);
-            case 'raz':
-                return this.razHasEnhancedAtk ? 1 : Math.min(1, this.razPassiveTimer / 5.0);
-            case 'ryoma':
-                return this.hasEnhancedAttack ? 1 : Math.max(0, Math.min(1, 1 - (this.ryomaPassiveTimer / 5.0)));
-            case 'tarra':
-                return Math.min(1, this.tarraBuffStacks / 3);
-            case 'nakroth':
-                return Math.min(1, this.nakrothPassiveCounter / 4);
+            case 'valhein': return Math.min(1, this.valheinPassiveStacks / 4);
+            case 'murad': return this.muradIsUnlocked ? 1 : Math.min(1, this.muradStacks / 4);
+            case 'butterfly': return Math.min(1, this.butterflyStacks / 3);
+            case 'raz': return this.razHasEnhancedAtk ? 1 : Math.min(1, this.razPassiveTimer / 5.0);
+            case 'ryoma': return this.hasEnhancedAttack ? 1 : Math.max(0, Math.min(1, 1 - (this.ryomaPassiveTimer / 5.0)));
+            case 'tarra': return Math.min(1, this.tarraBuffStacks / 3);
+            case 'nakroth': return Math.min(1, this.nakrothPassiveCounter / 4);
             case 'slimz': {
                 let st = heroSkillStage['slimz'];
                 return st ? Math.min(1, (st.atks || 0) / 3) : 0;
             }
-            case 'lindis':
-                return this.lindisPassiveNextAtk ? 1 : 0;
-            default:
-                return 0;
+            case 'lindis': return this.lindisPassiveNextAtk ? 1 : 0;
+            default: return 0;
         }
     }
 
@@ -1972,6 +1953,8 @@ class Hero extends Entity {
         return base;
     }
 }
+</script>
+
 Hero.prototype.update = function() {
     if (!this.alive) {
         if (this.respawnRemaining > 0) {
@@ -2328,7 +2311,6 @@ Hero.prototype.performBasicAttack = function(targets) {
     this.atkCooldown = Math.round(intervalSec * 60);
     this.attackLockTimer = Math.round(recoverySec * 60);
 
-    let fullStats = this.getFullStats();
     let dmgMult = 1.0;
 
     if (this.hasEnhancedAttack && this.heroKey === 'ryoma') {
@@ -3720,3 +3702,6 @@ function gameLoop() {
 
     requestAnimationFrame(gameLoop);
 }
+</script>
+</body>
+</html>
