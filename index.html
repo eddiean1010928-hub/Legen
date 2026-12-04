@@ -544,7 +544,7 @@ const ITEM_DB = {
     'greaves_hp': { id: 'greaves_hp', name: '護脛', category: 'defense', price: 990, isBoot: false, stats: { maxHp: 900 }, desc: '+900 生命值' },
     'power_belt': { id: 'power_belt', name: '元力腰帶', category: 'defense', price: 800, recipe: ['magic_gloves', 'magic_gloves'], stats: { mDef: 200 }, uniquePassives: [{ key: 'absorb_heal', name: '吸收', desc: '受到傷害後 3 秒內恢復 5% 最大生命值，冷卻 8 秒' }], desc: '合成：護手*2\n+200 魔法防禦\n唯一被動：吸收' },
     'aegis_shield': { id: 'aegis_shield', name: '聖光圓盾', category: 'defense', price: 1800, recipe: ['silver_bracer', 'greaves_hp'], stats: { cdr: 0.15, maxHp: 1200 }, uniquePassives: [{ key: 'aegis_guard', name: '護盾', desc: '每 7 秒獲得 20% 最大生命值護盾（持續 5 秒）' }], desc: '合成：銀輝護腕+護脛\n+15% 冷卻縮減、+1200 生命值\n唯一被動：護盾' },
-    'druid_armor': { id: 'druid_armor', name: '德魯伊戰甲', category: 'defense', price: 2250, recipe: ['power_belt', 'life_pendant'], stats: { mDef: 300, maxHp: 1200 }, uniquePassives: [{ key: 'absorb_heal', name: '吸收', desc: '受到傷害後 3 秒內恢復 5% 最大生命值，冷卻 8 秒' }, { key: 'druid_synergy', name: '吸法', desc: '每減少 10% 生命值增加 5% 恢復量' }], desc: '合成：元力腰帶+生命吊墜\n+300 魔法防禦、+1200 最大生命值\n唯一被動：吸收、吸法' },
+    'druid_armor': { id: 'druid_armor', name: '德魯伊戰甲', category: 'defense', price: 2250, recipe: ['power_belt', 'life_pendant'], stats: { mDef: 300, maxHp: 1200 }, uniquePassives: [{ key: 'absorb_heal', name: '吸收', desc: '受到傷害後 3 秒內恢復 5% 最大生命值，冷卻 8 秒' }, { key: 'druid_synergy', name: '吸法', desc: '每減少 10% 生命值，吸收的恢復量增加 5%（例如剩 50% 生命時恢復量 +25%）' }], desc: '合成：元力腰帶+生命吊墜\n+300 魔法防禦、+1200 最大生命值\n唯一被動：吸收、吸法' },
     'nirvana_blade': { id: 'nirvana_blade', name: '涅槃之刃', category: 'defense', price: 2400, recipe: ['cloth_armor', 'broad_sword'], stats: { pAtk: 120, pDef: 110 }, uniquePassives: [{ key: 'war_will', name: '戰意', desc: '提升 10% 物理傷害' }, { key: 'nirvana_revive', name: '涅槃', desc: '血量歸 0 時 2 秒後原地復活並獲 4000 生命，冷卻 90 秒' }], desc: '合成：布甲+騎士寬劍\n+120 物攻、+110 物防\n唯一被動：戰意、涅槃' },
     'longevity_talisman': { id: 'longevity_talisman', name: '長生護符', category: 'defense', price: 1950, recipe: ['greaves_hp', 'magic_bracelet'], stats: { maxHp: 1800, cdr: 0.10 }, uniquePassives: [{ key: 'longevity_ooc', name: '脫戰', desc: '脫戰後每秒恢復 5% 最大生命值' }], desc: '合成：護脛+魔力手鐲\n+1800 生命值、+10% 冷卻縮減\n唯一被動：脫戰' },
     'blessing_shield': { id: 'blessing_shield', name: '祝福戰盾', category: 'defense', price: 1800, recipe: ['greaves_hp', 'magic_gloves', 'cloth_armor'], stats: { pDef: 150, mDef: 150, maxHp: 1100 }, uniquePassives: [{ key: 'blessing_minion', name: '祝福', desc: '對小兵造成最大生命 7.6% 物傷並回血 50% 傷害，冷卻 2.5s' }, { key: 'core_strike', name: '核心打擊', desc: '對敵方英雄與防禦塔造成最大生命 3.5% 物傷，冷卻 2.5s' }], desc: '合成：護脛+護手+布甲\n+150 物防、+150 魔防、+1100 生命\n唯一被動：祝福、核心打擊' },
@@ -552,12 +552,23 @@ const ITEM_DB = {
     'boots': { id: 'boots', name: '布鞋', category: 'movement', price: 250, isBoot: true, stats: {}, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }], desc: '唯一被動：跑速 - 移速加 20%' },
     'magic_boots': { id: 'magic_boots', name: '法術之靴', category: 'movement', price: 750, isBoot: true, recipe: ['magic_book', 'boots'], stats: { mPierce: 90 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }], desc: '合成：魔法書+布鞋\n+90 魔法穿透；唯一被動：跑速' },
     'war_boots': { id: 'war_boots', name: '攻速之靴', category: 'movement', price: 750, isBoot: true, recipe: ['dagger', 'boots'], stats: { atkSpeed: 0.20 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }, { key: 'life_steal', name: '吸取', desc: '獲得 5% 物理吸血' }], desc: '合成：短刀+布鞋\n+20% 攻速；唯一被動：跑速、吸取' },
-    'flashy_boots': { id: 'flashy_boots', name: '吟遊之靴', category: 'movement', price: 750, isBoot: true, recipe: ['magic_bracelet', 'boots'], stats: { cdr: 0.10 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }, { key: 'flashy_cdr', name: '冷縮', desc: '挑戰者技能 10% 冷卻縮減' }], desc: '合成：魔力手鐲+布鞋\n+10% 冷卻縮減；唯一被動：跑速、冷縮' },
+    'flashy_boots': { id: 'flashy_boots', name: '吟遊之靴', category: 'movement', price: 750, isBoot: true, recipe: ['magic_bracelet', 'boots'], stats: { cdr: 0.10 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }, { key: 'flashy_cdr', name: '冷縮', desc: '獲得挑戰者技能 15% 冷卻縮減' }], desc: '合成：魔力手鐲+布鞋\n+10% 冷卻縮減；唯一被動：跑速、冷縮' },
     'gilded_greaves': { id: 'gilded_greaves', name: '聖騎士之靴', category: 'movement', price: 750, isBoot: true, recipe: ['magic_gloves', 'boots'], stats: { mDef: 90 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }, { key: 'tenacity', name: '韌性', desc: '獲得 15% 韌性' }], desc: '合成：護手+布鞋\n+90 魔防；唯一被動：跑速、韌性' },
     'sonic_boots': { id: 'sonic_boots', name: '物防鞋', category: 'movement', price: 750, isBoot: true, recipe: ['cloth_armor', 'boots'], stats: { pDef: 140 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }, { key: 'sonic_def', name: '物防', desc: '對方物理攻擊少 10%' }], desc: '合成：布甲+布鞋\n+140 物防；唯一被動：跑速、物防' },
     'hermes_select': { id: 'hermes_select', name: '遊蕩者之靴', category: 'movement', price: 750, isBoot: true, recipe: ['boots'], stats: {}, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }, { key: 'hermes_ooc', name: '遊蕩', desc: '脫戰後跑速多增加 100%' }], desc: '合成：布鞋\n唯一被動：跑速、遊蕩（脫戰 +100% 跑速）' }
 };
 
+Object.values(ITEM_DB).forEach(it => {
+    if (!it.uniquePassives || it.uniquePassives.length === 0) return;
+    let lines = String(it.desc || '').split('\n')
+        .map(l => l.replace(/[；;]?\s*唯一(被動|主動)[：:].*$/, '').trim())
+        .filter(l => l.length > 0);
+    it.uniquePassives.forEach(up => {
+        let isAct = up.desc.indexOf('主動：') === 0;
+        lines.push((isAct ? '唯一主動' : '唯一被動') + '：' + up.name + ' - ' + up.desc.replace(/^主動：/, ''));
+    });
+    it.desc = lines.join('\n');
+});
 const ROLE_DEF_MAP = {
     warrior: 70,
     tank: 70,
@@ -2236,7 +2247,7 @@ class Hero extends Entity {
                     if (up.key === 'magic_cdr') b.cdr += 0.05;
                     if (up.key === 'boot_speed') b.bootSpeed = 0.20;
                     if (up.key === 'life_steal') b.physLifesteal = Math.max(b.physLifesteal, 0.05);
-                    if (up.key === 'flashy_cdr') b.challengerCdr = 0.10;
+                    if (up.key === 'flashy_cdr') b.challengerCdr = 0.15;
                     if (up.key === 'tenacity') b.tenacity = 0.15;
                     if (up.key === 'sonic_def') b.physDmgReduce = 0.10;
                     if (up.key === 'hermes_ooc') b.hermesOocSpeed = 1.00;
@@ -2261,10 +2272,11 @@ class Hero extends Entity {
                     if (up.key === 'core_strike') b.hasCoreStrike = true;
                     if (up.key === 'reaper_immortal') b.hasReaper = true;
                     if (up.key === 'elemental_force') b.hasElementalForce = true;
-                    if (up.key === 'spell_to_cdr') b.cdr += Math.floor(b.spellLifesteal * 100 / 2) * 0.01;
+                    if (up.key === 'spell_to_cdr') b.hasSpellToCdr = true;
                 });
             }
         });
+        if (b.hasSpellToCdr) b.cdr += Math.floor(Math.round(b.spellLifesteal * 100) / 2) * 0.01;
 
         let totalMAtk = this.baseMAtk + b.mAtk;
         if (b.hasLichCrown && totalMAtk > 0) {
@@ -2948,7 +2960,7 @@ function spawnFlorentinoFlowersAround(centerX, centerY, owner, sourceDirX, sourc
 function applyEquipmentBasicAttackBonus(attacker, target, pAtkVal) {
     if (!attacker || !attacker.alive || !target || !target.alive) return;
     let b = attacker.equipBonuses;
-    if (b.dragonBasicCd <= 0 && attacker.inventory.includes('shuriken')) {
+    if (b.dragonBasicCd <= 0 && attacker.inventory.includes('shuriken') && !attacker.inventory.includes('dragon_bone_sword')) {
         b.dragonBasicCd = 0.5;
         let extra20 = calcRandomDmg(20 + pAtkVal * 0.2);
         target.takeDamage(extra20, attacker.team, 'physical', attacker);
@@ -4527,6 +4539,13 @@ function updateStatusBuffBar() {
     }
     if ((player.aegisShieldActiveTimer || 0) > 0) {
         items.push({ name: '聖盾護盾', icon: '護盾', timer: player.aegisShieldActiveTimer, border: '#38bdf8', color: '#38bdf8' });
+    }
+    if (player.equipBonuses.hasAegisShield && (player.aegisShieldActiveTimer || 0) <= 0) {
+        items.push({ name: '護盾冷卻', icon: '聖盾', timer: Math.max(0, player.aegisCycleTimer || 0), border: '#94a3b8', color: '#cbd5e1' });
+    }
+    if (player.equipBonuses.hasReaper) {
+        let reaperEvo = 240 - (gameTimeSeconds - (player.reaperBoughtTime || 0));
+        if (reaperEvo > 0) items.push({ name: '死神進化', icon: '1.5s', timer: reaperEvo, border: '#ffd700', color: '#ffd700' });
     }
     if (player.isFrozenBlock) {
         items.push({ name: '凝霜冰塊', icon: '冰塊', timer: Math.max(0, player.statusDuration || 0), border: '#38bdf8', color: '#38bdf8' });
