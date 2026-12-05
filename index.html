@@ -279,6 +279,18 @@
         .result-box { background: rgba(13, 23, 38, 0.95); border: 2px solid #f3c654; border-radius: 15px; padding: 30px; text-align: center; width: 85%; max-width: 420px; pointer-events: auto !important; }
         .result-title-win { font-size: 3rem; font-weight: 900; color: #ffd700; }
         .result-title-lose { font-size: 3rem; font-weight: 900; color: #ff3366; }
+        .pick-content-layout { min-height: 0; }
+        .pick-hero-sidebar { min-height: 0; }
+        .pick-right-sidebar { justify-content: flex-start !important; overflow-y: auto; min-height: 0; padding-right: 2px; }
+        .pick-center-stage { min-width: 0; }
+        @media (max-height: 560px) {
+            .pick-screen-overlay { padding: 8px; }
+            .pick-right-sidebar { gap: 6px; width: 220px; }
+            .ai-diff-box { padding: 4px 8px; }
+            .ai-diff-title { margin-bottom: 3px; }
+            .pick-confirm-btn { font-size: 1rem; padding: 8px; }
+            .pick-hero-thumb { height: 48px; }
+        }
     </style>
 </head>
 <body>
@@ -1124,69 +1136,73 @@ function renderShopModal() {
 }
 
 function renderEconomyModal() {
-    if (!player || !aiHero) return;
+    if (!player) return;
     const body = document.getElementById('economy-modal-body');
+    const heroes = entities.filter(e => e instanceof Hero);
+    const blue = heroes.filter(h => h.team === 'blue');
+    const red = heroes.filter(h => h.team === 'red');
+
+    const kdaOf = (h) => h === player ? `${kills} / ${deaths} / ${assists}` : `${h.kills} / ${h.deaths} / ${h.assists}`;
+    const slotsOf = (inv) => {
+        let html = '';
+        for (let i = 0; i < 6; i++) {
+            let id = inv[i];
+            html += `<span style="display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:26px; padding:0 4px; background:#0f172a; border:1px solid #334155; border-radius:4px; font-size:0.72rem; ${id ? 'color:#e2e8f0;' : 'opacity:0.3; border-style:dashed;'}">${id && ITEM_DB[id] ? ITEM_DB[id].name.slice(0, 3) : '+'}</span>`;
+        }
+        return html;
+    };
 
     if (currentEconTab === 1) {
-        let pStatus = player.alive ? `<span style="color:#00e676; font-size:0.75rem;">存活</span>` : `<span style="color:#ff4444; font-size:0.78rem; font-weight:bold;">復活 ${Math.max(0, player.respawnRemaining).toFixed(1)}s</span>`;
-        let aiStatus = aiHero.alive ? `<span style="color:#00e676; font-size:0.75rem;">存活</span>` : `<span style="color:#ff4444; font-size:0.78rem; font-weight:bold;">復活 ${Math.max(0, aiHero.respawnRemaining).toFixed(1)}s</span>`;
-
-        const renderSlots = (inv) => {
-            let html = '';
-            for (let i = 0; i < 6; i++) {
-                let id = inv[i];
-                html += `<span style="display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:26px; padding:0 4px; background:#0f172a; border:1px solid #334155; border-radius:4px; font-size:0.72rem;">${id ? ITEM_DB[id].name.slice(0,3) : ''}</span>`;
-            }
-            return html;
+        const card = (h, color, bg) => {
+            let st = h.alive ? `<span style="color:#00e676; font-size:0.75rem;">存活</span>` : `<span style="color:#ff4444; font-size:0.78rem; font-weight:bold;">復活 ${Math.max(0, h.respawnRemaining).toFixed(1)}s</span>`;
+            return `
+                <div style="background:${bg}; border:1px solid ${color}; border-radius:8px; padding:8px 10px; ${h === player ? 'box-shadow:0 0 8px rgba(243,198,84,0.7);' : ''}">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:4px;">
+                        <span style="font-weight:bold; color:${color};">${h.heroData.name} (Lv.${h.level})${h === player ? ' (你)' : ''}</span>
+                        ${st}
+                    </div>
+                    <div style="font-size:0.82rem; color:#fde047; font-weight:bold; margin-bottom:6px;">
+                        ${kdaOf(h)} &nbsp;|&nbsp; 總經濟：🪙 ${Math.floor(h.totalEarnedGold)}
+                    </div>
+                    <div style="display:flex; gap:3px; flex-wrap:wrap;">${slotsOf(h.inventory)}</div>
+                </div>`;
         };
-
+        const teamKills = (team) => heroes.filter(h => h.team === team).reduce((a, h) => a + (h === player ? kills : h.kills), 0);
+        const teamGold = (team) => Math.floor(heroes.filter(h => h.team === team).reduce((a, h) => a + h.totalEarnedGold, 0));
         body.innerHTML = `
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-                <div style="background:linear-gradient(90deg, rgba(0,136,204,0.25), rgba(15,23,42,0.8)); border:1px solid #0284c7; border-radius:8px; padding:10px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:4px;">
-                        <span style="font-weight:bold; color:#38bdf8;">${player.heroData.name} (Lv.${player.level})</span>
-                        ${pStatus}
-                    </div>
-                    <div style="font-size:0.85rem; color:#fde047; font-weight:bold; margin-bottom:8px;">
-                        ${kills} / ${deaths} / ${assists} &nbsp;|&nbsp; 總經濟：🪙 ${Math.floor(player.totalEarnedGold)}
-                    </div>
-                    <div style="display:flex; gap:4px; flex-wrap:wrap;">${renderSlots(player.inventory)}</div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    <div style="text-align:center; font-weight:bold; color:#38bdf8;">我方 · 擊殺 ${teamKills('blue')} · 經濟 🪙${teamGold('blue')}</div>
+                    ${blue.map(h => card(h, '#38bdf8', 'linear-gradient(90deg, rgba(0,136,204,0.25), rgba(15,23,42,0.8))')).join('')}
                 </div>
-
-                <div style="background:linear-gradient(270deg, rgba(220,38,38,0.25), rgba(15,23,42,0.8)); border:1px solid #dc2626; border-radius:8px; padding:10px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:4px;">
-                        <span style="font-weight:bold; color:#f87171;">${aiHero.heroData.name} (Lv.${aiHero.level})</span>
-                        ${aiStatus}
-                    </div>
-                    <div style="font-size:0.85rem; color:#fde047; font-weight:bold; margin-bottom:8px;">
-                        ${aiHero.kills} / ${aiHero.deaths} / ${aiHero.assists} &nbsp;|&nbsp; 總經濟：🪙 ${Math.floor(aiHero.totalEarnedGold)}
-                    </div>
-                    <div style="display:flex; gap:4px; flex-wrap:wrap;">${renderSlots(aiHero.inventory)}</div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    <div style="text-align:center; font-weight:bold; color:#f87171;">敵方 · 擊殺 ${teamKills('red')} · 經濟 🪙${teamGold('red')}</div>
+                    ${red.map(h => card(h, '#f87171', 'linear-gradient(270deg, rgba(220,38,38,0.25), rgba(15,23,42,0.8))')).join('')}
                 </div>
             </div>
         `;
     } else {
-        let pS = player.getFullStats();
-        let aS = aiHero.getFullStats();
-
+        const ordered = [...blue, ...red];
+        const head = ordered.map(h => `<th style="color:${h.team === 'blue' ? '#38bdf8' : '#f87171'}; font-size:0.72rem;">${h.heroData.name}${h === player ? '(你)' : ''}</th>`).join('');
+        const row = (label, fn) => `<tr><td>${label}</td>${ordered.map(h => `<td>${fn(h, h.getFullStats())}</td>`).join('')}</tr>`;
         body.innerHTML = `
+            <div style="overflow-x:auto;">
             <table class="stat-compare-table">
-                <thead>
-                    <tr>
-                        <th>屬性項目</th>
-                        <th style="color:#38bdf8;">我方 (${player.heroData.name})</th>
-                        <th style="color:#f87171;">敵方 (${aiHero.heroData.name})</th>
-                    </tr>
-                </thead>
+                <thead><tr><th>屬性項目</th>${head}</tr></thead>
                 <tbody>
-                    <tr><td>最大生命值</td><td>${Math.floor(pS.maxHp)}</td><td>${Math.floor(aS.maxHp)}</td></tr>
-                    <tr><td>物理攻擊 / 物理穿透</td><td>${Math.floor(pS.pAtk)} / +${player.equipBonuses.pPierce}</td><td>${Math.floor(aS.pAtk)} / +${aiHero.equipBonuses.pPierce}</td></tr>
-                    <tr><td>物理防禦</td><td>${Math.floor(pS.pDef)}</td><td>${Math.floor(aS.pDef)}</td></tr>
-                    <tr><td>魔法攻擊</td><td>${Math.floor(pS.mAtk)}</td><td>${Math.floor(aS.mAtk)}</td></tr>
-                    <tr><td>魔法防禦</td><td>${Math.floor(pS.mDef)}</td><td>${Math.floor(aS.mDef)}</td></tr>
-                    <tr><td>冷卻縮減 / 攻速加成</td><td>${Math.round(pS.cdr * 100)}% / +${Math.round(player.equipBonuses.atkSpeed * 100)}%</td><td>${Math.round(aS.cdr * 100)}% / +${Math.round(aiHero.equipBonuses.atkSpeed * 100)}%</td></tr>
+                    ${row('等級', (h) => h.level)}
+                    ${row('K / D / A', (h) => kdaOf(h))}
+                    ${row('目前金幣', (h) => Math.floor(h.gold))}
+                    ${row('最大生命值', (h, st) => Math.floor(st.maxHp))}
+                    ${row('物理攻擊 / 穿透', (h, st) => `${Math.floor(st.pAtk)} / +${h.equipBonuses.pPierce}`)}
+                    ${row('物理防禦', (h, st) => Math.floor(st.pDef))}
+                    ${row('魔法攻擊', (h, st) => Math.floor(st.mAtk))}
+                    ${row('魔法防禦', (h, st) => Math.floor(st.mDef))}
+                    ${row('冷卻縮減 / 攻速', (h, st) => `${Math.round(st.cdr * 100)}% / +${Math.round(h.equipBonuses.atkSpeed * 100)}%`)}
+                    ${row('物理吸血 / 魔法吸血', (h) => `${Math.round((h.equipBonuses.physLifesteal || 0) * 100)}% / ${Math.round((h.equipBonuses.spellLifesteal || 0) * 100)}%`)}
                 </tbody>
             </table>
+            </div>
         `;
     }
 }
@@ -1493,8 +1509,8 @@ function confirmStartGame() {
         redCore.maxHp = 4000; redCore.hp = 4000;
         blueTower = new Building(900, MAP_SIZE - 900, 'blue', 'tower');
         redTower = new Building(MAP_SIZE - 900, 900, 'red', 'tower');
-        let blueTower2 = new Building(1550, MAP_SIZE - 1550, 'blue', 'tower');
-        let redTower2 = new Building(MAP_SIZE - 1550, 1550, 'red', 'tower');
+        let blueTower2 = new Building(1350, MAP_SIZE - 1350, 'blue', 'tower');
+        let redTower2 = new Building(MAP_SIZE - 1350, 1350, 'red', 'tower');
 
         player = new Hero(380, MAP_SIZE - 380, 'blue', pool[0], true, 1.0);
         let allyA = new Hero(430, MAP_SIZE - 380, 'blue', pool[1], false, 1.0);
@@ -1897,6 +1913,8 @@ class Entity {
             }
 
             if (attackerEntity && attackerEntity instanceof Hero && this !== attackerEntity) {
+                if (!this.recentAttackers) this.recentAttackers = new Map();
+                this.recentAttackers.set(attackerEntity, gameTimeSeconds);
                 if (attBonuses.hasSteelLance) {
                     this.lancePierceStacks = Math.min(4, (this.lancePierceStacks || 0) + 1);
                     this.lancePierceTimer = 300;
@@ -2614,6 +2632,15 @@ class Hero extends Entity {
         if (!killer && gameMode === '1v1' && !this.isPlayer) killer = player;
         if (killer) killer.kills++;
         let killerIsPlayer = !!(killer && killer === player);
+        if (this.recentAttackers) {
+            this.recentAttackers.forEach((t, h) => {
+                if (h !== killer && h.team !== this.team && gameTimeSeconds - t <= 10) {
+                    h.assists++;
+                    if (h === player) assists++;
+                }
+            });
+            this.recentAttackers.clear();
+        }
 
         if (this.isPlayer) {
             deaths++;
@@ -2971,9 +2998,31 @@ Hero.prototype.update = function() {
     }
 };
 
+Hero.prototype.aiPendingStage = function() {
+    if (this.heroKey === 'ryoma' && heroSkillStage['ryoma'][1].canSecondCast) return 1;
+    if (this.heroKey === 'murad' && this.muradTimerActive && (this.muradStage1Count || 1) > 1) return 1;
+    if (this.heroKey === 'liliana') { let st = heroSkillStage['liliana'][2]; if (st && st.foxStage2Ready) return 2; }
+    let gb = heroSkillStage['lindis'] && heroSkillStage['lindis'].globalButterfly;
+    if (this.heroKey === 'lindis' && gb && gb.active && gb.owner === this && gb.timer < 220) return gb.type;
+    return null;
+};
+
 Hero.prototype.aiTryCast = function(target, hero, dist) {
     if (this.isSilenced || this.isStunned || this.isCastingAction || this.isDashing || this.isReviving) return;
     if (this.aiSkillCooldownTimer > 0) return;
+    let pend = this.aiPendingStage();
+    if (pend && this.aiCds[pend] <= 0) {
+        let pt = hero || target;
+        let pcfg = (HERO_DB[this.heroKey].skillConfig || {})[pend] || { type: 'direction', range: 180 };
+        let pd = pt ? Math.hypot(pt.x - this.x, pt.y - this.y) : 0;
+        let pdx = pt ? (pt.x - this.x) / (pd || 1) : Math.cos(this.rotation || 0);
+        let pdy = pt ? (pt.y - this.y) / (pd || 1) : Math.sin(this.rotation || 0);
+        let pcustom = pcfg.type === 'position' ? Math.min(pd, pcfg.range) : undefined;
+        let ppoint = (pcfg.type === 'pointing' && pt) ? pt : null;
+        castSkillAs(this, this.aiCds, this.aiLvls, pend, pdx, pdy, pcustom, ppoint);
+        this.aiSkillCooldownTimer = 36;
+        return;
+    }
     let cfgs = HERO_DB[this.heroKey].skillConfig || {};
     for (let sid of [3, 2, 1]) {
         if (!this.aiLvls[sid]) continue;
@@ -2981,6 +3030,7 @@ Hero.prototype.aiTryCast = function(target, hero, dist) {
         if (this.heroKey === 'xiaoqing' && sid === 3 && this.xiaoqingS3Stage2Ready) ready = (this.xiaoqingS3Stage2Cd || 0) <= 0;
         if (this.heroKey === 'florentino' && sid === 2 && this.florentinoS2Stage > 1 && this.florentinoS2WindowTimer > 0) ready = (this.florentinoS2LockCd || 0) <= 0;
         if (!ready) continue;
+        if (this.heroKey === 'murad' && sid === 3 && !this.muradIsUnlocked) continue;
         let cfg = cfgs[sid]; if (!cfg) continue;
         let tgt = hero || (sid === 1 && Math.random() < 0.3 ? target : null);
         if (!tgt) continue;
@@ -2995,6 +3045,7 @@ Hero.prototype.aiTryCast = function(target, hero, dist) {
         if (!ok) continue;
         this.rotation = Math.atan2(dy, dx);
         castSkillAs(this, this.aiCds, this.aiLvls, sid, dx, dy, custom, pointed);
+        if (this.aiCds[sid] <= 0 && !this.aiPendingStage() && !(this.heroKey === 'xiaoqing' && sid === 3 && this.xiaoqingS3Stage2Ready) && !(this.heroKey === 'florentino' && sid === 2 && this.florentinoS2Stage > 1)) this.aiCds[sid] = 1.5;
         this.aiSkillCooldownTimer = 30;
         this.outOfCombatTimer = 0;
         return;
@@ -3955,6 +4006,7 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
         if (!gb.active) {
             gb.active = true;
             gb.type = skillId;
+            gb.owner = player;
             gb.timer = 300;
             if (skillId === 2) {
                 gb.centerPos = { x: player.x, y: player.y };
@@ -4959,10 +5011,12 @@ function gameLoop() {
                 gb.pos = null;
                 const cdMap = { 1: 5.0, 2: 8.0, 3: 17.0 };
                 const decMap = { 1: 0.2, 2: 0.4, 3: 2.0 };
-                let sLv = skillLevels[endedType] || 1;
+                let own = gb.owner || player;
+                let ownLvls = (own && !own.isPlayer && own.aiLvls) ? own.aiLvls : skillLevels;
+                let sLv = ownLvls[endedType] || 1;
                 let baseCd = Math.max(2.0, cdMap[endedType] - (sLv - 1) * decMap[endedType]);
-                let cdrMult = player ? (1 - (player.equipBonuses.cdr || 0)) : 1;
-                if (player && player.heroKey === 'lindis') skillCooldowns[endedType] = baseCd * cdrMult;
+                let cdrMult = own ? (1 - (own.equipBonuses.cdr || 0)) : 1;
+                if (own && own.heroKey === 'lindis') heroCds(own)[endedType] = baseCd * cdrMult;
             }
         }
     }
