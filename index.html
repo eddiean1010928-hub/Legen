@@ -349,6 +349,24 @@
         <div id="announcement-text" class="announcement-text">FIRST BLOOD</div>
     </div>
 
+    <div id="loading-screen" class="hidden" style="position:absolute; inset:0; z-index:3000; background: radial-gradient(circle at 50% 40%, #12243a 0%, #070d14 75%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; color:#fff;">
+        <div style="font-size:1.3rem; font-weight:900; color:#f3c654; letter-spacing:2px;">對戰載入中</div>
+        <div style="display:flex; align-items:center; justify-content:center; gap:28px; width:94%; max-width:900px;">
+            <div style="flex:1;">
+                <div style="text-align:center; color:#00d2ff; font-weight:bold; margin-bottom:8px;">我方 (藍隊)</div>
+                <div id="loading-blue" style="display:flex; flex-direction:column; gap:7px;"></div>
+            </div>
+            <div style="font-size:2rem; font-weight:900; color:#f3c654;">VS</div>
+            <div style="flex:1;">
+                <div style="text-align:center; color:#ff6b6b; font-weight:bold; margin-bottom:8px;">敵方 (紅隊)</div>
+                <div id="loading-red" style="display:flex; flex-direction:column; gap:7px;"></div>
+            </div>
+        </div>
+        <div style="width:60%; max-width:420px; height:8px; background:rgba(255,255,255,0.12); border-radius:6px; overflow:hidden;">
+            <div id="loading-bar" style="height:100%; width:0%; background:linear-gradient(90deg,#00d2ff,#f3c654); transition: width 3s linear;"></div>
+        </div>
+    </div>
+
     <div id="result-screen" class="result-overlay hidden">
         <div class="result-box">
             <div id="result-title" class="result-title-win">VICTORY</div>
@@ -414,6 +432,13 @@
             </div>
 
             <div class="pick-right-sidebar">
+                <div class="ai-diff-box">
+                    <div class="ai-diff-title">🎮 遊戲模式</div>
+                    <div class="ai-diff-grid" id="mode-grid" style="grid-template-columns: repeat(2, 1fr);">
+                        <div class="ai-diff-btn mode-btn active" data-mode="1v1">1v1</div>
+                        <div class="ai-diff-btn mode-btn" data-mode="3v3">3v3（隊友/敵方隨機）</div>
+                    </div>
+                </div>
                 <div class="team-slot"><span>我方 (你)</span><span style="color:#00d2ff;">準備就緒</span></div>
                 <div class="team-slot"><span id="ai-opponent-slot">電競AI對手</span><span style="color:#ff4444;" id="ai-mult-label">中 (*1.0)</span></div>
                 
@@ -444,6 +469,10 @@
             <div class="active-item-btn hidden" id="btn-active-item">
                 <span id="active-item-name">凝霜</span>
                 <span class="cd-badge" id="active-item-cd">就緒</span>
+            </div>
+            <div class="active-item-btn hidden" id="btn-active-item-2" style="bottom: 250px;">
+                <span id="active-item-name-2">反甲</span>
+                <span class="cd-badge" id="active-item-cd-2">就緒</span>
             </div>
 
             <div class="attack-btn" id="btn-attack">普攻</div>
@@ -549,6 +578,8 @@ const ITEM_DB = {
     'longevity_talisman': { id: 'longevity_talisman', name: '長生護符', category: 'defense', price: 1950, recipe: ['greaves_hp', 'magic_bracelet'], stats: { maxHp: 1800, cdr: 0.10 }, uniquePassives: [{ key: 'longevity_ooc', name: '脫戰', desc: '脫戰後每秒恢復 5% 最大生命值' }], desc: '合成：護脛+魔力手鐲\n+1800 生命值、+10% 冷卻縮減\n唯一被動：脫戰' },
     'blessing_shield': { id: 'blessing_shield', name: '祝福戰盾', category: 'defense', price: 1800, recipe: ['greaves_hp', 'magic_gloves', 'cloth_armor'], stats: { pDef: 150, mDef: 150, maxHp: 1100 }, uniquePassives: [{ key: 'blessing_minion', name: '祝福', desc: '對小兵造成最大生命 7.6% 物傷並回血 50% 傷害，冷卻 2.5s' }, { key: 'core_strike', name: '核心打擊', desc: '對敵方英雄與防禦塔造成最大生命 3.5% 物傷，冷卻 2.5s' }], desc: '合成：護脛+護手+布甲\n+150 物防、+150 魔防、+1100 生命\n唯一被動：祝福、核心打擊' },
 
+    'thorn_armor': { id: 'thorn_armor', name: '反刺甲胄', category: 'defense', price: 2200, isActive: true, activeCd: 60, recipe: ['cloth_armor', 'cloth_armor', 'greaves_hp'], stats: { pDef: 300, maxHp: 1200 }, uniquePassives: [{ key: 'thorn_reflect', name: '反刺', desc: '受到敵方英雄傷害時，將受到傷害的 10% 以真實傷害反彈給對手' }, { key: 'thorn_active', name: '反甲', desc: '主動：使用後 5 秒內，將自身受到的敵方英雄傷害的 25% 以真實傷害反彈給對手（名字改成「反彈傷害」，持續 5 秒，冷卻 60s）' }], desc: '合成：布甲*2+護脛\n+300 物防、+1200 最大生命值\n唯一被動：反刺\n唯一主動：反甲' },
+
     'boots': { id: 'boots', name: '布鞋', category: 'movement', price: 250, isBoot: true, stats: {}, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }], desc: '唯一被動：跑速 - 移速加 20%' },
     'magic_boots': { id: 'magic_boots', name: '法術之靴', category: 'movement', price: 750, isBoot: true, recipe: ['magic_book', 'boots'], stats: { mPierce: 90 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }], desc: '合成：魔法書+布鞋\n+90 魔法穿透；唯一被動：跑速' },
     'war_boots': { id: 'war_boots', name: '攻速之靴', category: 'movement', price: 750, isBoot: true, recipe: ['dagger', 'boots'], stats: { atkSpeed: 0.20 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }, { key: 'life_steal', name: '吸取', desc: '獲得 5% 物理吸血' }], desc: '合成：短刀+布鞋\n+20% 攻速；唯一被動：跑速、吸取' },
@@ -633,7 +664,8 @@ window.addEventListener('DOMContentLoaded', () => {
     bindClick('btn-back-lobby', () => backToLobby());
     bindClick('btn-challenger-spell', () => castChallengerSpell());
     bindClick('btn-heal-spell', () => castHealSpell());
-    bindClick('btn-active-item', () => triggerActiveItemSkill());
+    bindClick('btn-active-item', () => triggerActiveItemSkill(0));
+    bindClick('btn-active-item-2', () => triggerActiveItemSkill(1));
 
     bindClick('top-hud', () => {
         document.getElementById('economy-modal').classList.remove('hidden');
@@ -688,9 +720,19 @@ window.addEventListener('DOMContentLoaded', () => {
         bindClick(`up-btn-${id}`, () => upgradeSkill(id));
     });
 
-    document.querySelectorAll('.ai-diff-btn').forEach(btn => {
+    document.querySelectorAll('.mode-btn').forEach(btn => {
         bindClickElement(btn, () => {
-            document.querySelectorAll('.ai-diff-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            gameMode = btn.dataset.mode;
+            const slot = document.getElementById('ai-opponent-slot');
+            if (slot) slot.innerText = gameMode === '3v3' ? '敵方 3 名隨機英雄' : '電競AI對手';
+        });
+    });
+
+    document.querySelectorAll('.ai-diff-btn:not(.mode-btn)').forEach(btn => {
+        bindClickElement(btn, () => {
+            document.querySelectorAll('.ai-diff-btn:not(.mode-btn)').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             aiMultiplier = parseFloat(btn.dataset.mult);
             aiDiffName = btn.dataset.name;
@@ -797,9 +839,23 @@ function sellItemForHero(hero, slotIndex) {
     }
 }
 
-function triggerActiveItemSkill() {
+function getActiveItemList(h) {
+    return ['frost_orb', 'thorn_armor'].filter(id => h && h.inventory.includes(id));
+}
+
+function triggerActiveItemSkill(slot = 0) {
     if (!player || !player.alive) return;
-    if (player.inventory.includes('frost_orb') && (player.frostOrbCd || 0) <= 0) {
+    let activeId = getActiveItemList(player)[slot];
+    if (activeId === 'thorn_armor') {
+        if ((player.thornCd || 0) > 0 || player.isReviving) return;
+        player.thornCd = 60;
+        player.thornActiveTimer = 5.0;
+        damageTexts.push({ x: player.x, y: player.y - 45, value: '反彈傷害！', color: '#fca5a5', life: 1.0 });
+        updateActiveItemUI();
+        updateStatusBuffBar();
+        return;
+    }
+    if (activeId === 'frost_orb' && (player.frostOrbCd || 0) <= 0) {
         player.frostOrbCd = 60;
         player.isUntargetable = true;
         player.isCastingAction = true;
@@ -823,37 +879,39 @@ function triggerActiveItemSkill() {
 }
 
 function updateActiveItemUI() {
-    const btn = document.getElementById('btn-active-item');
-    const nameEl = document.getElementById('active-item-name');
-    const cdEl = document.getElementById('active-item-cd');
-    if (!btn || !player) return;
-
-    if (player.inventory.includes('frost_orb')) {
+    if (!player) return;
+    let list = getActiveItemList(player);
+    [['btn-active-item', 'active-item-name', 'active-item-cd'], ['btn-active-item-2', 'active-item-name-2', 'active-item-cd-2']].forEach((ids, idx) => {
+        const btn = document.getElementById(ids[0]);
+        const nameEl = document.getElementById(ids[1]);
+        const cdEl = document.getElementById(ids[2]);
+        if (!btn) return;
+        let id = list[idx];
+        if (!id) { btn.classList.add('hidden'); return; }
         btn.classList.remove('hidden');
-        if (nameEl) nameEl.innerText = '凝霜';
-        if ((player.frostOrbCd || 0) > 0) {
-            if (cdEl) cdEl.innerText = `${Math.ceil(player.frostOrbCd)}s`;
+        let cd = id === 'frost_orb' ? (player.frostOrbCd || 0) : (player.thornCd || 0);
+        if (nameEl) nameEl.innerText = id === 'frost_orb' ? '凝霜' : '反甲';
+        if (cd > 0) {
+            if (cdEl) cdEl.innerText = `${Math.ceil(cd)}s`;
             btn.style.opacity = '0.6';
         } else {
             if (cdEl) cdEl.innerText = '就緒';
             btn.style.opacity = '1';
         }
-    } else {
-        btn.classList.add('hidden');
-    }
+    });
 }
 
 function getAiBuildPlan(role) {
     if (role === 'mage') {
-        return ['boots', 'magic_book', 'astrolabe', 'devil_smile', 'burst_staff', 'lich_crown'];
+        return ['magic_boots', 'magic_book', 'astrolabe', 'devil_smile', 'burst_staff', 'lich_crown'];
     }
     if (role === 'tank') {
-        return ['boots', 'cloth_armor', 'magic_gloves', 'life_pendant', 'aegis_shield', 'druid_armor'];
+        return ['gilded_greaves', 'cloth_armor', 'magic_gloves', 'life_pendant', 'aegis_shield', 'thorn_armor'];
     }
     if (role === 'assassin') {
-        return ['boots', 'short_sword', 'gladiator_spear', 'piercing_spear', 'muramasa', 'nirvana_blade'];
+        return ['war_boots', 'short_sword', 'gladiator_spear', 'piercing_spear', 'muramasa', 'nirvana_blade'];
     }
-    return ['boots', 'short_sword', 'dagger', 'dragon_bone_sword', 'saint_sword', 'king_of_swords'];
+    return ['war_boots', 'short_sword', 'dagger', 'dragon_bone_sword', 'saint_sword', 'king_of_swords'];
 }
 
 function freeSlotForAi(aiEntity, targetItem) {
@@ -1260,6 +1318,8 @@ let blueKills = 0, redKills = 0;
 let kills = 0, deaths = 0, assists = 0;
 let player = null, aiHero = null, entities = [], skillEffects = [], attackEffects = [], damageTexts = [], camera = { x: 0, y: 0 };
 let blueCore = null, redCore = null, blueTower = null, redTower = null;
+let gameMode = '1v1';
+let aiHeroes = [];
 let minionSpawnTimer = 0;
 
 let joystickDir = { x: 0, y: 0 };
@@ -1361,6 +1421,36 @@ function backToLobby() {
     activeSkillDrag = null;
 }
 
+let matchStartToken = 0;
+function showLoadingScreen(onDone) {
+    const el = document.getElementById('loading-screen');
+    const bar = document.getElementById('loading-bar');
+    const fill = (id, team) => {
+        const box = document.getElementById(id);
+        if (!box) return;
+        box.innerHTML = '';
+        entities.filter(e => e instanceof Hero && e.team === team).forEach(h => {
+            const d = document.createElement('div');
+            const isMe = h === player;
+            d.style.cssText = `display:flex; align-items:center; gap:10px; padding:6px 10px; border-radius:8px; background:rgba(255,255,255,0.06); border:1px solid ${isMe ? '#f3c654' : 'rgba(255,255,255,0.12)'};`;
+            d.innerHTML = `<div style="width:38px; height:38px; border-radius:50%; background:${team === 'blue' ? '#0e5a7a' : '#7a1f1f'}; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:0.8rem;">${h.heroData.name.slice(0, 2)}</div>` +
+                `<div style="display:flex; flex-direction:column;"><span style="font-weight:bold;">${h.heroData.name}${isMe ? ' (你)' : ''}</span><span style="font-size:0.7rem; color:#aaa;">${h.heroData.type || ''}</span></div>`;
+            box.appendChild(d);
+        });
+    };
+    fill('loading-blue', 'blue');
+    fill('loading-red', 'red');
+    if (bar) { bar.style.transition = 'none'; bar.style.width = '0%'; }
+    if (el) el.classList.remove('hidden');
+    if (bar) setTimeout(() => { bar.style.transition = 'width 3s linear'; bar.style.width = '100%'; }, 30);
+    const token = ++matchStartToken;
+    setTimeout(() => {
+        if (token !== matchStartToken) return;
+        if (el) el.classList.add('hidden');
+        onDone();
+    }, 3000);
+}
+
 function confirmStartGame() {
     document.getElementById('pick-screen').classList.add('hidden');
     document.getElementById('hud-layer').classList.remove('hidden');
@@ -1390,19 +1480,48 @@ function confirmStartGame() {
     };
     entities = []; skillEffects = []; attackEffects = []; damageTexts = []; projectiles = []; afterimages = []; florentFlowers = [];
 
-    let keys = Object.keys(HERO_DB).filter(k => k !== selectedHeroKey);
-    randomAiKey = keys[Math.floor(Math.random() * keys.length)];
+    MAP_SIZE = (gameMode === '3v3') ? 3800 : 2600;
+    aiHeroes = [];
 
-    blueCore = new Building(450, MAP_SIZE - 450, 'blue', 'core');
-    redCore = new Building(MAP_SIZE - 450, 450, 'red', 'core');
-    blueTower = new Building(850, MAP_SIZE - 850, 'blue', 'tower');
-    redTower = new Building(MAP_SIZE - 850, 850, 'red', 'tower');
+    if (gameMode === '3v3') {
+        let pool = Object.keys(HERO_DB).filter(k => k !== selectedHeroKey);
+        for (let i = pool.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+        pool.unshift(selectedHeroKey);
+        blueCore = new Building(450, MAP_SIZE - 450, 'blue', 'core');
+        redCore = new Building(MAP_SIZE - 450, 450, 'red', 'core');
+        blueCore.maxHp = 4000; blueCore.hp = 4000;
+        redCore.maxHp = 4000; redCore.hp = 4000;
+        blueTower = new Building(900, MAP_SIZE - 900, 'blue', 'tower');
+        redTower = new Building(MAP_SIZE - 900, 900, 'red', 'tower');
+        let blueTower2 = new Building(1550, MAP_SIZE - 1550, 'blue', 'tower');
+        let redTower2 = new Building(MAP_SIZE - 1550, 1550, 'red', 'tower');
 
-    player = new Hero(380, MAP_SIZE - 380, 'blue', selectedHeroKey, true, 1.0);
-    aiHero = new Hero(MAP_SIZE - 380, 380, 'red', randomAiKey, false, aiMultiplier);
-    runAiShopping(aiHero);
+        player = new Hero(380, MAP_SIZE - 380, 'blue', pool[0], true, 1.0);
+        let allyA = new Hero(430, MAP_SIZE - 380, 'blue', pool[1], false, 1.0);
+        let allyB = new Hero(380, MAP_SIZE - 430, 'blue', pool[2], false, 1.0);
+        let foeA = new Hero(MAP_SIZE - 380, 380, 'red', pool[3], false, aiMultiplier);
+        let foeB = new Hero(MAP_SIZE - 430, 380, 'red', pool[4], false, aiMultiplier);
+        let foeC = new Hero(MAP_SIZE - 380, 430, 'red', pool[5], false, aiMultiplier);
+        aiHeroes = [allyA, allyB, foeA, foeB, foeC];
+        aiHero = foeA;
+        aiHeroes.forEach(h => runAiShopping(h));
+        entities.push(blueCore, redCore, blueTower, redTower, blueTower2, redTower2, player, ...aiHeroes);
+    } else {
+        let keys = Object.keys(HERO_DB).filter(k => k !== selectedHeroKey);
+        randomAiKey = keys[Math.floor(Math.random() * keys.length)];
 
-    entities.push(blueCore, redCore, blueTower, redTower, player, aiHero);
+        blueCore = new Building(450, MAP_SIZE - 450, 'blue', 'core');
+        redCore = new Building(MAP_SIZE - 450, 450, 'red', 'core');
+        blueTower = new Building(850, MAP_SIZE - 850, 'blue', 'tower');
+        redTower = new Building(MAP_SIZE - 850, 850, 'red', 'tower');
+
+        player = new Hero(380, MAP_SIZE - 380, 'blue', selectedHeroKey, true, 1.0);
+        aiHero = new Hero(MAP_SIZE - 380, 380, 'red', randomAiKey, false, aiMultiplier);
+        aiHeroes = [aiHero];
+        runAiShopping(aiHero);
+
+        entities.push(blueCore, redCore, blueTower, redTower, player, aiHero);
+    }
     minionSpawnTimer = 300; 
 
     updateTopScopeUI();
@@ -1410,8 +1529,11 @@ function confirmStartGame() {
     updateActiveItemUI();
     updateSkillUI();
     updateStatusBuffBar();
-    isRunning = true;
-    requestAnimationFrame(gameLoop);
+    isRunning = false;
+    showLoadingScreen(() => {
+        isRunning = true;
+        requestAnimationFrame(gameLoop);
+    });
 }
 
 function upgradeSkill(skillId) {
@@ -1748,6 +1870,15 @@ class Entity {
                 dmg *= 1.30;
             }
 
+            if (this.equipBonuses && this.equipBonuses.hasThornReflect && attackerEntity && attackerEntity instanceof Hero && attackerEntity.team !== this.team && !this._inReflect && dmg > 0) {
+                let reflectRate = 0.10 + ((this.thornActiveTimer || 0) > 0 ? 0.25 : 0);
+                let reflectDmg = dmg * reflectRate;
+                this._inReflect = true;
+                attackerEntity.takeDamage(reflectDmg, this.team, 'true', this);
+                this._inReflect = false;
+                if (attackerEntity.alive) damageTexts.push({ x: attackerEntity.x, y: attackerEntity.y - 45, value: `反彈 ${Math.floor(reflectDmg)}`, color: '#fca5a5', life: 0.8 });
+            }
+
             if (this.equipBonuses && this.equipBonuses.hasAbsorbHeal && (this.absorbCd || 0) <= 0 && dmg > 0) {
                 this.absorbCd = 8.0;
                 let synerBonus = 1.0;
@@ -1770,7 +1901,7 @@ class Entity {
                     this.lancePierceStacks = Math.min(4, (this.lancePierceStacks || 0) + 1);
                     this.lancePierceTimer = 300;
                 }
-                if (attBonuses.hasDevilSmile && type === 'magical') {
+                if (attBonuses.hasDevilSmile && type === 'magical' && !this._burnTicking) {
                     this.burnTimer = 3.0;
                     this.burnTickTimer = 0.5;
                     this.burnOwner = attackerEntity;
@@ -1875,6 +2006,10 @@ class Building extends Entity {
     }
     takeDamage(dmg, sourceTeam, type = 'physical', attackerEntity = null) {
         if (!this.alive) return;
+        if (this.type === 'core' && gameMode === '3v3' && entities.some(e => e instanceof Building && e.type === 'tower' && e.team === this.team && e.alive)) {
+            damageTexts.push({ x: this.x, y: this.y - 50, value: '需先摧毀防禦塔', color: '#ffd400', life: 0.8 });
+            return;
+        }
         if (this.type === 'tower' || this.type === 'core') {
             let hasMinionNearby = entities.some(e => 
                 e.alive && e instanceof Minion && e.team !== this.team && Math.hypot(e.x - this.x, e.y - this.y) <= 300 + e.radius
@@ -1932,6 +2067,10 @@ class Building extends Entity {
         }
     }
     onDeath(sourceTeam) {
+        if (this.type === 'tower' && gameMode === '3v3') {
+            triggerAnnouncement(sourceTeam === 'blue' ? '成功摧毀敵方防禦塔！' : '我方防禦塔被摧毀！', sourceTeam === 'blue' ? '#00e676' : '#ff4444');
+            return;
+        }
         if (this.type === 'tower' || this.type === 'core') {
             isRunning = false;
             let resultEl = document.getElementById('result-screen');
@@ -2158,6 +2297,8 @@ class Hero extends Entity {
         this.ryomaPassiveTimer = 5.0;
         this.quillenMarkedTimer = 0;
         this.aiSkillCooldownTimer = 0;
+        this.aiCds = { 1: 0, 2: 0, 3: 0 };
+        this.aiLvls = { 1: 1, 2: 0, 3: 0 };
         this.isRetreatingForHeal = false;
 
         this.isDashing = false; this.dashTargetX = x; this.dashTargetY = y; this.dashSpeed = 30;
@@ -2268,6 +2409,7 @@ class Hero extends Entity {
                     if (up.key === 'crown_matk') b.hasLichCrown = true;
                     if (up.key === 'blood_feast') b.hasBloodFeast = true;
                     if (up.key === 'absorb_heal') b.hasAbsorbHeal = true;
+                    if (up.key === 'thorn_reflect') b.hasThornReflect = true;
                     if (up.key === 'druid_synergy') b.hasDruidSynergy = true;
                     if (up.key === 'longevity_ooc') b.hasLongevityOoc = true;
                     if (up.key === 'blessing_minion') b.hasBlessingMinion = true;
@@ -2467,34 +2609,33 @@ class Hero extends Entity {
             attackerEntity.gainExpAndGold(50, killBounty);
         }
 
+        if (this.team === 'blue') redKills++; else blueKills++;
+        let killer = (attackerEntity && attackerEntity instanceof Hero && attackerEntity !== this) ? attackerEntity : null;
+        if (!killer && gameMode === '1v1' && !this.isPlayer) killer = player;
+        if (killer) killer.kills++;
+        let killerIsPlayer = !!(killer && killer === player);
+
         if (this.isPlayer) {
             deaths++;
             aiKillStreak++;
             playerKillStreak = 0;
-            redKills++; 
-            if (aiHero) aiHero.kills++;
             triggerAnnouncement(`YOU HAVE BEEN SLAIN (復活倒數 ${respawnTime} 秒)`, '#ff3366');
         } else {
-            blueKills++;
-            kills++;
-            playerKillStreak++;
-            aiKillStreak = 0;
-            if (player) player.kills++;
-            
+            if (killerIsPlayer) { kills++; playerKillStreak++; aiKillStreak = 0; }
             if (!hasFirstBloodOccurred) {
                 hasFirstBloodOccurred = true;
                 triggerAnnouncement('FIRST BLOOD 擊殺首血！', '#ffd700');
-            } else {
+            } else if (this.team !== (player ? player.team : 'blue')) {
                 triggerAnnouncement(`ENEMY SLAIN (敵方 ${respawnTime} 秒後復活)`, '#00e676');
             }
 
-            if (player && player.heroKey === 'quillen') {
+            if (killerIsPlayer && player.heroKey === 'quillen') {
                 skillCooldowns = { 1: 0, 2: 0, 3: 0 };
             }
-            if (player && player.heroKey === 'butterfly') {
+            if (killerIsPlayer && player.heroKey === 'butterfly') {
                 player.butterflyStacks = Math.min(3, player.butterflyStacks + 2);
             }
-            if (player && player.heroKey === 'slimz') {
+            if (killerIsPlayer && player.heroKey === 'slimz') {
                 let st = heroSkillStage['slimz'];
                 if (st && st.ultActiveTimer > 0) {
                     st.ultActiveTimer += 4.0;
@@ -2532,6 +2673,14 @@ Hero.prototype.update = function() {
     if ((this.blessingMinionCd || 0) > 0) this.blessingMinionCd = Math.max(0, this.blessingMinionCd - 1 / 60);
     if ((this.blessingCoreHeroCd || 0) > 0) this.blessingCoreHeroCd = Math.max(0, this.blessingCoreHeroCd - 1 / 60);
 
+    if ((this.thornCd || 0) > 0) {
+        this.thornCd = Math.max(0, this.thornCd - 1 / 60);
+        if (this.isPlayer && this.thornCd === 0) updateActiveItemUI();
+    }
+    if ((this.thornActiveTimer || 0) > 0) {
+        this.thornActiveTimer = Math.max(0, this.thornActiveTimer - 1 / 60);
+        if (this.thornActiveTimer === 0) this.clearCC('反彈傷害');
+    }
     if ((this.frostOrbCd || 0) > 0) {
         this.frostOrbCd = Math.max(0, this.frostOrbCd - 1 / 60);
         if (this.isPlayer) updateActiveItemUI();
@@ -2631,8 +2780,8 @@ Hero.prototype.update = function() {
                 this.xiaoqingS3Stage2Ready = false;
                 this.xiaoqingS3Stage2Timer = 0;
                 this.xiaoqingS3Stage2Cd = 0;
-                skillCooldowns[3] = 6.0 * (1 - (this.equipBonuses.cdr || 0));
-                updateSkillUI();
+                heroCds(this)[3] = 6.0 * (1 - (this.equipBonuses.cdr || 0));
+                if (this.isPlayer) updateSkillUI();
             }
         }
     }
@@ -2645,8 +2794,8 @@ Hero.prototype.update = function() {
                 this.florentinoS2Stage = 1;
                 this.florentinoS2WindowTimer = 0;
                 this.florentinoS2LockCd = 0;
-                skillCooldowns[2] = 5.0;
-                updateSkillUI();
+                heroCds(this)[2] = 5.0;
+                if (this.isPlayer) updateSkillUI();
             }
         }
         if (this.florentinoUltTimer > 0) {
@@ -2711,7 +2860,7 @@ Hero.prototype.update = function() {
             this.muradTimerActive = false;
             this.muradStage1Count = 1;
             this.muradShadowPos = null;
-            skillCooldowns[1] = 6.0 * (1 - this.equipBonuses.cdr);
+            heroCds(this)[1] = 6.0 * (1 - this.equipBonuses.cdr);
         }
     }
 
@@ -2818,100 +2967,129 @@ Hero.prototype.update = function() {
             performAttack();
         }
     } else {
-        if (this.aiSkillCooldownTimer > 0) this.aiSkillCooldownTimer--;
+        this.runAi(speed, distToFountain);
+    }
+};
 
-        let isEnemyLowHp = (player && player.alive && player.hp < player.maxHp * 0.2);
-        let isSelfLowHp = (this.hp < this.maxHp * 0.2);
+Hero.prototype.aiTryCast = function(target, hero, dist) {
+    if (this.isSilenced || this.isStunned || this.isCastingAction || this.isDashing || this.isReviving) return;
+    if (this.aiSkillCooldownTimer > 0) return;
+    let cfgs = HERO_DB[this.heroKey].skillConfig || {};
+    for (let sid of [3, 2, 1]) {
+        if (!this.aiLvls[sid]) continue;
+        let ready = this.aiCds[sid] <= 0;
+        if (this.heroKey === 'xiaoqing' && sid === 3 && this.xiaoqingS3Stage2Ready) ready = (this.xiaoqingS3Stage2Cd || 0) <= 0;
+        if (this.heroKey === 'florentino' && sid === 2 && this.florentinoS2Stage > 1 && this.florentinoS2WindowTimer > 0) ready = (this.florentinoS2LockCd || 0) <= 0;
+        if (!ready) continue;
+        let cfg = cfgs[sid]; if (!cfg) continue;
+        let tgt = hero || (sid === 1 && Math.random() < 0.3 ? target : null);
+        if (!tgt) continue;
+        let d = Math.hypot(tgt.x - this.x, tgt.y - this.y);
+        let dx = (tgt.x - this.x) / (d || 1), dy = (tgt.y - this.y) / (d || 1);
+        let range = cfg.range || 180;
+        let ok = false, custom, pointed = null;
+        if (cfg.type === 'direction') ok = d <= range + tgt.radius;
+        else if (cfg.type === 'position') { ok = d <= range + 30; custom = Math.min(d, range); }
+        else if (cfg.type === 'pointing') { ok = d <= range + tgt.radius; pointed = tgt; }
+        else ok = d <= Math.min(range, 300);
+        if (!ok) continue;
+        this.rotation = Math.atan2(dy, dx);
+        castSkillAs(this, this.aiCds, this.aiLvls, sid, dx, dy, custom, pointed);
+        this.aiSkillCooldownTimer = 30;
+        this.outOfCombatTimer = 0;
+        return;
+    }
+};
 
-        if (isSelfLowHp && !isEnemyLowHp) {
-            this.isRetreatingForHeal = true;
-        }
-        if (this.hp >= this.maxHp * 0.9) {
-            this.isRetreatingForHeal = false;
-        }
+Hero.prototype.runAi = function(speed, distToFountain) {
+    if (this.aiSkillCooldownTimer > 0) this.aiSkillCooldownTimer--;
+    for (let k = 1; k <= 3; k++) if (this.aiCds[k] > 0) this.aiCds[k] = Math.max(0, this.aiCds[k] - 1 / 60);
+    let l3 = this.level >= 12 ? 3 : (this.level >= 8 ? 2 : (this.level >= 4 ? 1 : 0));
+    let rest = this.level - l3;
+    let l1 = Math.min(5, Math.max(1, Math.ceil(rest / 2)));
+    this.aiLvls[1] = l1; this.aiLvls[2] = Math.min(5, Math.max(0, rest - l1)); this.aiLvls[3] = l3;
 
-        if (this.isRetreatingForHeal) {
-            if (distToFountain > 80) {
-                let angleToFountain = Math.atan2(fountainY - this.y, fountainX - this.x);
-                let nx = this.x + Math.cos(angleToFountain) * (speed * 0.8);
-                let ny = this.y + Math.sin(angleToFountain) * (speed * 0.8);
-                let clamped = clampPosition(nx, ny, this.radius);
-                this.x = clamped.x; this.y = clamped.y;
-            }
-            return;
-        }
+    let enemyHeroes = entities.filter(e => e instanceof Hero && e.alive && e.team !== this.team && !e.isUntargetable);
+    let lowEnemy = enemyHeroes.find(e => e.hp < e.maxHp * 0.2 && Math.hypot(e.x - this.x, e.y - this.y) < 900);
+    let isSelfLowHp = (this.hp < this.maxHp * 0.2);
 
-        if (isEnemyLowHp && player && player.alive) {
-            let angleToOpponent = Math.atan2(player.y - this.y, player.x - this.x);
-            let nx = this.x + Math.cos(angleToOpponent) * speed;
-            let ny = this.y + Math.sin(angleToOpponent) * speed;
-            let clamped = clampPosition(nx, ny, this.radius);
+    if (isSelfLowHp && !lowEnemy) this.isRetreatingForHeal = true;
+    if (this.hp >= this.maxHp * 0.9) this.isRetreatingForHeal = false;
+
+    if (this.isRetreatingForHeal) {
+        if (distToFountain > 80) {
+            let angleToFountain = Math.atan2((this.team === 'blue' ? MAP_SIZE - 380 : 380) - this.y, (this.team === 'blue' ? 380 : MAP_SIZE - 380) - this.x);
+            let clamped = clampPosition(this.x + Math.cos(angleToFountain) * (speed * 0.8), this.y + Math.sin(angleToFountain) * (speed * 0.8), this.radius);
             this.x = clamped.x; this.y = clamped.y;
-            
-            let distToOpponent = Math.hypot(player.x - this.x, player.y - this.y);
-            if (distToOpponent <= this.range + player.radius && this.atkCooldown <= 0) {
+        }
+        return;
+    }
+
+    if (lowEnemy) {
+        let ang = Math.atan2(lowEnemy.y - this.y, lowEnemy.x - this.x);
+        let clamped = clampPosition(this.x + Math.cos(ang) * speed, this.y + Math.sin(ang) * speed, this.radius);
+        this.x = clamped.x; this.y = clamped.y;
+        let dOpp = Math.hypot(lowEnemy.x - this.x, lowEnemy.y - this.y);
+        this.aiTryCast(lowEnemy, lowEnemy, dOpp);
+        if (dOpp <= this.range + lowEnemy.radius && this.atkCooldown <= 0) {
+            this.atkCooldown = 25;
+            let baseAtkProg = this.heroData.atk + (this.level - 1) * this.heroData.atkGrowth;
+            let rawAiAtk = calcBasicAttackDamage(this, baseAtkProg, this.heroData.atkInterval) * this.statMultiplier;
+            let dmg = Math.max(15, calcRandomDmg(rawAiAtk));
+            lowEnemy.takeDamage(dmg, this.team, 'physical', this);
+            damageTexts.push({ x: lowEnemy.x, y: lowEnemy.y - 35, value: `${Math.floor(dmg)}`, color: '#f3c654', life: 0.8 });
+        }
+        return;
+    }
+
+    let enemyTower = null, distToTower = 9999;
+    entities.forEach(e => {
+        if (e instanceof Building && e.type === 'tower' && e.alive && e.team !== this.team) {
+            let d = Math.hypot(this.x - e.x, this.y - e.y);
+            if (d < distToTower) { distToTower = d; enemyTower = e; }
+        }
+    });
+    let hasMinionInTower = enemyTower && entities.some(e => e.alive && e instanceof Minion && e.team === this.team && Math.hypot(e.x - enemyTower.x, e.y - enemyTower.y) <= 300);
+    if (enemyTower && !hasMinionInTower && distToTower <= 320) {
+        let angleAway = Math.atan2(this.y - enemyTower.y, this.x - enemyTower.x);
+        let clamped = clampPosition(this.x + Math.cos(angleAway) * speed, this.y + Math.sin(angleAway) * speed, this.radius);
+        this.x = clamped.x; this.y = clamped.y;
+        return;
+    }
+
+    let nearestEnemy = null, minDist = 9999;
+    entities.forEach(e => {
+        if (e.alive && e.team !== this.team && !e.isUntargetable) {
+            let dist = Math.hypot(e.x - this.x, e.y - this.y);
+            if (dist < minDist) { minDist = dist; nearestEnemy = e; }
+        }
+    });
+
+    if (nearestEnemy && this.attackLockTimer <= 0) {
+        let angleToEnemy = Math.atan2(nearestEnemy.y - this.y, nearestEnemy.x - this.x);
+        let dirX = Math.cos(angleToEnemy), dirY = Math.sin(angleToEnemy);
+        this.rotation = angleToEnemy;
+
+        let nearHero = null, nhD = 9999;
+        enemyHeroes.forEach(h => { let d = Math.hypot(h.x - this.x, h.y - this.y); if (d < nhD) { nhD = d; nearHero = h; } });
+        this.aiTryCast(nearestEnemy instanceof Minion ? nearestEnemy : null, nhD <= 450 ? nearHero : null, nhD);
+
+        let curRange = this.heroKey === 'liliana' ? (this.lilianaForm === 'human' ? 240 : 120) : this.range;
+
+        if (minDist <= curRange + nearestEnemy.radius) {
+            if (this.atkCooldown <= 0) {
                 this.atkCooldown = 25;
+                this.attackLockTimer = 15;
                 let baseAtkProg = this.heroData.atk + (this.level - 1) * this.heroData.atkGrowth;
                 let rawAiAtk = calcBasicAttackDamage(this, baseAtkProg, this.heroData.atkInterval) * this.statMultiplier;
                 let dmg = Math.max(15, calcRandomDmg(rawAiAtk));
-                player.takeDamage(dmg, this.team, 'physical', this);
-                damageTexts.push({ x: player.x, y: player.y - 35, value: `${Math.floor(dmg)}`, color: '#f3c654', life: 0.8 });
+                nearestEnemy.takeDamage(dmg, this.team, 'physical', this);
+                damageTexts.push({ x: nearestEnemy.x, y: nearestEnemy.y - 35, value: `${Math.floor(dmg)}`, color: '#f3c654', life: 0.8 });
+                this.outOfCombatTimer = 0;
             }
-            return;
-        }
-
-        let enemyTower = this.team === 'blue' ? redTower : blueTower;
-        let hasMinionInTower = entities.some(e => e.alive && e instanceof Minion && e.team === this.team && enemyTower && Math.hypot(e.x - enemyTower.x, e.y - enemyTower.y) <= 300);
-        let distToTower = enemyTower ? Math.hypot(this.x - enemyTower.x, this.y - enemyTower.y) : 9999;
-        
-        if (!hasMinionInTower && distToTower <= 320) {
-            let angleAway = Math.atan2(this.y - enemyTower.y, this.x - enemyTower.x);
-            let nx = this.x + Math.cos(angleAway) * speed;
-            let ny = this.y + Math.sin(angleAway) * speed;
-            let clamped = clampPosition(nx, ny, this.radius);
+        } else {
+            let clamped = clampPosition(this.x + dirX * (speed * 0.6) + (Math.random() - 0.5) * 1.5, this.y + dirY * (speed * 0.6) + (Math.random() - 0.5) * 1.5, this.radius);
             this.x = clamped.x; this.y = clamped.y;
-            return;
-        }
-
-        let nearestEnemy = null;
-        let minDist = 9999;
-        entities.forEach(e => {
-            if (e.alive && e.team !== this.team) {
-                let dist = Math.hypot(e.x - this.x, e.y - this.y);
-                if (dist < minDist) { minDist = dist; nearestEnemy = e; }
-            }
-        });
-
-        if (nearestEnemy && this.attackLockTimer <= 0) {
-            let angleToEnemy = Math.atan2(nearestEnemy.y - this.y, nearestEnemy.x - this.x);
-            let dirX = Math.cos(angleToEnemy);
-            let dirY = Math.sin(angleToEnemy);
-            this.rotation = angleToEnemy;
-
-            if (this.aiSkillCooldownTimer === 0 && minDist <= 280 && !this.isSilenced) {
-                this.aiSkillCooldownTimer = 100;
-                executeAiSkill(this, 1, dirX, dirY);
-            }
-
-            let curRange = this.heroKey === 'liliana' ? (this.lilianaForm === 'human' ? 240 : 120) : this.range;
-
-            if (minDist <= curRange + nearestEnemy.radius) {
-                if (this.atkCooldown <= 0) {
-                    this.atkCooldown = 25;
-                    this.attackLockTimer = 15;
-                    let baseAtkProg = this.heroData.atk + (this.level - 1) * this.heroData.atkGrowth;
-                    let rawAiAtk = calcBasicAttackDamage(this, baseAtkProg, this.heroData.atkInterval) * this.statMultiplier;
-                    let dmg = Math.max(15, calcRandomDmg(rawAiAtk));
-                    nearestEnemy.takeDamage(dmg, this.team, 'physical', this);
-                    damageTexts.push({ x: nearestEnemy.x, y: nearestEnemy.y - 35, value: `${Math.floor(dmg)}`, color: '#f3c654', life: 0.8 });
-                    this.outOfCombatTimer = 0;
-                }
-            } else {
-                let nx = this.x + dirX * (speed * 0.6) + (Math.random() - 0.5) * 1.5;
-                let ny = this.y + dirY * (speed * 0.6) + (Math.random() - 0.5) * 1.5;
-                let clamped = clampPosition(nx, ny, this.radius);
-                this.x = clamped.x; this.y = clamped.y;
-            }
         }
     }
 };
@@ -3400,7 +3578,21 @@ function inDirRect(e, ox, oy, dx, dy, length, width) {
     return t >= -e.radius && t <= length + e.radius && perp <= width / 2 + e.radius;
 }
 
+function uiRefreshSkills() { updateSkillUI(); }
+function uiRefreshBuffs() { updateStatusBuffBar(); }
+function getHumanPlayer() { return player; }
+function getHumanJoystick() { return joystickDir; }
+function heroCds(h) { return (h && !h.isPlayer && h.aiCds) ? h.aiCds : skillCooldowns; }
+
 function castSkill(skillId, dirX, dirY, customDist, pointedTarget = null) {
+    castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, customDist, pointedTarget);
+}
+
+function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, customDist, pointedTarget = null) {
+    const isHumanCaster = (player === getHumanPlayer());
+    const joystickDir = isHumanCaster ? getHumanJoystick() : { x: dirX, y: dirY };
+    const updateSkillUI = isHumanCaster ? uiRefreshSkills : () => {};
+    const updateStatusBuffBar = isHumanCaster ? uiRefreshBuffs : () => {};
     if (!player || !player.alive || player.isReviving || player.isSilenced || player.isStunned || player.isCastingAction) return;
     if (skillLevels[skillId] === 0) return;
 
@@ -3447,7 +3639,7 @@ function castSkill(skillId, dirX, dirY, customDist, pointedTarget = null) {
             skillCooldowns[2] = Math.max(2.0, 8.0 - (sLv - 1) * 0.5) * cdrMult;
             player.isCastingAction = true;
             player.setStatus('連擊中', 0.8);
-            let segDmg = calcRandomDmg(200 + (sLv - 1) * 30 + pAtkBonus * 0.3);
+            let segDmg = calcRandomDmg(400 + (sLv - 1) * 30 + pAtkBonus * 0.4);
             let hx0 = player.x, hy0 = player.y;
 
             for (let i = 0; i < 4; i++) {
@@ -4125,7 +4317,7 @@ function castSkill(skillId, dirX, dirY, customDist, pointedTarget = null) {
                     });
                     if (hitAnyHero) {
                         st2.foxStage2Ready = true;
-                        skillCooldowns[2] = 0;
+                        heroCds(picker)[2] = 0;
                         damageTexts.push({ x: player.x, y: player.y - 55, value: '二段狐火就緒！', color: '#f0abfc', life: 1.0 });
                     }
                 }
@@ -4600,6 +4792,9 @@ function updateStatusBuffBar() {
     if (player.isFrozenBlock) {
         items.push({ name: '凝霜冰塊', icon: '冰塊', timer: Math.max(0, player.statusDuration || 0), border: '#38bdf8', color: '#38bdf8' });
     }
+    if ((player.thornActiveTimer || 0) > 0) {
+        items.push({ name: '反彈傷害', icon: '反甲', timer: player.thornActiveTimer, border: '#fca5a5', color: '#fca5a5' });
+    }
     if ((player.florentinoUltTimer || 0) > 0) {
         items.push({ name: '霸體·恢復x2', icon: '劍舞', timer: player.florentinoUltTimer, border: '#f472b6', color: '#f472b6' });
     }
@@ -4719,7 +4914,7 @@ function gameLoop() {
     if (passiveExpTimer >= 60) {
         passiveExpTimer = 0;
         if (player && player.alive) player.gainExpAndGold(1, 2);
-        if (aiHero && aiHero.alive) aiHero.gainExpAndGold(1, 2);
+        aiHeroes.forEach(h => { if (h.alive) h.gainExpAndGold(1, 2); });
     }
 
     minionSpawnTimer++;
@@ -4767,7 +4962,7 @@ function gameLoop() {
                 let sLv = skillLevels[endedType] || 1;
                 let baseCd = Math.max(2.0, cdMap[endedType] - (sLv - 1) * decMap[endedType]);
                 let cdrMult = player ? (1 - (player.equipBonuses.cdr || 0)) : 1;
-                skillCooldowns[endedType] = baseCd * cdrMult;
+                if (player && player.heroKey === 'lindis') skillCooldowns[endedType] = baseCd * cdrMult;
             }
         }
     }
@@ -4789,9 +4984,9 @@ function gameLoop() {
             if (picker.heroKey === 'florentino') {
                 if (picker.florentinoS2Stage > 1 && picker.florentinoS2WindowTimer > 0) {
                     picker.florentinoS2LockCd = 0;
-                    skillCooldowns[2] = 0;
+                    heroCds(picker)[2] = 0;
                 } else {
-                    skillCooldowns[2] = 0;
+                    heroCds(picker)[2] = 0;
                 }
                 if (picker.florentinoUltTimer > 0) {
                     picker.florentinoUltTimer += 1.0;
@@ -4924,7 +5119,9 @@ function gameLoop() {
             if (e.burnTickTimer <= 0) {
                 e.burnTickTimer = 0.5;
                 let burnDmg = 50 + (e.burnMAtk || 0) * 0.04 + e.maxHp * 0.005;
+                e._burnTicking = true;
                 e.takeDamage(burnDmg, e.burnOwner ? e.burnOwner.team : 'blue', 'magical', e.burnOwner);
+                e._burnTicking = false;
             }
             if (e.burnTimer <= 0) e.burnTimer = 0;
         }
@@ -5214,7 +5411,7 @@ function gameLoop() {
                 if (ccBar) {
                     let ccRatio = Math.max(0, Math.min(1, ccBar.t / ccBar.max));
                     ctx.fillStyle = '#ffd400';
-                    ctx.fillRect(e.x - hpBarW / 2, e.y - e.radius - 15 + hpBarH / 2 - 1, hpBarW * ccRatio, 2);
+                    ctx.fillRect(e.x - hpBarW / 2, e.y - e.radius - 15 - 4, hpBarW * ccRatio, 2);
                 }
             }
 
