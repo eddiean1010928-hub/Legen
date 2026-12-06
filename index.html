@@ -83,7 +83,7 @@
         .joystick-knob { width: 45px; height: 45px; background: rgba(243, 198, 84, 0.85); border: 2px solid #fff; border-radius: 50%; position: absolute; pointer-events: none; }
 
         .status-buff-bar {
-            position: absolute; bottom: 96px; right: 195px;
+            position: absolute; bottom: 96px; right: 240px;
             display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: wrap;
             max-width: 380px; z-index: 65; pointer-events: none;
         }
@@ -107,13 +107,13 @@
         .controls-right { position: absolute; bottom: 15px; right: 20px; width: 320px; height: 220px; pointer-events: none !important; }
         .attack-btn { position: absolute; bottom: 10px; right: 5px; width: 78px; height: 78px; background: radial-gradient(circle, #f3c654 0%, #8f5c0a 100%); border: 3px solid #ffe596; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.1rem; font-weight: 900; color: #fff; cursor: pointer; pointer-events: auto !important; touch-action: none !important; }
         
-        .bottom-actions-bar { position: absolute; bottom: 15px; right: 195px; display: flex; gap: 10px; pointer-events: auto !important; z-index: 60; }
+        .bottom-actions-bar { position: absolute; bottom: 15px; right: 240px; display: flex; gap: 10px; pointer-events: auto !important; z-index: 60; }
         .action-mini-btn { width: 46px; height: 46px; background: radial-gradient(circle, #263238 0%, #0d1b2a 100%); border: 2px solid #f3c654; border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 0.8rem; font-weight: bold; color: #fff; cursor: pointer; position: relative; pointer-events: auto !important; touch-action: none !important; overflow: hidden; }
         .action-mini-btn .label { position: absolute; bottom: -16px; font-size: 0.55rem; color: #ffeb3b; font-weight: bold; white-space: nowrap; pointer-events: none; }
         .spell-cd-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 0.8rem; color: #ffeb3b; font-weight: bold; pointer-events: none; }
 
         .active-item-btn {
-            position: absolute; bottom: 198px; right: 20px; width: 54px; height: 54px;
+            position: absolute; bottom: 228px; right: 20px; width: 54px; height: 54px;
             background: radial-gradient(circle, #0284c7 0%, #0f172a 100%);
             border: 2px solid #38bdf8; border-radius: 50%;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
@@ -126,6 +126,7 @@
         }
 
         .spell-status-strip {
+            display: none !important;
             position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
             display: flex; gap: 6px; font-size: 0.62rem; font-weight: bold;
             background: rgba(8, 16, 28, 0.9); border: 1px solid rgba(243, 198, 84, 0.55);
@@ -138,19 +139,26 @@
         .skill-desc-label { position: absolute; bottom: -20px; width: 95px; text-align: center; font-size: 0.58rem; color: #ffeb3b; font-weight: bold; pointer-events: none; white-space: nowrap; }
 
         .skill-upgrade-btn {
-            position: absolute; top: -8px; right: -8px; width: 28px; height: 28px;
-            background: linear-gradient(135deg, #ffd700 0%, #ff8f00 100%);
-            border: 2px solid #fff; border-radius: 50%; color: #000;
-            font-size: 1.1rem; font-weight: 900; display: flex; justify-content: center; align-items: center;
-            cursor: pointer; box-shadow: 0 0 12px rgba(255, 215, 0, 0.9); z-index: 60;
-            animation: pulse-upgrade 0.8s infinite alternate; pointer-events: auto !important;
+            position: absolute; top: -26px; left: -22px; width: 36px; height: 38px;
+            background: linear-gradient(135deg, #ffe082 0%, #f59e0b 100%);
+            clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0% 50%);
+            color: #ffd54f; font-size: 1.5rem; font-weight: 900; line-height: 1;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; z-index: 60; isolation: isolate;
+            animation: pulse-upgrade 0.8s infinite alternate;
+            pointer-events: auto !important; touch-action: none !important;
+        }
+        .skill-upgrade-btn::before {
+            content: ''; position: absolute; inset: 3px; z-index: -1;
+            background: #1a1406;
+            clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0% 50%);
         }
         @keyframes pulse-upgrade {
-            0% { transform: scale(0.95); box-shadow: 0 0 6px rgba(255, 215, 0, 0.6); }
-            100% { transform: scale(1.15); box-shadow: 0 0 16px rgba(255, 215, 0, 1); }
+            0% { transform: scale(0.95); }
+            100% { transform: scale(1.12); }
         }
 
-        #skill-3 { bottom: 130px; right: 15px; border-color: #e040fb; }
+        #skill-3 { bottom: 148px; right: 15px; border-color: #e040fb; }
         .mini-atk-btn { position: absolute; border-radius: 50%; display: flex; justify-content: center; align-items: center; text-align: center; font-weight: 900; color: #fff; line-height: 1.05; cursor: pointer; pointer-events: auto !important; touch-action: none !important; z-index: 60; }
         #btn-lasthit { right: 92px; bottom: 14px; width: 46px; height: 46px; font-size: 0.68rem; background: radial-gradient(circle, #22c55e 0%, #14532d 100%); border: 2px solid #86efac; }
         #btn-push { right: 30px; bottom: 90px; width: 38px; height: 38px; font-size: 0.62rem; background: radial-gradient(circle, #ef4444 0%, #7f1d1d 100%); border: 2px solid #fca5a5; }
@@ -344,6 +352,7 @@
             <div class="modal-body">
                 <div class="shop-layout-new">
                     <div class="shop-category-sidebar">
+                        <button class="shop-cat-btn" data-shop-cat="preorder">📌 預購</button>
                         <button class="shop-cat-btn active" data-shop-cat="all">全部裝備</button>
                         <button class="shop-cat-btn" data-shop-cat="attack">🟩 攻擊</button>
                         <button class="shop-cat-btn" data-shop-cat="magic">🟪 魔法</button>
@@ -487,7 +496,7 @@
                 <span id="active-item-name">凝霜</span>
                 <span class="cd-badge" id="active-item-cd">就緒</span>
             </div>
-            <div class="active-item-btn hidden" id="btn-active-item-2" style="bottom: 260px;">
+            <div class="active-item-btn hidden" id="btn-active-item-2" style="bottom: 292px;">
                 <span id="active-item-name-2">反甲</span>
                 <span class="cd-badge" id="active-item-cd-2">就緒</span>
             </div>
@@ -736,7 +745,11 @@ window.addEventListener('DOMContentLoaded', () => {
     });
 
     [1, 2, 3].forEach(id => {
-        bindClick(`up-btn-${id}`, () => upgradeSkill(id));
+        const upEl = document.getElementById(`up-btn-${id}`);
+        if (upEl) {
+            upEl.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); upgradeSkill(id); });
+            upEl.onclick = (e) => { e.stopPropagation(); };
+        }
     });
 
     document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -1041,11 +1054,22 @@ function renderShopModal() {
     document.getElementById('shop-gold-text').innerText = `🪙 ${Math.floor(player.gold)}`;
 
     const listEl = document.getElementById('shop-item-list');
-    let items = Object.values(ITEM_DB).filter(it => currentShopCategory === 'all' || it.category === currentShopCategory);
+    let items;
+    if (currentShopCategory === 'preorder') {
+        let target = preorderedItemId ? ITEM_DB[preorderedItemId] : null;
+        items = target ? getRecommendedSubItems(player, target) : [];
+        if (target && items.length === 0) items = [target];
+    } else {
+        items = Object.values(ITEM_DB).filter(it => currentShopCategory === 'all' || it.category === currentShopCategory);
+    }
     if (!items.some(it => it.id === selectedShopItemId) && items.length > 0) {
         selectedShopItemId = items[0].id;
     }
 
+    if (items.length === 0 && currentShopCategory === 'preorder') {
+        listEl.innerHTML = '<div style="padding:14px; color:#94a3b8; font-size:0.85rem;">尚未預購裝備。在「全部裝備」選一件裝備後按「預購」，這裡會列出需要先買的小裝備。</div>';
+        return;
+    }
     listEl.innerHTML = items.map(it => {
         let effPrice = getEffectiveBuyPrice(player, it);
         let canAfford = player.gold >= effPrice;
@@ -3374,7 +3398,7 @@ function performAttackAs(player, mode = 'normal') {
                         let hpBefore = nearestTarget.hp + (nearestTarget.shield || 0);
                         nearestTarget.takeDamage(dashDmg, player.team, 'physical', player);
                         let dealtDmg = Math.max(0, hpBefore - (nearestTarget.hp + (nearestTarget.shield || 0)));
-                        let dashHeal = dealtDmg * 0.5 * healMult(player);
+                        let dashHeal = dealtDmg * 0.8 * healMult(player);
                         if (dashHeal > 0) {
                             player.hp = Math.min(player.maxHp, player.hp + dashHeal);
                             damageTexts.push({ x: player.x, y: player.y - 50, value: `+${Math.floor(dashHeal)}`, color: '#00e676', life: 0.8 });
@@ -3894,11 +3918,14 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
         } else if (skillId === 3) {
             skillCooldowns[3] = Math.max(6.0, 20.0 - (sLv - 1) * 2.0) * cdrMult;
             player.isCastingAction = true;
+            player.isDamageReduced = true;
+            player.damageReductionRatio = 0.9;
             player.setStatus('蓄力突進', 0.5);
             let tx = player.x + dirX * 180;
             let ty = player.y + dirY * 180;
 
             setTimeout(() => {
+                if (player) { player.isDamageReduced = false; player.damageReductionRatio = 0.5; }
                 if (!isRunning || !player || !player.alive) return;
                 player.isCastingAction = false;
                 let land = player.startDash(tx, ty, 45, 0.2);
@@ -3911,6 +3938,11 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
                     player.isSuperArmor = true;
                     player.florentinoUltTimer = 7.0;
                     player.florentinoUltMax = 7.0;
+                    player.florentinoS2Stage = 1;
+                    player.florentinoS2WindowTimer = 0;
+                    player.florentinoS2LockCd = 0;
+                    skillCooldowns[2] = 0;
+                    updateSkillUI();
                     damageTexts.push({ x: player.x, y: player.y - 45, value: '霸體 7秒！', color: '#f472b6', life: 1.0 });
                 };
             }, 500);
