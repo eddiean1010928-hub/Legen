@@ -43,16 +43,21 @@
         .start-match-btn .start-text { font-size: 1.4rem; font-weight: 900; color: #fff; letter-spacing: 2px; font-style: italic; pointer-events: none; }
 
         .top-score-bar {
-            position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-            display: flex; align-items: center; gap: 12px;
-            background: rgba(8, 14, 22, 0.9); border: 1.5px solid #f3c654;
-            border-radius: 20px; padding: 6px 18px; z-index: 80;
+            position: absolute; top: 4px; right: 5vw; left: auto; transform: none;
+            display: flex; flex-direction: row; align-items: flex-end; gap: 16px;
+            background: transparent; border: none;
+            border-radius: 8px; padding: 0; z-index: 80;
             font-size: 0.95rem; font-weight: bold;
             pointer-events: auto !important; cursor: pointer;
             box-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
             transition: transform 0.1s ease, border-color 0.2s;
         }
-        .top-score-bar:active { transform: translateX(-50%) scale(0.96); border-color: #fff; }
+        .top-score-bar:active { transform: scale(0.96); }
+        .top-score-bar .score-cluster { display: flex; flex-direction: column; align-items: center; }
+        .top-score-bar .game-time-text { border: none; padding: 0 10px; color: #f1f5f9; font-size: 0.9rem; font-weight: bold; text-shadow: 0 0 4px #000; line-height: 1.1; }
+        .top-score-bar .score-row { display: flex; align-items: stretch; gap: 22px; height: 24px; background: linear-gradient(90deg, rgba(0,120,210,0.0) 0%, rgba(0,120,210,0.85) 22%, rgba(8,14,22,0.5) 50%, rgba(220,40,40,0.85) 78%, rgba(220,40,40,0) 100%); padding: 0 14px; }
+        .top-score-bar .score-blue, .top-score-bar .score-red { min-width: 24px; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; font-weight: 900; color: #fff; background: transparent; text-shadow: 0 0 4px #000; }
+        .top-score-bar .kda-row { font-size: 0.85rem; color: #f1f5f9; background: transparent; padding: 0; letter-spacing: 3px; white-space: nowrap; text-shadow: 0 0 4px #000; font-weight: bold; margin-bottom: 3px; }
         .score-blue { color: #00d2ff; }
         .score-red { color: #ff4444; }
         .game-time-text { color: #00e676; border-left: 1px solid rgba(255,255,255,0.2); padding-left: 10px; font-variant-numeric: tabular-nums; }
@@ -62,7 +67,7 @@
         .econ-hint-badge { font-size: 0.7rem; background: rgba(243, 198, 84, 0.2); color: #f3c654; padding: 1px 6px; border-radius: 8px; border: 1px solid rgba(243,198,84,0.5); }
 
         .hud-top-left-tools {
-            position: absolute; top: 12px; left: 15px; z-index: 80;
+            position: absolute; top: 164px; left: 8px; z-index: 80;
             display: flex; flex-direction: column; gap: 6px; pointer-events: auto !important;
         }
         .hud-tool-btn {
@@ -302,6 +307,24 @@
             .pick-confirm-btn { font-size: 1rem; padding: 8px; }
             .pick-hero-thumb { height: 48px; }
         }
+        #minimap { position: absolute; top: 8px; left: 8px; width: 150px; height: 150px; border: 2px solid #f3c654; border-radius: 8px; background: rgba(8, 16, 12, 0.88); pointer-events: auto !important; touch-action: none !important; z-index: 70; }
+        .shop-hud-btn { width: 66px; display: flex; flex-direction: column; background: rgba(8, 14, 22, 0.92); border: 2px solid #f3c654; border-radius: 6px; overflow: hidden; cursor: pointer; pointer-events: auto !important; box-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+        .shop-hud-btn:active { transform: scale(0.95); }
+        .shop-hud-icon { height: 46px; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 900; color: #f3c654; background: radial-gradient(circle, #3b2a08 0%, #140e03 100%); }
+        .shop-hud-gold { height: 22px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 900; color: #ffd700; background: #0b1220; border-top: 1px solid #f3c654; }
+        #mm-roster { position: absolute; top: 8px; left: 166px; width: 46px; display: flex; flex-direction: column; gap: 6px; pointer-events: none !important; z-index: 70; }
+        .roster-item { position: relative; display: flex; flex-direction: column; align-items: center; }
+        .roster-top { height: 12px; width: 38px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 900; color: #ff6b6b; text-shadow: 0 0 3px #000; }
+        .roster-hp { width: 38px; height: 6px; background: rgba(0,0,0,0.7); border: 1px solid #000; border-radius: 2px; overflow: hidden; }
+        .roster-hp > div { height: 100%; background: #22c55e; }
+        .roster-face { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 900; color: #fff; border: 2px solid #38bdf8; background: #0e4a66; margin-top: 1px; }
+        .roster-item.enemy .roster-face { border-color: #f87171; background: #6b1d1d; }
+        .roster-item.dead .roster-face { filter: grayscale(1); opacity: 0.7; }
+        .preorder-card { display: flex; align-items: center; gap: 6px; width: 190px; padding: 3px 6px 3px 3px; background: rgba(8, 14, 22, 0.88); border: 1.5px solid #f3c654; border-radius: 6px; cursor: pointer; pointer-events: auto !important; }
+        .preorder-card.cannot { opacity: 0.65; border-color: #64748b; }
+        .preorder-card .po-price { min-width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; background: #1e293b; border: 1.5px solid #f3c654; border-radius: 4px; font-size: 0.8rem; font-weight: 900; color: #ffd700; }
+        .preorder-card .po-name { font-size: 0.78rem; font-weight: bold; color: #fde68a; line-height: 1.15; }
+        .preorder-card .po-desc { font-size: 0.64rem; color: #cbd5e1; line-height: 1.15; }
     </style>
 </head>
 <body>
@@ -310,21 +333,29 @@
     <canvas id="gameCanvas"></canvas>
 
     <div id="hud-left-tools" class="hud-top-left-tools hidden">
-        <div class="hud-tool-btn" id="btn-open-shop">🛒 商店</div>
-        <div class="hud-tool-btn hidden" id="btn-quick-buy" style="border-color:#00e676; color:#00e676;">
+        <div style="display:flex; gap:6px; align-items:flex-start;">
+            <div class="shop-hud-btn" id="btn-open-shop">
+                <div class="shop-hud-icon">$</div>
+                <div class="shop-hud-gold" id="shop-gold-hud">300</div>
+            </div>
+            <div id="preorder-cards" style="display:flex; flex-direction:column; gap:4px;"></div>
+        </div>
+        <div class="hud-tool-btn hidden" id="btn-quick-buy" style="border-color:#00e676; color:#00e676; align-self:flex-start;">
             ⚡ 購買預購
         </div>
     </div>
 
     <div id="top-hud" class="top-score-bar hidden" title="點擊查看對陣與英雄屬性面板">
-        <span class="level-text" id="level-display">Lv.1</span>
-        <span class="score-blue" id="score-blue">0</span>
-        <span>VS</span>
-        <span class="score-red" id="score-red">0</span>
-        <span class="game-time-text" id="game-time-display">⏱️ 00:00</span>
-        <span class="gold-text" id="gold-display">🪙 300</span>
-        <span class="kda-text" id="kda-display">KDA: 0 / 0 / 0</span>
-        <span class="econ-hint-badge">📊 面板</span>
+        <span id="level-display" style="display:none;">Lv.1</span>
+        <span id="gold-display" style="display:none;">🪙 300</span>
+        <div class="score-cluster">
+            <span class="game-time-text" id="game-time-display">⏱️ 00:00</span>
+            <div class="score-row">
+                <span class="score-blue" id="score-blue">0</span>
+                <span class="score-red" id="score-red">0</span>
+            </div>
+        </div>
+        <div class="kda-row" id="kda-display">⚔ 0 &nbsp;☠ 0 &nbsp;🤝 0</div>
     </div>
 
     <div id="economy-modal" class="modal-backdrop hidden">
@@ -352,7 +383,6 @@
             <div class="modal-body">
                 <div class="shop-layout-new">
                     <div class="shop-category-sidebar">
-                        <button class="shop-cat-btn" data-shop-cat="preorder">📌 預購</button>
                         <button class="shop-cat-btn active" data-shop-cat="all">全部裝備</button>
                         <button class="shop-cat-btn" data-shop-cat="attack">🟩 攻擊</button>
                         <button class="shop-cat-btn" data-shop-cat="magic">🟪 魔法</button>
@@ -485,6 +515,8 @@
     </div>
 
     <div id="hud-layer" class="hidden">
+        <canvas id="minimap" width="300" height="300"></canvas>
+        <div id="mm-roster"></div>
         <div class="status-buff-bar" id="status-buff-bar"></div>
 
         <div class="joystick-container" id="joystick">
@@ -1029,7 +1061,31 @@ function runAiShopping(aiEntity) {
     }
 }
 
+function updatePreorderCards() {
+    const box = document.getElementById('preorder-cards');
+    if (!box) return;
+    let target = (player && preorderedItemId) ? ITEM_DB[preorderedItemId] : null;
+    let subs = (target && target.recipe) ? getRecommendedSubItems(player, target).slice(0, 2) : [];
+    let sig = subs.map(it => `${it.id}:${player.gold >= getEffectiveBuyPrice(player, it) ? 1 : 0}`).join('|');
+    if (box._sig === sig) return;
+    box._sig = sig;
+    box.innerHTML = '';
+    subs.forEach(it => {
+        let price = getEffectiveBuyPrice(player, it);
+        let lines = String(it.desc || '').split('\n').filter(l => l && l.indexOf('合成') !== 0 && l.indexOf('唯一') !== 0);
+        const d = document.createElement('div');
+        d.className = 'preorder-card' + (player.gold >= price ? '' : ' cannot');
+        d.innerHTML = `<div class="po-price">${price}</div><div><div class="po-name">${it.name}</div><div class="po-desc">${lines[0] || ''}</div></div>`;
+        d.onclick = (e) => {
+            e.stopPropagation();
+            if (buyItemForHero(player, it.id)) { renderShopModal(); updateQuickBuyButton(); updateTopScopeUI(); }
+        };
+        box.appendChild(d);
+    });
+}
+
 function updateQuickBuyButton() {
+    updatePreorderCards();
     const btn = document.getElementById('btn-quick-buy');
     if (!btn || !player || !preorderedItemId) {
         if (btn) btn.classList.add('hidden');
@@ -1054,22 +1110,11 @@ function renderShopModal() {
     document.getElementById('shop-gold-text').innerText = `🪙 ${Math.floor(player.gold)}`;
 
     const listEl = document.getElementById('shop-item-list');
-    let items;
-    if (currentShopCategory === 'preorder') {
-        let target = preorderedItemId ? ITEM_DB[preorderedItemId] : null;
-        items = target ? getRecommendedSubItems(player, target) : [];
-        if (target && items.length === 0) items = [target];
-    } else {
-        items = Object.values(ITEM_DB).filter(it => currentShopCategory === 'all' || it.category === currentShopCategory);
-    }
+    let items = Object.values(ITEM_DB).filter(it => currentShopCategory === 'all' || it.category === currentShopCategory);
     if (!items.some(it => it.id === selectedShopItemId) && items.length > 0) {
         selectedShopItemId = items[0].id;
     }
 
-    if (items.length === 0 && currentShopCategory === 'preorder') {
-        listEl.innerHTML = '<div style="padding:14px; color:#94a3b8; font-size:0.85rem;">尚未預購裝備。在「全部裝備」選一件裝備後按「預購」，這裡會列出需要先買的小裝備。</div>';
-        return;
-    }
     listEl.innerHTML = items.map(it => {
         let effPrice = getEffectiveBuyPrice(player, it);
         let canAfford = player.gold >= effPrice;
@@ -4894,7 +4939,9 @@ function updateTopScopeUI() {
     document.getElementById('score-blue').innerText = blueKills;
     document.getElementById('score-red').innerText = redKills;
     document.getElementById('gold-display').innerText = `🪙 ${Math.floor(player.gold)}`;
-    document.getElementById('kda-display').innerText = `KDA: ${kills} / ${deaths} / ${assists}`;
+    document.getElementById('kda-display').innerText = `⚔ ${kills}  ☠ ${deaths}  🤝 ${assists}`;
+    const sg = document.getElementById('shop-gold-hud');
+    if (sg) sg.innerText = Math.floor(player.gold);
 }
 
 function updateStatusBuffBar() {
@@ -5037,8 +5084,115 @@ function updateSkillUI() {
     }
 }
 
+let minimapFrame = 0;
+let camOverride = null;
+let minimapPointerId = null;
+(function bindMinimapDrag() {
+    const mm = document.getElementById('minimap');
+    if (!mm || !mm.addEventListener) return;
+    const toWorld = (e) => {
+        const r = mm.getBoundingClientRect();
+        return {
+            x: Math.max(0, Math.min(MAP_SIZE, (e.clientX - r.left) / r.width * MAP_SIZE)),
+            y: Math.max(0, Math.min(MAP_SIZE, (e.clientY - r.top) / r.height * MAP_SIZE))
+        };
+    };
+    mm.addEventListener('pointerdown', (e) => {
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        minimapPointerId = e.pointerId;
+        try { mm.setPointerCapture(e.pointerId); } catch (err) {}
+        camOverride = toWorld(e);
+    });
+    mm.addEventListener('pointermove', (e) => {
+        if (e.pointerId === minimapPointerId) camOverride = toWorld(e);
+    });
+    const end = (e) => { if (e.pointerId === minimapPointerId) { minimapPointerId = null; camOverride = null; } };
+    mm.addEventListener('pointerup', end);
+    mm.addEventListener('pointercancel', end);
+})();
+
+let rosterSig = '';
+function updateRoster() {
+    const box = document.getElementById('mm-roster');
+    if (!box || !player) return;
+    const heroes = entities.filter(e => e instanceof Hero && e !== player);
+    const list = [];
+    heroes.filter(h => h.team === player.team).forEach(h => list.push({ h, ally: true }));
+    heroes.filter(h => h.team !== player.team && !h.alive).forEach(h => list.push({ h, ally: false }));
+    const sig = list.map(o => `${o.h.heroKey}:${o.h.alive ? 1 : 0}:${Math.round(o.h.hp / o.h.maxHp * 20)}:${Math.ceil(o.h.respawnRemaining || 0)}`).join('|');
+    if (sig === rosterSig) return;
+    rosterSig = sig;
+    box.innerHTML = list.map(o => {
+        const h = o.h;
+        const dead = !h.alive;
+        const rs = Math.ceil(Math.max(0, h.respawnRemaining || 0));
+        const top = o.ally
+            ? `<div class="roster-hp"><div style="width:${Math.max(0, Math.min(100, h.hp / h.maxHp * 100))}%;"></div></div>`
+            : `<div class="roster-top">${rs}</div>`;
+        const faceTxt = (dead && o.ally) ? rs : h.heroData.name.slice(0, 2);
+        return `<div class="roster-item ${o.ally ? 'ally' : 'enemy'} ${dead ? 'dead' : ''}">${top}<div class="roster-face">${faceTxt}</div></div>`;
+    }).join('');
+}
+function drawMinimap() {
+    const cv = document.getElementById('minimap');
+    if (!cv || !player || !cv.getContext) return;
+    const c = cv.getContext('2d');
+    const W = cv.width, k = W / MAP_SIZE;
+    const myTeam = player.team;
+    c.clearRect(0, 0, W, W);
+
+    // 道路與基地
+    c.strokeStyle = 'rgba(120, 140, 110, 0.55)';
+    c.lineWidth = ROAD_WIDTH * k;
+    c.lineCap = 'round';
+    c.beginPath(); c.moveTo(450 * k, (MAP_SIZE - 450) * k); c.lineTo((MAP_SIZE - 450) * k, 450 * k); c.stroke();
+    c.fillStyle = 'rgba(56, 189, 248, 0.25)'; c.beginPath(); c.arc(380 * k, (MAP_SIZE - 380) * k, 110 * k, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(248, 113, 113, 0.25)'; c.beginPath(); c.arc((MAP_SIZE - 380) * k, 380 * k, 110 * k, 0, Math.PI * 2); c.fill();
+
+    // 我方視野（英雄、小兵、防禦塔 300 範圍）
+    const sources = [];
+    entities.forEach(e => {
+        if (!e.alive || e.team !== myTeam) return;
+        if (e instanceof Hero || e instanceof Minion || (e instanceof Building && e.type === 'tower')) sources.push(e);
+    });
+    c.fillStyle = 'rgba(125, 211, 252, 0.22)';
+    sources.forEach(e => { c.beginPath(); c.arc(e.x * k, e.y * k, 300 * k, 0, Math.PI * 2); c.fill(); });
+    const visible = (e) => sources.some(v => Math.hypot(v.x - e.x, v.y - e.y) <= 300 + e.radius);
+
+    // 建築
+    entities.forEach(e => {
+        if (!(e instanceof Building) || !e.alive) return;
+        let sz = (e.type === 'core' ? 11 : 8);
+        c.fillStyle = e.team === myTeam ? '#38bdf8' : '#f87171';
+        c.strokeStyle = '#fff'; c.lineWidth = 1.5;
+        c.fillRect(e.x * k - sz / 2, e.y * k - sz / 2, sz, sz);
+        c.strokeRect(e.x * k - sz / 2, e.y * k - sz / 2, sz, sz);
+    });
+    // 小兵
+    entities.forEach(e => {
+        if (!(e instanceof Minion) || !e.alive) return;
+        if (e.team !== myTeam && !visible(e)) return;
+        c.fillStyle = e.team === myTeam ? '#7dd3fc' : '#fca5a5';
+        c.beginPath(); c.arc(e.x * k, e.y * k, 3, 0, Math.PI * 2); c.fill();
+    });
+    // 目前鏡頭範圍
+    c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 1.5;
+    c.strokeRect(camera.x * k, camera.y * k, (canvas.width) * k, (canvas.height) * k);
+    // 英雄
+    entities.forEach(e => {
+        if (!(e instanceof Hero) || !e.alive) return;
+        if (e.team !== myTeam && !visible(e)) return;
+        c.fillStyle = e.team === myTeam ? '#0ea5e9' : '#ef4444';
+        c.strokeStyle = e === player ? '#ffd700' : '#fff';
+        c.lineWidth = e === player ? 2.5 : 1.5;
+        c.beginPath(); c.arc(e.x * k, e.y * k, 6.5, 0, Math.PI * 2); c.fill(); c.stroke();
+    });
+}
+
 function gameLoop() {
     if (!isRunning) return;
+    if ((minimapFrame++ % 3) === 0) { try { drawMinimap(); updateRoster(); } catch (e) {} }
 
     gameTimeSeconds += 1 / 60;
     let mins = Math.floor(gameTimeSeconds / 60).toString().padStart(2, '0');
@@ -5268,7 +5422,10 @@ function gameLoop() {
     });
     entities = entities.filter(e => e.alive || e instanceof Hero);
 
-    if (player) {
+    if (camOverride) {
+        camera.x = camOverride.x - canvas.width / 2;
+        camera.y = camOverride.y - canvas.height / 2;
+    } else if (player) {
         camera.x = player.x - canvas.width / 2;
         camera.y = player.y - canvas.height / 2;
     }
