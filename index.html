@@ -635,11 +635,11 @@ const ITEM_DB = {
     'power_belt': { id: 'power_belt', name: '元力腰帶', category: 'defense', price: 800, recipe: ['magic_gloves', 'magic_gloves'], stats: { mDef: 200 }, uniquePassives: [{ key: 'absorb_heal', name: '吸收', desc: '受到傷害後 3 秒內恢復 5% 最大生命值，冷卻 8 秒' }], desc: '合成：護手*2\n+200 魔法防禦\n唯一被動：吸收' },
     'aegis_shield': { id: 'aegis_shield', name: '聖光圓盾', category: 'defense', price: 1800, recipe: ['silver_bracer', 'greaves_hp'], stats: { cdr: 0.15, maxHp: 1200 }, uniquePassives: [{ key: 'aegis_guard', name: '護盾', desc: '每 7 秒獲得 20% 最大生命值護盾（持續 5 秒）' }], desc: '合成：銀輝護腕+護脛\n+15% 冷卻縮減、+1200 生命值\n唯一被動：護盾' },
     'druid_armor': { id: 'druid_armor', name: '德魯伊戰甲', category: 'defense', price: 2250, recipe: ['power_belt', 'life_pendant'], stats: { mDef: 300, maxHp: 1200 }, uniquePassives: [{ key: 'absorb_heal', name: '吸收', desc: '受到傷害後 3 秒內恢復 5% 最大生命值，冷卻 8 秒' }, { key: 'druid_synergy', name: '吸法', desc: '每減少 10% 生命值，吸收的恢復量增加 5%（例如剩 50% 生命時恢復量 +25%）' }], desc: '合成：元力腰帶+生命吊墜\n+300 魔法防禦、+1200 最大生命值\n唯一被動：吸收、吸法' },
-    'nirvana_blade': { id: 'nirvana_blade', name: '涅槃之刃', category: 'defense', price: 2400, recipe: ['cloth_armor', 'broad_sword'], stats: { pAtk: 120, pDef: 110 }, uniquePassives: [{ key: 'war_will', name: '戰意', desc: '提升 10% 物理傷害' }, { key: 'nirvana_revive', name: '涅槃', desc: '血量歸 0 時 2 秒後原地復活並獲 4000 生命，冷卻 90 秒' }], desc: '合成：布甲+騎士寬劍\n+120 物攻、+110 物防\n唯一被動：戰意、涅槃' },
+    'nirvana_blade': { id: 'nirvana_blade', name: '涅槃之刃', category: 'defense', price: 2400, recipe: ['cloth_armor', 'broad_sword'], stats: { pAtk: 120, pDef: 110 }, uniquePassives: [{ key: 'war_will', name: '戰意', desc: '提升 10% 物理傷害' }, { key: 'nirvana_revive', name: '涅槃', desc: '血量歸 0 時 2 秒後原地復活並恢復 50% 最大生命值（期間不可被攻擊與行動，名字改為「復活中」），冷卻 90 秒' }], desc: '合成：布甲+騎士寬劍\n+120 物攻、+110 物防\n唯一被動：戰意、涅槃' },
     'longevity_talisman': { id: 'longevity_talisman', name: '長生護符', category: 'defense', price: 1950, recipe: ['greaves_hp', 'magic_bracelet'], stats: { maxHp: 1800, cdr: 0.10 }, uniquePassives: [{ key: 'longevity_ooc', name: '脫戰', desc: '脫戰後每秒恢復 5% 最大生命值' }], desc: '合成：護脛+魔力手鐲\n+1800 生命值、+10% 冷卻縮減\n唯一被動：脫戰' },
     'blessing_shield': { id: 'blessing_shield', name: '祝福戰盾', category: 'defense', price: 1800, recipe: ['greaves_hp', 'magic_gloves', 'cloth_armor'], stats: { pDef: 150, mDef: 150, maxHp: 1100 }, uniquePassives: [{ key: 'blessing_minion', name: '祝福', desc: '對小兵造成最大生命 7.6% 物傷並回血 50% 傷害，冷卻 2.5s' }, { key: 'core_strike', name: '核心打擊', desc: '對敵方英雄與防禦塔造成最大生命 3.5% 物傷，冷卻 2.5s' }], desc: '合成：護脛+護手+布甲\n+150 物防、+150 魔防、+1100 生命\n唯一被動：祝福、核心打擊' },
 
-    'thorn_armor': { id: 'thorn_armor', name: '反刺甲胄', category: 'defense', price: 2200, isActive: true, activeCd: 60, recipe: ['cloth_armor', 'cloth_armor', 'greaves_hp'], stats: { pDef: 300, maxHp: 1200 }, uniquePassives: [{ key: 'thorn_reflect', name: '反刺', desc: '受到敵方英雄傷害時，將受到傷害的 10% 以真實傷害反彈給對手' }, { key: 'thorn_active', name: '反甲', desc: '主動：使用後 5 秒內，將自身受到的敵方英雄傷害的 25% 以真實傷害反彈給對手（名字改成「反彈傷害」，持續 5 秒，冷卻 60s）' }], desc: '合成：布甲*2+護脛\n+300 物防、+1200 最大生命值\n唯一被動：反刺\n唯一主動：反甲' },
+    'thorn_armor': { id: 'thorn_armor', name: '反刺甲胄', category: 'defense', price: 2200, isActive: true, activeCd: 40, recipe: ['cloth_armor', 'cloth_armor', 'greaves_hp'], stats: { pDef: 300, maxHp: 1200 }, uniquePassives: [{ key: 'thorn_reflect', name: '反刺', desc: '受到敵方英雄傷害時，將受到傷害的 10% 以真實傷害反彈給對手' }, { key: 'thorn_active', name: '反甲', desc: '主動：使用後 5 秒內，將自身受到的敵方英雄傷害的 25% 以真實傷害反彈給對手（名字改成「反彈傷害」，持續 5 秒，冷卻 40s）' }], desc: '合成：布甲*2+護脛\n+300 物防、+1200 最大生命值\n唯一被動：反刺\n唯一主動：反甲' },
 
     'boots': { id: 'boots', name: '布鞋', category: 'movement', price: 250, isBoot: true, stats: {}, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }], desc: '唯一被動：跑速 - 移速加 20%' },
     'magic_boots': { id: 'magic_boots', name: '法術之靴', category: 'movement', price: 750, isBoot: true, recipe: ['magic_book', 'boots'], stats: { mPierce: 90 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }], desc: '合成：魔法書+布鞋\n+90 魔法穿透；唯一被動：跑速' },
@@ -913,7 +913,7 @@ function triggerActiveItemSkill(slot = 0) {
     let activeId = getActiveItemList(player)[slot];
     if (activeId === 'thorn_armor') {
         if ((player.thornCd || 0) > 0 || player.isReviving) return;
-        player.thornCd = 60;
+        player.thornCd = 40;
         player.thornActiveTimer = 5.0;
         damageTexts.push({ x: player.x, y: player.y - 45, value: '反彈傷害！', color: '#fca5a5', life: 1.0 });
         updateActiveItemUI();
@@ -1951,6 +1951,7 @@ class Entity {
         if (this instanceof Hero) {
             this.outOfCombatTimer = 0; 
             if (this.isUntargetable) return;
+            if ((this.reaperImmortalTimer || 0) > 0) return;
             if (this.isDamageReduced) dmg *= (1 - (this.damageReductionRatio || 0.5));
             if ((this.florentinoUltTimer || 0) > 0) dmg *= 0.8;
 
@@ -2042,18 +2043,18 @@ class Entity {
             }
         }
 
-        this.hp -= dmg;
-
-        if (this instanceof Hero && this.alive && this.hp <= 0 && this.equipBonuses && this.equipBonuses.hasReaper && !this.reaperOnCd) {
+        if (this instanceof Hero && this.alive && (this.hp - dmg) <= 0 && this.equipBonuses && this.equipBonuses.hasReaper && !this.reaperOnCd && !this.isReviving) {
             let immSec = (gameTimeSeconds - (this.reaperBoughtTime || 0)) >= 240 ? 1.5 : 0.75;
-            this.hp = 1;
             this.reaperOnCd = true;
-            this.reaperCdTimer = 60.0;
+            this.reaperCdTimer = 90.0;
             this.reaperImmortalTimer = immSec;
+            this.setCC('免死', immSec);
             this.setStatus('免死', immSec);
             damageTexts.push({ x: this.x, y: this.y - 50, value: `免死 ${immSec}s！`, color: '#ffd700', life: 1.2 });
             return;
         }
+
+        this.hp -= dmg;
 
         if (this instanceof Hero && this.alive && this.equipBonuses && this.equipBonuses.hasBloodFeast && (this.bloodFeastCd || 0) <= 0 && this.hp < this.maxHp * 0.20) {
             this.bloodFeastCd = 20.0;
@@ -2089,10 +2090,10 @@ class Entity {
                     this.isUntargetable = false;
                     this.isCastingAction = false;
                     this.alive = true;
-                    this.hp = Math.min(this.maxHp, 4000);
+                    this.hp = Math.max(1, this.maxHp * 0.5);
                     this.statusText = '';
                     this.statusDuration = 0;
-                    damageTexts.push({ x: this.x, y: this.y - 45, value: '涅槃復活 (+4000)', color: '#00e676', life: 1.2 });
+                    damageTexts.push({ x: this.x, y: this.y - 45, value: '涅槃復活 (50%)', color: '#00e676', life: 1.2 });
                 }, 2000);
                 return;
             }
@@ -2424,6 +2425,12 @@ class Hero extends Entity {
         this.respawnTimer = 0;
         this.hp = this.maxHp;
         this.shield = 0;
+        this.outOfCombatTimer = 300;
+        this.burnTimer = 0;
+        this.burnTickTimer = 0;
+        this.burnOwner = null;
+        if (this.recentAttackers) this.recentAttackers.clear();
+        this.lastHeroAttacker = null;
         let spawnX = this.team === 'blue' ? 380 : MAP_SIZE - 380;
         let spawnY = this.team === 'blue' ? MAP_SIZE - 380 : 380;
         this.x = spawnX;
@@ -2779,18 +2786,7 @@ class Hero extends Entity {
     }
 }
 
-Hero.prototype.update = function() {
-    if (!this.alive && !this.isReviving) {
-        if (this.respawnTimer > 0) {
-            this.respawnTimer = Math.max(0, this.respawnTimer - 1 / 60);
-            this.respawnRemaining = this.respawnTimer;
-            if (this.respawnTimer <= 0) {
-                this.completeRespawn();
-            }
-        }
-        return;
-    }
-
+Hero.prototype.tickItemTimers = function() {
     if (this.equipBonuses.dragonBasicCd > 0) this.equipBonuses.dragonBasicCd = Math.max(0, this.equipBonuses.dragonBasicCd - 1 / 60);
     if (this.equipBonuses.dragonHpCd > 0) this.equipBonuses.dragonHpCd = Math.max(0, this.equipBonuses.dragonHpCd - 1 / 60);
     if (this.equipBonuses.elementalCd > 0) this.equipBonuses.elementalCd = Math.max(0, this.equipBonuses.elementalCd - 1 / 60);
@@ -2848,6 +2844,22 @@ Hero.prototype.update = function() {
             this.nirvanaOnCd = false;
         }
     }
+};
+
+Hero.prototype.update = function() {
+    if (!this.alive && !this.isReviving) {
+        this.tickItemTimers();
+        if (this.respawnTimer > 0) {
+            this.respawnTimer = Math.max(0, this.respawnTimer - 1 / 60);
+            this.respawnRemaining = this.respawnTimer;
+            if (this.respawnTimer <= 0) {
+                this.completeRespawn();
+            }
+        }
+        return;
+    }
+
+    this.tickItemTimers();
 
     if (this.equipBonuses.hasAegisShield && this.alive) {
         this.aegisCycleTimer -= 1 / 60;
