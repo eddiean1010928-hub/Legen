@@ -312,7 +312,7 @@
         .shop-hud-btn:active { transform: scale(0.95); }
         .shop-hud-icon { height: 46px; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 900; color: #f3c654; background: radial-gradient(circle, #3b2a08 0%, #140e03 100%); }
         .shop-hud-gold { height: 22px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 900; color: #ffd700; background: #0b1220; border-top: 1px solid #f3c654; }
-        #mm-roster { position: absolute; top: 8px; left: 166px; width: 46px; display: flex; flex-direction: column; gap: 6px; pointer-events: none !important; z-index: 70; }
+        #mm-roster { position: absolute; top: 8px; left: 166px; display: flex; flex-direction: row; gap: 6px; pointer-events: none !important; z-index: 70; }
         .roster-item { position: relative; display: flex; flex-direction: column; align-items: center; }
         .roster-top { height: 12px; width: 38px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 900; color: #ff6b6b; text-shadow: 0 0 3px #000; }
         .roster-hp { width: 38px; height: 6px; background: rgba(0,0,0,0.7); border: 1px solid #000; border-radius: 2px; overflow: hidden; }
@@ -517,6 +517,7 @@
     <div id="hud-layer" class="hidden">
         <canvas id="minimap" width="300" height="300"></canvas>
         <div id="mm-roster"></div>
+        <div id="respawn-banner" style="display:none; position:absolute; top:44px; left:50%; transform:translateX(-50%); z-index:1800; font-size:1.5rem; font-weight:900; color:#ff6b6b; text-shadow:0 0 6px #000, 0 0 12px #000; background:rgba(8,14,22,0.7); border:1.5px solid #ff6b6b; border-radius:10px; padding:4px 20px; pointer-events:none;"></div>
         <div class="status-buff-bar" id="status-buff-bar"></div>
 
         <div class="joystick-container" id="joystick">
@@ -1061,12 +1062,24 @@ function runAiShopping(aiEntity) {
     }
 }
 
+function getPreorderCardItems(hero, target) {
+    let out = [];
+    const push = (it) => { if (it && !out.includes(it)) out.push(it); };
+    getRecommendedSubItems(hero, target).forEach(comp => {
+        if (hero.gold >= getEffectiveBuyPrice(hero, comp)) push(comp);
+        else if (comp.recipe) {
+            getRecommendedSubItems(hero, comp).forEach(sub => { if (hero.gold >= getEffectiveBuyPrice(hero, sub)) push(sub); });
+        }
+    });
+    return out.slice(0, 2);
+}
+
 function updatePreorderCards() {
     const box = document.getElementById('preorder-cards');
     if (!box) return;
     let target = (player && preorderedItemId) ? ITEM_DB[preorderedItemId] : null;
-    let subs = (target && target.recipe) ? getRecommendedSubItems(player, target).slice(0, 2) : [];
-    let sig = subs.map(it => `${it.id}:${player.gold >= getEffectiveBuyPrice(player, it) ? 1 : 0}`).join('|');
+    let subs = (target && target.recipe && player.alive) ? getPreorderCardItems(player, target) : [];
+    let sig = subs.map(it => `${it.id}:${getEffectiveBuyPrice(player, it)}`).join('|');
     if (box._sig === sig) return;
     box._sig = sig;
     box.innerHTML = '';
@@ -1074,7 +1087,7 @@ function updatePreorderCards() {
         let price = getEffectiveBuyPrice(player, it);
         let lines = String(it.desc || '').split('\n').filter(l => l && l.indexOf('合成') !== 0 && l.indexOf('唯一') !== 0);
         const d = document.createElement('div');
-        d.className = 'preorder-card' + (player.gold >= price ? '' : ' cannot');
+        d.className = 'preorder-card';
         d.innerHTML = `<div class="po-price">${price}</div><div><div class="po-name">${it.name}</div><div class="po-desc">${lines[0] || ''}</div></div>`;
         d.onclick = (e) => {
             e.stopPropagation();
@@ -1582,12 +1595,14 @@ function confirmStartGame() {
         pool.unshift(selectedHeroKey);
         blueCore = new Building(450, MAP_SIZE - 450, 'blue', 'core');
         redCore = new Building(MAP_SIZE - 450, 450, 'red', 'core');
-        blueCore.maxHp = 5000; blueCore.hp = 5000;
-        redCore.maxHp = 5000; redCore.hp = 5000;
+        blueCore.maxHp = 50000; blueCore.hp = 50000;
+        redCore.maxHp = 50000; redCore.hp = 50000;
         blueTower = new Building(900, MAP_SIZE - 900, 'blue', 'tower');
         redTower = new Building(MAP_SIZE - 900, 900, 'red', 'tower');
         let blueTower2 = new Building(1350, MAP_SIZE - 1350, 'blue', 'tower');
         let redTower2 = new Building(MAP_SIZE - 1350, 1350, 'red', 'tower');
+        [blueTower, redTower].forEach(t => { t.maxHp = 40000; t.hp = 40000; });
+        [blueTower2, redTower2].forEach(t => { t.maxHp = 30000; t.hp = 30000; });
 
         player = new Hero(380, MAP_SIZE - 380, 'blue', pool[0], true, 1.0);
         let allyA = new Hero(430, MAP_SIZE - 380, 'blue', pool[1], false, 1.0);
@@ -1937,6 +1952,7 @@ class Entity {
             this.outOfCombatTimer = 0; 
             if (this.isUntargetable) return;
             if (this.isDamageReduced) dmg *= (1 - (this.damageReductionRatio || 0.5));
+            if ((this.florentinoUltTimer || 0) > 0) dmg *= 0.8;
 
             let stats = this.getFullStats();
             let attBonuses = (attackerEntity && attackerEntity.equipBonuses) ? attackerEntity.equipBonuses : {};
@@ -1979,12 +1995,7 @@ class Entity {
 
             if (this.equipBonuses && this.equipBonuses.hasAbsorbHeal && (this.absorbCd || 0) <= 0 && dmg > 0) {
                 this.absorbCd = 8.0;
-                let synerBonus = 1.0;
-                if (this.equipBonuses.hasDruidSynergy) {
-                    let lostPct = Math.max(0, 1 - (this.hp / this.maxHp));
-                    synerBonus += Math.floor(lostPct * 10) * 0.05;
-                }
-                let totalHeal = this.maxHp * 0.05 * synerBonus;
+                let totalHeal = this.maxHp * 0.05;
                 let perSecHeal = totalHeal / 3;
                 for (let s = 1; s <= 3; s++) {
                     setTimeout(() => {
@@ -2158,8 +2169,10 @@ class Building extends Entity {
                 this.currentTarget.takeDamage(finalTowerDmg, this.team, 'true', this);
                 
                 if (this.currentTarget instanceof Hero) {
-                    this.currentTarget.towerSlowStacks = Math.min(2, (this.currentTarget.towerSlowStacks || 0) + 1);
-                    this.currentTarget.towerSlowTimer = 90;
+                    if (!this.currentTarget.isSuperArmor) {
+                        this.currentTarget.towerSlowStacks = Math.min(2, (this.currentTarget.towerSlowStacks || 0) + 1);
+                        this.currentTarget.towerSlowTimer = 90;
+                    }
                 }
 
                 damageTexts.push({ x: this.currentTarget.x, y: this.currentTarget.y - 40, value: `${Math.floor(finalTowerDmg)}`, color: '#ff4444', life: 0.6 });
@@ -2229,7 +2242,7 @@ class Minion extends Entity {
             let destY = nearestTarget ? nearestTarget.y : this.targetY;
             let angle = Math.atan2(destY - this.y, destX - this.x);
             let speed = this.moveSpeed;
-            if (this.isSlowed) speed *= (1 - (this.slowFactor || 0.4));
+            if (this.isSlowed && !this.isSuperArmor) speed *= (1 - (this.slowFactor || 0.4));
             let nx = this.x + Math.cos(angle) * speed;
             let ny = this.y + Math.sin(angle) * speed;
             let clamped = clampPosition(nx, ny, this.radius);
@@ -3063,8 +3076,8 @@ Hero.prototype.update = function() {
     }
 
     let speed = 2.8 * speedMult;
-    if (this.isSlowed) speed *= (1 - this.slowFactor);
-    if (this.towerSlowStacks > 0) speed *= (1 - this.towerSlowStacks * 0.20);
+    if (this.isSlowed && !this.isSuperArmor) speed *= (1 - this.slowFactor);
+    if (this.towerSlowStacks > 0 && !this.isSuperArmor) speed *= (1 - this.towerSlowStacks * 0.20);
 
     if (this.isPlayer) {
         if (this.attackLockTimer <= 0) {
@@ -3147,7 +3160,9 @@ Hero.prototype.runAi = function(speed, distToFountain) {
     this.aiLvls[1] = l1; this.aiLvls[2] = Math.min(5, Math.max(0, rest - l1)); this.aiLvls[3] = l3;
 
     let enemyHeroes = entities.filter(e => e instanceof Hero && e.alive && e.team !== this.team && !e.isUntargetable);
-    let lowEnemy = enemyHeroes.find(e => e.hp < e.maxHp * 0.2 && Math.hypot(e.x - this.x, e.y - this.y) < 900);
+    let nearFoes = enemyHeroes.filter(e => Math.hypot(e.x - this.x, e.y - this.y) < 900).length;
+    let canChase = (gameMode !== '3v3') || nearFoes <= 1;
+    let lowEnemy = canChase ? enemyHeroes.find(e => e.hp < e.maxHp * 0.2 && Math.hypot(e.x - this.x, e.y - this.y) < 900) : null;
     let isSelfLowHp = (this.hp < this.maxHp * 0.2);
 
     if (isSelfLowHp && !lowEnemy) this.isRetreatingForHeal = true;
@@ -3156,7 +3171,7 @@ Hero.prototype.runAi = function(speed, distToFountain) {
     if (this.isRetreatingForHeal) {
         if (distToFountain > 80) {
             let angleToFountain = Math.atan2((this.team === 'blue' ? MAP_SIZE - 380 : 380) - this.y, (this.team === 'blue' ? 380 : MAP_SIZE - 380) - this.x);
-            let clamped = clampPosition(this.x + Math.cos(angleToFountain) * (speed * 0.8), this.y + Math.sin(angleToFountain) * (speed * 0.8), this.radius);
+            let clamped = clampPosition(this.x + Math.cos(angleToFountain) * (speed * 1.0), this.y + Math.sin(angleToFountain) * (speed * 1.0), this.radius);
             this.x = clamped.x; this.y = clamped.y;
         }
         return;
@@ -3212,8 +3227,8 @@ Hero.prototype.runAi = function(speed, distToFountain) {
             if (this.atkCooldown <= 0) {
                 performAttackAs(this);
             }
-        } else {
-            let clamped = clampPosition(this.x + dirX * (speed * 0.6) + (Math.random() - 0.5) * 1.5, this.y + dirY * (speed * 0.6) + (Math.random() - 0.5) * 1.5, this.radius);
+        } else if (canChase || !(nearestEnemy instanceof Hero)) {
+            let clamped = clampPosition(this.x + dirX * (speed * 0.9) + (Math.random() - 0.5) * 1.5, this.y + dirY * (speed * 0.9) + (Math.random() - 0.5) * 1.5, this.radius);
             this.x = clamped.x; this.y = clamped.y;
         }
     }
@@ -3723,7 +3738,13 @@ function executeAiSkill(aiObj, skillId, dirX, dirY) {
 }
 
 function healMult(h) {
-    return (h && h.heroKey === 'florentino' && (h.florentinoUltTimer || 0) > 0) ? 2 : 1;
+    if (!h) return 1;
+    let m = (h.heroKey === 'florentino' && (h.florentinoUltTimer || 0) > 0) ? 2 : 1;
+    if (h.equipBonuses && h.equipBonuses.hasDruidSynergy && h.maxHp > 0) {
+        let lostPct = Math.max(0, 1 - (h.hp / h.maxHp));
+        m *= (1 + Math.floor(lostPct * 10) * 0.05);
+    }
+    return m;
 }
 
 function inDirRect(e, ox, oy, dx, dy, length, width) {
@@ -4412,7 +4433,7 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
                 skillCooldowns[1] = Math.max(2.5, 6.0 - (sLv - 1) * 0.4) * cdrMult;
                 let tx = player.x + dirX * Math.min(240, customDist || 240);
                 let ty = player.y + dirY * Math.min(240, customDist || 240);
-                let dmg = calcRandomDmg(800 + (sLv - 1) * 60 + mAtkBonus * 1.0 + krixiPassive);
+                let dmg = calcRandomDmg(1200 + (sLv - 1) * 40 + mAtkBonus * 1.0 + krixiPassive);
                 skillEffects.push({ x: tx, y: ty, life: 0.4, size: 70, color: 'rgba(224, 64, 251, 0.75)', team: player.team });
                 entities.forEach(e => {
                     if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - tx, e.y - ty) <= 75) {
@@ -4754,8 +4775,8 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             if (targetEnemy) {
                 player.addValheinPassiveStack();
                 skillEffects.push({ x: targetEnemy.x, y: targetEnemy.y, life: 0.35, size: 55, color: 'rgba(255, 215, 0, 0.8)', team: player.team });
-                if (targetEnemy instanceof Hero) targetEnemy.applyStun(2.0);
-                damageTexts.push({ x: targetEnemy.x, y: targetEnemy.y - 45, value: '暈眩 2秒！', color: '#ffd700', life: 1.0 });
+                if (targetEnemy instanceof Hero) targetEnemy.applyStun(0.5);
+                damageTexts.push({ x: targetEnemy.x, y: targetEnemy.y - 45, value: '暈眩 0.5秒！', color: '#ffd700', life: 1.0 });
             }
         } else if (skillId === 3) {
             skillCooldowns[3] = Math.max(5.0, 15.0 - (sLv - 1) * 2.0) * cdrMult;
@@ -5084,6 +5105,10 @@ function updateSkillUI() {
     }
 }
 
+function isVisibleToTeam(e, team) {
+    return entities.some(v => v.alive && v.team === team && (v instanceof Hero || v instanceof Minion || (v instanceof Building && v.type === 'tower')) && Math.hypot(v.x - e.x, v.y - e.y) <= 300 + e.radius);
+}
+
 let minimapFrame = 0;
 let camOverride = null;
 let minimapPointerId = null;
@@ -5111,6 +5136,17 @@ let minimapPointerId = null;
     mm.addEventListener('pointerup', end);
     mm.addEventListener('pointercancel', end);
 })();
+
+let respawnBannerText = '';
+function updateRespawnBanner() {
+    const el = document.getElementById('respawn-banner');
+    if (!el || !player) return;
+    const txt = player.alive ? '' : `復活倒數 ${Math.ceil(Math.max(0, player.respawnRemaining || 0))} 秒`;
+    if (txt === respawnBannerText) return;
+    respawnBannerText = txt;
+    el.innerText = txt;
+    el.style.display = txt ? 'block' : 'none';
+}
 
 let rosterSig = '';
 function updateRoster() {
@@ -5192,7 +5228,7 @@ function drawMinimap() {
 
 function gameLoop() {
     if (!isRunning) return;
-    if ((minimapFrame++ % 3) === 0) { try { drawMinimap(); updateRoster(); } catch (e) {} }
+    if ((minimapFrame++ % 3) === 0) { try { drawMinimap(); updateRoster(); updateRespawnBanner(); updatePreorderCards(); } catch (e) {} }
 
     gameTimeSeconds += 1 / 60;
     let mins = Math.floor(gameTimeSeconds / 60).toString().padStart(2, '0');
@@ -5316,7 +5352,7 @@ function gameLoop() {
                 hitUnit.takeDamage(p.damage, p.team, 'physical', p.owner);
                 applyEquipmentSkillHitBonus(p.owner, hitUnit);
                 damageTexts.push({ x: hitUnit.x, y: hitUnit.y - 40, value: `${Math.floor(p.damage)}`, color: '#ff9800', life: 0.9 });
-                if (hitUnit instanceof Hero) hitUnit.applyStun(2.0);
+                if (hitUnit instanceof Hero) hitUnit.applyStun(1.0);
                 projectiles.splice(i, 1);
                 continue;
             }
@@ -5620,6 +5656,7 @@ function gameLoop() {
 
     entities.forEach(e => {
         if (!e.alive && !(e instanceof Hero)) return;
+        if (camOverride && player && (e instanceof Hero || e instanceof Minion) && e.team !== player.team && !isVisibleToTeam(e, player.team)) return;
 
         if (e instanceof Building && e.alive) {
             ctx.save();
