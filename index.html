@@ -602,14 +602,21 @@ const ITEM_DB = {
     'gladiator_spear': { id: 'gladiator_spear', name: '角鬥士長矛', category: 'attack', price: 850, recipe: ['short_sword'], stats: { pAtk: 50 }, uniquePassives: [{ key: 'armor_pierce', name: '破甲', desc: '+60 物理穿透' }], desc: '合成：短劍\n+50 物理攻擊\n唯一被動：破甲 - +60 物理穿透' },
     'shuriken': { id: 'shuriken', name: '手裡劍', category: 'attack', price: 800, recipe: ['dagger', 'dagger'], stats: { atkSpeed: 0.20 }, uniquePassives: [{ key: 'dragon_breath', name: '龍息', desc: '普攻造成傷害後額外造成 20 物理攻擊（冷卻 0.5s）' }], desc: '合成：短刀*2\n+20% 攻擊速度\n唯一被動：龍息 - 普攻造成傷害後額外造成 20 的物理攻擊（冷卻時間 0.5 秒）' },
     'steel_lance': { id: 'steel_lance', name: '鋼鐵長槍', category: 'attack', price: 1800, recipe: ['dagger', 'gladiator_spear', 'magic_bracelet'], stats: { pAtk: 60, cdr: 0.15, maxHp: 500 }, uniquePassives: [{ key: 'armor_pierce', name: '破甲', desc: '+60 物理穿透' }, { key: 'lance_pierce_stack', name: '穿透', desc: '造成傷害後對目標減少 60 點物理防禦，最多四層，持續 5 秒' }], desc: '合成：短刀+角鬥士長矛+魔力手鐲\n+60 物理攻擊、15% 冷卻縮減、500 最大生命\n唯一被動：破甲、穿透' },
-    'piercing_spear': { id: 'piercing_spear', name: '破陣戰矛', category: 'attack', price: 2000, recipe: ['chain_hammer', 'gladiator_spear'], stats: { pAtk: 100, maxHp: 500 }, uniquePassives: [{ key: 'gale_step', name: '疾風步', desc: '脫戰後額外獲得 90～150 的跑速' }], desc: '合成：鏈錘+角鬥士長矛\n+100 物理攻擊、+500 最大生命值\n唯一被動：疾風步 - 脫戰後額外獲得 90～150 的跑速' },
-    'muramasa': { id: 'muramasa', name: '天叢雲之刃', category: 'attack', price: 2100, recipe: ['short_sword', 'short_sword', 'gladiator_spear'], stats: { moveSpeedPct: 0.075, maxHp: 700, pAtk: 90 }, uniquePassives: [{ key: 'pierce_through', name: '刺穿', desc: '獲得 15% 百分比穿透' }], desc: '合成：短劍*2+角鬥士長矛\n+7.5% 跑速、+700 最大生命值、+90 物理攻擊\n唯一被動：刺穿 - 獲得 15% 百分比穿透' },
+    'piercing_spear': { id: 'piercing_spear', name: '破陣戰矛', category: 'attack', price: 2000, recipe: ['chain_hammer', 'gladiator_spear'], stats: { pAtk: 100, maxHp: 500, pPierce: 120 }, uniquePassives: [{ key: 'gale_step', name: '疾風步', desc: '脫戰後額外獲得 90～150 的跑速' }], desc: '合成：鏈錘+角鬥士長矛\n+100 物理攻擊、+500 最大生命值、+120 物理穿透\n唯一被動：疾風步 - 脫戰後額外獲得 90～150 的跑速' },
+    'muramasa': { id: 'muramasa', name: '天叢雲之刃', category: 'attack', price: 2100, recipe: ['short_sword', 'short_sword', 'gladiator_spear'], stats: { moveSpeedPct: 0.075, maxHp: 700, pAtk: 90 }, uniquePassives: [{ key: 'pierce_through', name: '刺穿', desc: '獲得 35% 百分比穿透' }], desc: '合成：短劍*2+角鬥士長矛\n+7.5% 跑速、+700 最大生命值、+90 物理攻擊\n唯一被動：刺穿 - 獲得 35% 百分比穿透' },
     'dragon_bone_sword': { id: 'dragon_bone_sword', name: '龍骨劍', category: 'attack', price: 2100, recipe: ['shuriken', 'short_sword'], stats: { atkSpeed: 0.30, pAtk: 60, physLifesteal: 0.12 }, uniquePassives: [{ key: 'dragon_breath', name: '龍息', desc: '普通攻擊附帶目標當前生命值 2% 的物理傷害（冷卻 0.2s）' }], desc: '合成：手裡劍+短劍\n+30% 攻擊速度、+60 物理攻擊、+12% 物理吸血\n唯一被動：龍息 - 普通攻擊附帶目標當前生命值 2% 的物理傷害（冷卻 0.2 秒）' },
-    'reaper_scythe': { id: 'reaper_scythe', name: '死神鐮刀', category: 'attack', price: 2250, recipe: ['stone_hammer', 'stone_hammer', 'broad_sword'], stats: { atkSpeed: 0.30, pAtk: 90, maxHp: 400 }, uniquePassives: [{ key: 'reaper_immortal', name: '死神', desc: '受到致命傷害時免死 0.75 秒（4分鐘後進化為 1.5 秒）' }], desc: '合成：石錘*2+騎士寬劍\n+30% 攻速、+90 物攻、+400 生命\n唯一被動：死神 - 免死 0.75s（買完4分鐘後變 1.5s）' },
-    'omni_arms': { id: 'omni_arms', name: '全能武器', category: 'attack', price: 2350, recipe: ['stone_hammer', 'broad_sword', 'magic_bracelet'], stats: { atkSpeed: 0.20, pAtk: 100, cdr: 0.10 }, uniquePassives: [{ key: 'elemental_force', name: '元素之力', desc: '使用完技能後的下一次普攻附帶 100% 物理攻擊（冷卻 0.5s）' }], desc: '合成：石錘+騎士寬劍+魔力手鐲\n+20% 攻速、+100 物攻、+10% 冷卻縮減\n唯一被動：元素之力 - 技能後普攻附帶 100% 物攻（冷卻 0.5s）' },
+    'reaper_scythe': { id: 'reaper_scythe', name: '死神鐮刀', category: 'attack', price: 2000, recipe: ['stone_hammer', 'dagger', 'broad_sword'], stats: { atkSpeed: 0.30, pAtk: 90, maxHp: 400 }, uniquePassives: [{ key: 'reaper_immortal', name: '死神', desc: '受到致命傷害時免死 0.75 秒（4分鐘後進化為 1.5 秒）' }], desc: '合成：石錘+短刀+騎士寬劍\n+30% 攻速、+90 物攻、+400 生命\n唯一被動：死神 - 免死 0.75s（買完4分鐘後變 1.5s）' },
+    'omni_arms': { id: 'omni_arms', name: '全能武器', category: 'attack', price: 2150, recipe: ['stone_hammer', 'broad_sword', 'magic_bracelet'], stats: { atkSpeed: 0.20, pAtk: 100, cdr: 0.10 }, uniquePassives: [{ key: 'elemental_force', name: '元素之力', desc: '使用完技能後的下一次普攻附帶 100% 物理攻擊（冷卻 0.5s）' }], desc: '合成：石錘+騎士寬劍+魔力手鐲\n+20% 攻速、+100 物攻、+10% 冷卻縮減\n唯一被動：元素之力 - 技能後普攻附帶 100% 物攻（冷卻 0.5s）' },
     'satan_blade': { id: 'satan_blade', name: '撒旦之刃', category: 'attack', price: 1800, recipe: ['blood_blade', 'short_sword'], stats: { pAtk: 100, physLifesteal: 0.30 }, uniquePassives: [{ key: 'blood_feast', name: '血宴', desc: '生命低於 20% 時會在 5 秒內恢復 20% 生命值（冷卻 20s）' }], desc: '合成：嗜血刀+短劍\n+100 物理攻擊、+30% 物理吸血\n唯一被動：血宴' },
-    'saint_sword': { id: 'saint_sword', name: '聖劍', category: 'attack', price: 2600, recipe: ['thunder_halberd', 'broad_sword'], stats: { pAtk: 110 }, uniquePassives: [{ key: 'crit_rate_up', name: '爆擊', desc: '+20% 爆擊率' }, { key: 'crit_dmg_up', name: '爆傷', desc: '+40% 爆擊傷害' }], desc: '合成：雷鳴戟+騎士寬劍\n+110 物理攻擊\n唯一被動：爆擊 +20% 爆擊率、爆傷 +40% 爆擊傷害' },
+    'saint_sword': { id: 'saint_sword', name: '聖劍', category: 'attack', price: 2400, recipe: ['thunder_halberd', 'broad_sword'], stats: { pAtk: 110 }, uniquePassives: [{ key: 'crit_rate_up', name: '爆擊', desc: '+20% 爆擊率' }, { key: 'crit_dmg_up', name: '爆傷', desc: '+40% 爆擊傷害' }], desc: '合成：雷鳴戟+騎士寬劍\n+110 物理攻擊\n唯一被動：爆擊 +20% 爆擊率、爆傷 +40% 爆擊傷害' },
     'king_of_swords': { id: 'king_of_swords', name: '王者之劍', category: 'attack', price: 2550, recipe: ['broad_sword', 'broad_sword'], stats: { pAtk: 150, cdr: 0.05 }, uniquePassives: [{ key: 'execute_low_hp', name: '斬殺', desc: '對生命低於 50% 的敵方單位多造成 30% 傷害' }], desc: '合成：騎士寬劍*2\n+150 物理攻擊、5% 冷卻縮減\n唯一被動：斬殺' },
+    'storm_blades': { id: 'storm_blades', name: '風暴雙刀', category: 'attack', price: 800, recipe: ['feather', 'knuckle_duster'], stats: { moveSpeedPct: 0.05, critRate: 0.10 }, desc: '合成：羽毛+指虎\n+5% 跑速、+10% 爆擊率' },
+    'soul_blade': { id: 'soul_blade', name: '拘魂刀', category: 'attack', price: 1900, recipe: ['chain_hammer', 'life_pendant'], stats: { pAtk: 90, cdr: 0.10, maxHp: 500 }, uniquePassives: [{ key: 'soul_bind', name: '拘魂', desc: '使用技能或普攻對敵方英雄造成傷害時，降低敵方 30% 恢復效果，持續 5 秒，對單一英雄最多兩層' }], desc: '合成：鏈錘+生命吊墜\n+90 物理攻擊、+10% 冷卻縮減、+500 最大生命' },
+    'void_blade': { id: 'void_blade', name: '碎空長刃', category: 'attack', price: 2120, isActive: true, activeCd: 60, recipe: ['magic_bracelet', 'broad_sword', 'life_pendant'], stats: { pAtk: 100, cdr: 0.10, maxHp: 500 }, uniquePassives: [{ key: 'void_guard', name: '驅散', desc: '主動：獲得 40% 減傷，持續 2 秒，可以在被控制時使用（冷卻 60 秒）' }, { key: 'cripple', name: '致殘', desc: '技能對首個命中的敵方英雄造成 30% 減速，並降低其對自身的傷害 20%，冷卻 10 秒' }], desc: '合成：魔力手鐲+騎士寬劍+生命吊墜\n+100 物理攻擊、+10% 冷卻縮減、+500 最大生命' },
+    'sun_bow': { id: 'sun_bow', name: '日影之弓', category: 'attack', price: 2000, isActive: true, activeCd: 30, recipe: ['shuriken', 'thunder_halberd'], stats: { pAtk: 40, critRate: 0.15, atkSpeed: 0.20 }, uniquePassives: [{ key: 'aim', name: '瞄準', desc: '普攻擊中敵人時會額外追加 20 點物理傷害' }, { key: 'sun_chase', name: '追日', desc: '主動：普攻範圍提升 40，持續 5 秒（僅遠程英雄有效，冷卻 30 秒）' }], desc: '合成：手裡劍+雷鳴戟\n+40 物理攻擊、+15% 爆擊率、+20% 攻擊速度' },
+    'hurricane_blades': { id: 'hurricane_blades', name: '颶風雙刀', category: 'attack', price: 1920, recipe: ['storm_blades', 'thunder_halberd'], stats: { pAtk: 40, critRate: 0.20, moveSpeedPct: 0.075 }, uniquePassives: [{ key: 'gale_crit', name: '狂風', desc: '爆擊後 2 秒內獲得 30% 韌性（不可跟聖騎士之靴疊加）' }], desc: '合成：風暴雙刀+雷鳴戟\n+40 物理攻擊、+20% 爆擊率、+7.5% 跑速' },
+    'frost_hammer': { id: 'frost_hammer', name: '極霜重錘', category: 'attack', price: 2060, recipe: ['broad_sword', 'shuriken'], stats: { atkSpeed: 0.30, pAtk: 60 }, uniquePassives: [{ key: 'frost_extreme', name: '極霜', desc: '普攻對敵方額外造成敵方 10% 最大生命值的傷害，冷卻 10 秒' }, { key: 'frost_slow', name: '霜霜', desc: '普攻對敵方英雄造成最多兩層的 20% 緩速，持續 4 秒，冷卻 0.2 秒' }], desc: '合成：騎士寬劍+手裡劍\n+30% 攻擊速度、+60 物理攻擊' },
+    'morning_star': { id: 'morning_star', name: '晨星', category: 'attack', price: 2600, recipe: ['gladiator_spear', 'chaos_bow'], stats: { pAtk: 75, critRate: 0.15, atkSpeed: 0.30 }, uniquePassives: [{ key: 'morning_star', name: '晨星', desc: '額外獲得 100 物理穿透（遠程英雄翻倍），每次普攻擊中敵人時額外造成 30 + 敵方 1% 最大生命的物理傷害（遠程英雄翻倍）' }], desc: '合成：角鬥士長矛+混沌弓\n+75 物理攻擊、+15% 爆擊率、+30% 攻擊速度' },
 
     'magic_book': { id: 'magic_book', name: '魔法書', category: 'magic', price: 275, stats: { mAtk: 35 }, desc: '+35 魔法攻擊' },
     'magic_bracelet': { id: 'magic_bracelet', name: '魔力手鐲', category: 'magic', price: 300, stats: {}, uniquePassives: [{ key: 'magic_cdr', name: '魔力冷卻', desc: '獲得 5% 冷卻縮減' }], desc: '唯一被動：魔力冷卻 - 獲得 5% 冷卻縮減' },
@@ -626,6 +633,8 @@ const ITEM_DB = {
     'chaos_staff': { id: 'chaos_staff', name: '混沌法杖', category: 'magic', price: 2150, recipe: ['ghost_whisper', 'sage_bracelet'], stats: { mAtk: 210, mPierce: 120 }, uniquePassives: [{ key: 'chaos_mp', name: '魔穿', desc: '+120 魔法穿透' }], desc: '合成：鬼魂的呢喃+賢者手鐲\n+210 魔法攻擊、+120 魔法穿透' },
     'frost_orb': { id: 'frost_orb', name: '凝霜寶珠', category: 'magic', price: 2100, isActive: true, activeCd: 60, recipe: ['magic_book', 'magic_book', 'blood_staff'], stats: { spellLifesteal: 0.25, mAtk: 120, mDef: 150 }, uniquePassives: [{ key: 'frost_freeze', name: '凝霜', desc: '主動：變冰塊 1.75s 不可選中，結束獲 50% 最大生命護盾 2s（冷卻 60s）' }], desc: '合成：魔法書*2+嗜血法杖\n+25% 魔法吸血、+120 魔攻、+150 魔防\n唯一主動：凝霜（冷卻 60s）' },
     'sacred_tome': { id: 'sacred_tome', name: '神聖法典', category: 'magic', price: 2690, recipe: ['magic_book', 'magic_book', 'magic_bracelet'], stats: { mAtk: 350, cdr: 0.10 }, uniquePassives: [{ key: 'sacred_light', name: '聖光', desc: '每 2 點魔法攻擊增加自身各 1 點物防、魔防、最大生命值' }], desc: '合成：魔法書*2+魔力手鐲\n+350 魔法攻擊、10% 冷卻縮減\n唯一被動：聖光' },
+    'soul_book': { id: 'soul_book', name: '拘魂錄', category: 'magic', price: 1900, recipe: ['magic_tome', 'life_pendant'], stats: { mAtk: 180, cdr: 0.10, maxHp: 500 }, uniquePassives: [{ key: 'soul_bind', name: '拘魂', desc: '使用技能或普攻對敵方英雄造成傷害時，降低敵方 30% 恢復效果，持續 5 秒，對單一英雄最多兩層' }], desc: '合成：魔法典+生命吊墜\n+180 魔法攻擊、+10% 冷卻縮減、+500 最大生命' },
+    'curse_blade': { id: 'curse_blade', name: '密咒之刃', category: 'magic', price: 2100, recipe: ['magic_tome', 'sage_bracelet'], stats: { mAtk: 150, cdr: 0.10 }, uniquePassives: [{ key: 'elemental_force_curse', name: '元素之力', desc: '使用完技能的下一次普攻會對敵方額外造成 80% 魔法攻擊 + 20% 物理攻擊的傷害' }], desc: '合成：魔法典+賢者手鐲\n+150 魔法攻擊、+10% 冷卻縮減' },
 
     'cloth_armor': { id: 'cloth_armor', name: '布甲', category: 'defense', price: 220, stats: { pDef: 90 }, desc: '+90 物理防禦' },
     'magic_gloves': { id: 'magic_gloves', name: '護手', category: 'defense', price: 220, stats: { mDef: 90 }, desc: '+90 魔法防禦' },
@@ -633,19 +642,23 @@ const ITEM_DB = {
     'silver_bracer': { id: 'silver_bracer', name: '銀輝護腕', category: 'defense', price: 660, stats: { cdr: 0.10, maxHp: 500 }, desc: '獲得 10% 冷卻縮減、500 生命值' },
     'greaves_hp': { id: 'greaves_hp', name: '護脛', category: 'defense', price: 990, isBoot: false, stats: { maxHp: 900 }, desc: '+900 生命值' },
     'power_belt': { id: 'power_belt', name: '元力腰帶', category: 'defense', price: 800, recipe: ['magic_gloves', 'magic_gloves'], stats: { mDef: 200 }, uniquePassives: [{ key: 'absorb_heal', name: '吸收', desc: '受到傷害後 3 秒內恢復 5% 最大生命值，冷卻 8 秒' }], desc: '合成：護手*2\n+200 魔法防禦\n唯一被動：吸收' },
-    'aegis_shield': { id: 'aegis_shield', name: '聖光圓盾', category: 'defense', price: 1800, recipe: ['silver_bracer', 'greaves_hp'], stats: { cdr: 0.15, maxHp: 1200 }, uniquePassives: [{ key: 'aegis_guard', name: '護盾', desc: '每 7 秒獲得 20% 最大生命值護盾（持續 5 秒）' }], desc: '合成：銀輝護腕+護脛\n+15% 冷卻縮減、+1200 生命值\n唯一被動：護盾' },
+    'aegis_shield': { id: 'aegis_shield', name: '聖光圓盾', category: 'defense', price: 1800, recipe: ['silver_bracer', 'greaves_hp'], stats: { cdr: 0.15, maxHp: 1200 }, uniquePassives: [{ key: 'aegis_guard', name: '護盾', desc: '每 7 秒獲得 400+6% 最大生命值護盾（持續 5 秒）' }], desc: '合成：銀輝護腕+護脛\n+15% 冷卻縮減、+1200 生命值\n唯一被動：護盾' },
     'druid_armor': { id: 'druid_armor', name: '德魯伊戰甲', category: 'defense', price: 2250, recipe: ['power_belt', 'life_pendant'], stats: { mDef: 300, maxHp: 1200 }, uniquePassives: [{ key: 'absorb_heal', name: '吸收', desc: '受到傷害後 3 秒內恢復 5% 最大生命值，冷卻 8 秒' }, { key: 'druid_synergy', name: '吸法', desc: '每減少 10% 生命值，吸收的恢復量增加 5%（例如剩 50% 生命時恢復量 +25%）' }], desc: '合成：元力腰帶+生命吊墜\n+300 魔法防禦、+1200 最大生命值\n唯一被動：吸收、吸法' },
     'nirvana_blade': { id: 'nirvana_blade', name: '涅槃之刃', category: 'defense', price: 2400, recipe: ['cloth_armor', 'broad_sword'], stats: { pAtk: 120, pDef: 110 }, uniquePassives: [{ key: 'war_will', name: '戰意', desc: '提升 10% 物理傷害' }, { key: 'nirvana_revive', name: '涅槃', desc: '血量歸 0 時 2 秒後原地復活並恢復 50% 最大生命值（期間不可被攻擊與行動，名字改為「復活中」），冷卻 90 秒' }], desc: '合成：布甲+騎士寬劍\n+120 物攻、+110 物防\n唯一被動：戰意、涅槃' },
     'longevity_talisman': { id: 'longevity_talisman', name: '長生護符', category: 'defense', price: 1950, recipe: ['greaves_hp', 'magic_bracelet'], stats: { maxHp: 1800, cdr: 0.10 }, uniquePassives: [{ key: 'longevity_ooc', name: '脫戰', desc: '脫戰後每秒恢復 5% 最大生命值' }], desc: '合成：護脛+魔力手鐲\n+1800 生命值、+10% 冷卻縮減\n唯一被動：脫戰' },
-    'blessing_shield': { id: 'blessing_shield', name: '祝福戰盾', category: 'defense', price: 1800, recipe: ['greaves_hp', 'magic_gloves', 'cloth_armor'], stats: { pDef: 150, mDef: 150, maxHp: 1100 }, uniquePassives: [{ key: 'blessing_minion', name: '祝福', desc: '對小兵造成最大生命 7.6% 物傷並回血 50% 傷害，冷卻 2.5s' }, { key: 'core_strike', name: '核心打擊', desc: '對敵方英雄與防禦塔造成最大生命 3.5% 物傷，冷卻 2.5s' }], desc: '合成：護脛+護手+布甲\n+150 物防、+150 魔防、+1100 生命\n唯一被動：祝福、核心打擊' },
+    'blessing_shield': { id: 'blessing_shield', name: '祝福戰盾', category: 'defense', price: 1800, recipe: ['greaves_hp', 'magic_gloves', 'cloth_armor'], stats: { pDef: 150, mDef: 150, maxHp: 1100 }, uniquePassives: [{ key: 'blessing_minion', name: '祝福', desc: '對小兵與野怪造成最大生命 7% 物傷並回血 50% 傷害，冷卻 2.5s' }, { key: 'core_strike', name: '核心打擊', desc: '對敵方英雄與防禦塔造成最大生命 3.5% 物傷，冷卻 2.5s' }], desc: '合成：護脛+護手+布甲\n+150 物防、+150 魔防、+1100 生命\n唯一被動：祝福、核心打擊' },
 
-    'thorn_armor': { id: 'thorn_armor', name: '反刺甲胄', category: 'defense', price: 2200, isActive: true, activeCd: 40, recipe: ['cloth_armor', 'cloth_armor', 'greaves_hp'], stats: { pDef: 300, maxHp: 1200 }, uniquePassives: [{ key: 'thorn_reflect', name: '反刺', desc: '受到敵方英雄傷害時，將受到傷害的 10% 以真實傷害反彈給對手' }, { key: 'thorn_active', name: '反甲', desc: '主動：使用後 5 秒內，將自身受到的敵方英雄傷害的 25% 以真實傷害反彈給對手（名字改成「反彈傷害」，持續 5 秒，冷卻 40s）' }], desc: '合成：布甲*2+護脛\n+300 物防、+1200 最大生命值\n唯一被動：反刺\n唯一主動：反甲' },
+    'thorn_armor': { id: 'thorn_armor', name: '反刺甲胄', category: 'defense', price: 2020, isActive: true, activeCd: 40, recipe: ['cloth_armor', 'cloth_armor', 'greaves_hp'], stats: { pDef: 300, maxHp: 1200 }, uniquePassives: [{ key: 'thorn_reflect', name: '反刺', desc: '受到敵方英雄傷害時，將受到傷害的 10% 以真實傷害反彈給對手' }, { key: 'thorn_active', name: '反甲', desc: '主動：使用後 5 秒內，將自身受到的敵方英雄傷害的 25% 以真實傷害反彈給對手（名字改成「反彈傷害」，持續 5 秒，冷卻 40s）' }], desc: '合成：布甲*2+護脛\n+300 物防、+1200 最大生命值\n唯一被動：反刺\n唯一主動：反甲' },
+    'fire_armor': { id: 'fire_armor', name: '火甲', category: 'defense', price: 2120, recipe: ['cloth_armor', 'greaves_hp'], stats: { pDef: 120, maxHp: 1200 }, uniquePassives: [{ key: 'burn_aura', name: '灼燒', desc: '每 0.5 秒對周遭 120 以內的所有敵人造成 10 + 自身 1% 最大生命值的魔法傷害' }], desc: '合成：布甲+護脛\n+120 物理防禦、+1200 生命值' },
+    'rock_shield': { id: 'rock_shield', name: '岩盾', category: 'defense', price: 1980, isActive: true, activeCd: 60, recipe: ['life_pendant', 'life_pendant', 'life_pendant', 'life_pendant'], stats: { maxHp: 2000 }, uniquePassives: [{ key: 'rock_active', name: '岩盾', desc: '主動：使用後獲得自身最大生命值 200% 的護盾，持續 5 秒，被控制時可用（冷卻 60 秒）' }], desc: '合成：生命吊墜*4\n+2000 最大生命' },
+    'fairy_pendant': { id: 'fairy_pendant', name: '仙靈吊墜', category: 'defense', price: 2320, recipe: ['magic_gloves', 'power_belt'], stats: { cdr: 0.10, mDef: 200, maxHp: 1000 }, uniquePassives: [{ key: 'fairy_shield', name: '仙靈', desc: '脫戰時獲得一個可吸收 1300 魔法傷害的護盾（紫色護盾）' }, { key: 'harmony', name: '調和', desc: '獲得 112 點魔法防禦' }], desc: '合成：護手+元力腰帶\n+10% 冷卻縮減、+200 魔法防禦、+1000 最大生命' },
+    'frost_robe': { id: 'frost_robe', name: '寒冰戰袍', category: 'defense', price: 1970, recipe: ['silver_bracer', 'greaves_hp', 'short_sword'], stats: { cdr: 0.15, maxHp: 1100, pAtk: 50 }, uniquePassives: [{ key: 'elemental_force_frost', name: '元素之力', desc: '使用完技能後的下一次普攻會對敵方額外造成 20% 物理攻擊加成並緩速該目標 40%，持續 2 秒' }], desc: '合成：銀輝護腕+護脛+短劍\n+15% 冷卻縮減、+1100 生命值、+50 物理攻擊' },
 
     'boots': { id: 'boots', name: '布鞋', category: 'movement', price: 250, isBoot: true, stats: {}, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }], desc: '唯一被動：跑速 - 移速加 20%' },
     'magic_boots': { id: 'magic_boots', name: '法術之靴', category: 'movement', price: 750, isBoot: true, recipe: ['magic_book', 'boots'], stats: { mPierce: 90 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }], desc: '合成：魔法書+布鞋\n+90 魔法穿透；唯一被動：跑速' },
     'war_boots': { id: 'war_boots', name: '攻速之靴', category: 'movement', price: 750, isBoot: true, recipe: ['dagger', 'boots'], stats: { atkSpeed: 0.20 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }, { key: 'life_steal', name: '吸取', desc: '獲得 5% 物理吸血' }], desc: '合成：短刀+布鞋\n+20% 攻速；唯一被動：跑速、吸取' },
-    'flashy_boots': { id: 'flashy_boots', name: '吟遊之靴', category: 'movement', price: 750, isBoot: true, recipe: ['magic_bracelet', 'boots'], stats: { cdr: 0.10 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }, { key: 'flashy_cdr', name: '冷縮', desc: '獲得挑戰者技能 15% 冷卻縮減' }], desc: '合成：魔力手鐲+布鞋\n+10% 冷卻縮減；唯一被動：跑速、冷縮' },
-    'gilded_greaves': { id: 'gilded_greaves', name: '聖騎士之靴', category: 'movement', price: 750, isBoot: true, recipe: ['magic_gloves', 'boots'], stats: { mDef: 90 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }, { key: 'tenacity', name: '韌性', desc: '獲得 15% 韌性' }], desc: '合成：護手+布鞋\n+90 魔防；唯一被動：跑速、韌性' },
+    'flashy_boots': { id: 'flashy_boots', name: '吟遊之靴', category: 'movement', price: 750, isBoot: true, recipe: ['magic_bracelet', 'boots'], stats: { cdr: 0.15 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }, { key: 'flashy_cdr', name: '冷縮', desc: '獲得挑戰者技能 15% 冷卻縮減' }], desc: '合成：魔力手鐲+布鞋\n+15% 冷卻縮減；唯一被動：跑速、冷縮' },
+    'gilded_greaves': { id: 'gilded_greaves', name: '聖騎士之靴', category: 'movement', price: 750, isBoot: true, recipe: ['magic_gloves', 'boots'], stats: { mDef: 90 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }, { key: 'tenacity', name: '韌性', desc: '獲得 35% 韌性（控制效果減少）' }], desc: '合成：護手+布鞋\n+90 魔防；唯一被動：跑速、韌性' },
     'sonic_boots': { id: 'sonic_boots', name: '物防鞋', category: 'movement', price: 750, isBoot: true, recipe: ['cloth_armor', 'boots'], stats: { pDef: 140 }, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }, { key: 'sonic_def', name: '物防', desc: '對方物理攻擊少 10%' }], desc: '合成：布甲+布鞋\n+140 物防；唯一被動：跑速、物防' },
     'hermes_select': { id: 'hermes_select', name: '遊蕩者之靴', category: 'movement', price: 750, isBoot: true, recipe: ['boots'], stats: {}, uniquePassives: [{ key: 'boot_speed', name: '跑速', desc: '移速加 20%' }, { key: 'hermes_ooc', name: '遊蕩', desc: '脫戰後跑速多增加 100%' }], desc: '合成：布鞋\n唯一被動：跑速、遊蕩（脫戰 +100% 跑速）' }
 };
@@ -856,6 +869,15 @@ function buyItemForHero(hero, itemId) {
         }
     }
 
+    if (item.isActive) {
+        let tmpA = [...hero.inventory];
+        (item.recipe || []).forEach(c => { let ix = tmpA.indexOf(c); if (ix !== -1) tmpA.splice(ix, 1); });
+        if (tmpA.filter(id => ITEM_DB[id] && ITEM_DB[id].isActive).length >= 2) {
+            if (hero.isPlayer) triggerAnnouncement('最多只能擁有2件主動裝備！', '#ff4444');
+            return false;
+        }
+    }
+
     let cost = getEffectiveBuyPrice(hero, item);
     if (hero.gold < cost) return false;
 
@@ -905,7 +927,7 @@ function sellItemForHero(hero, slotIndex) {
 }
 
 function getActiveItemList(h) {
-    return ['frost_orb', 'thorn_armor'].filter(id => h && h.inventory.includes(id));
+    return ['frost_orb', 'thorn_armor', 'void_blade', 'rock_shield', 'sun_bow'].filter(id => h && h.inventory.includes(id)).slice(0, 2);
 }
 
 function triggerActiveItemSkill(slot = 0) {
@@ -916,6 +938,33 @@ function triggerActiveItemSkill(slot = 0) {
         player.thornCd = 40;
         player.thornActiveTimer = 5.0;
         damageTexts.push({ x: player.x, y: player.y - 45, value: '反彈傷害！', color: '#fca5a5', life: 1.0 });
+        updateActiveItemUI();
+        updateStatusBuffBar();
+        return;
+    }
+    if (activeId === 'void_blade' && (player.voidBladeCd || 0) <= 0 && !player.isReviving) {
+        player.voidBladeCd = 60;
+        player.voidGuardTimer = 2.0;
+        damageTexts.push({ x: player.x, y: player.y - 45, value: '驅散！減傷40%', color: '#e2e8f0', life: 1.0 });
+        updateActiveItemUI();
+        updateStatusBuffBar();
+        return;
+    }
+    if (activeId === 'rock_shield' && (player.rockShieldCd || 0) <= 0 && !player.isReviving) {
+        player.rockShieldCd = 60;
+        let rv = player.maxHp * 2.0;
+        player.shield = (player.shield || 0) + rv;
+        player.rockShieldVal = rv;
+        player.rockShieldTimer = 5.0;
+        damageTexts.push({ x: player.x, y: player.y - 45, value: `岩盾 +${Math.floor(rv)}`, color: '#d6d3d1', life: 1.0 });
+        updateActiveItemUI();
+        updateStatusBuffBar();
+        return;
+    }
+    if (activeId === 'sun_bow' && (player.sunBowCd || 0) <= 0 && !player.isReviving) {
+        player.sunBowCd = 30;
+        player.sunBowTimer = 5.0;
+        damageTexts.push({ x: player.x, y: player.y - 45, value: '追日！射程+40', color: '#fde047', life: 1.0 });
         updateActiveItemUI();
         updateStatusBuffBar();
         return;
@@ -954,8 +1003,10 @@ function updateActiveItemUI() {
         let id = list[idx];
         if (!id) { btn.classList.add('hidden'); return; }
         btn.classList.remove('hidden');
-        let cd = id === 'frost_orb' ? (player.frostOrbCd || 0) : (player.thornCd || 0);
-        if (nameEl) nameEl.innerText = id === 'frost_orb' ? '凝霜' : '反甲';
+        const ACT_CD = { frost_orb: 'frostOrbCd', thorn_armor: 'thornCd', void_blade: 'voidBladeCd', rock_shield: 'rockShieldCd', sun_bow: 'sunBowCd' };
+        const ACT_NAME = { frost_orb: '凝霜', thorn_armor: '反甲', void_blade: '驅散', rock_shield: '岩盾', sun_bow: '追日' };
+        let cd = player[ACT_CD[id]] || 0;
+        if (nameEl) nameEl.innerText = ACT_NAME[id] || '主動';
         if (cd > 0) {
             if (cdEl) cdEl.innerText = `${Math.ceil(cd)}s`;
             btn.style.opacity = '0.6';
@@ -967,16 +1018,20 @@ function updateActiveItemUI() {
 }
 
 function getAiBuildPlan(role) {
-    if (role === 'mage') {
-        return ['magic_boots', 'magic_book', 'astrolabe', 'devil_smile', 'burst_staff', 'lich_crown'];
-    }
     if (role === 'tank') {
-        return ['gilded_greaves', 'cloth_armor', 'magic_gloves', 'life_pendant', 'aegis_shield', 'thorn_armor'];
+        return ['sonic_boots', 'druid_armor', 'aegis_shield', 'fire_armor', 'nirvana_blade', 'longevity_talisman'];
     }
-    if (role === 'assassin') {
-        return ['war_boots', 'short_sword', 'gladiator_spear', 'piercing_spear', 'muramasa', 'nirvana_blade'];
+    if (role === 'warrior') {
+        return ['flashy_boots', 'steel_lance', 'soul_blade', 'druid_armor', 'nirvana_blade', 'king_of_swords'];
     }
-    return ['war_boots', 'short_sword', 'dagger', 'dragon_bone_sword', 'saint_sword', 'king_of_swords'];
+    if (role === 'shooter') {
+        return ['war_boots', 'saint_sword', 'dragon_bone_sword', 'hurricane_blades', 'morning_star', 'reaper_scythe'];
+    }
+    if (role === 'mage') {
+        return ['magic_boots', 'devil_smile', 'burst_staff', 'soul_book', 'lich_crown', 'sacred_tome'];
+    }
+    // assassin
+    return ['gilded_greaves', 'piercing_spear', 'omni_arms', 'saint_sword', 'reaper_scythe', 'king_of_swords'];
 }
 
 function freeSlotForAi(aiEntity, targetItem) {
@@ -1349,18 +1404,18 @@ const HERO_DB = {
     },
     'nakroth': { 
         name: '納克羅斯', type: '刺客 / 高機動性', role: 'assassin', baseHp: 5600, hpGrowth: 200, 
-        atk: 200, atkGrowth: 17, atkInterval: 0.4, atkRecovery: 0.3, range: 120,
-        skillConfig: { 1: { type: 'position', range: 240, circleRadius: 70 }, 2: { type: 'direction', range: 240 }, 3: { type: 'direction', range: 180 } }
+        atk: 200, atkGrowth: 17, atkInterval: 0.4, atkRecovery: 0.3, range: 60,
+        skillConfig: { 1: { type: 'position', range: 240, circleRadius: 70 }, 2: { type: 'direction', range: 240 }, 3: { type: 'direction', range: 150 } }
     },
     'ryoma': { 
         name: '龍馬', type: '戰士 / 槍尖爆發', role: 'warrior', baseHp: 6300, hpGrowth: 240, 
-        atk: 180, atkGrowth: 15, atkInterval: 0.5, atkRecovery: 0.3, range: 120,
-        skillConfig: { 1: { type: 'direction', range: 180 }, 2: { type: 'direction', range: 180 }, 3: { type: 'direction', range: 180 } }
+        atk: 180, atkGrowth: 15, atkInterval: 0.5, atkRecovery: 0.3, range: 60,
+        skillConfig: { 1: { type: 'direction', range: 150 }, 2: { type: 'direction', range: 150 }, 3: { type: 'direction', range: 150 } }
     },
     'quillen': { 
         name: '奎倫', type: '刺客 / 背擊必爆', role: 'assassin', baseHp: 5600, hpGrowth: 200, 
-        atk: 190, atkGrowth: 10, atkInterval: 0.5, atkRecovery: 0.3, range: 120,
-        skillConfig: { 1: { type: 'direction', range: 120 }, 2: { type: 'direction', range: 120 }, 3: { type: 'direction', range: 180 } }
+        atk: 190, atkGrowth: 10, atkInterval: 0.5, atkRecovery: 0.3, range: 60,
+        skillConfig: { 1: { type: 'direction', range: 60 }, 2: { type: 'direction', range: 60 }, 3: { type: 'direction', range: 150 } }
     },
     'krixi': { 
         name: '克里希', type: '法師 / 魔法爆發', role: 'mage', baseHp: 5600, hpGrowth: 220, 
@@ -1374,33 +1429,33 @@ const HERO_DB = {
     },
     'tarra': {
         name: '塔拉', type: '坦克 / 狂血不死', role: 'tank', baseHp: 6500, hpGrowth: 300,
-        atk: 160, atkGrowth: 15, atkInterval: 0.5, atkRecovery: 0.3, range: 120,
-        skillConfig: { 1: { type: 'range', range: 120 }, 2: { type: 'position', range: 240, circleRadius: 75 }, 3: { type: 'range', range: 0 } }
+        atk: 160, atkGrowth: 15, atkInterval: 0.5, atkRecovery: 0.3, range: 60,
+        skillConfig: { 1: { type: 'range', range: 60 }, 2: { type: 'position', range: 240, circleRadius: 75 }, 3: { type: 'range', range: 0 } }
     },
     'liliana': {
         name: '莉莉安', type: '法師 / 雙型態切換', role: 'mage', baseHp: 5600, hpGrowth: 220,
         atk: 180, atkGrowth: 17, atkInterval: 0.5, atkRecovery: 0.3, range: 240,
-        skillConfig: { 1: { type: 'position', range: 240, circleRadius: 65 }, 2: { type: 'direction', range: 240 }, 3: { type: 'direction', range: 180 } }
+        skillConfig: { 1: { type: 'position', range: 240, circleRadius: 65 }, 2: { type: 'direction', range: 240 }, 3: { type: 'direction', range: 150 } }
     },
     'raz': {
         name: '拉茲', type: '法師 / 拳王擊退', role: 'mage', baseHp: 5600, hpGrowth: 220,
-        atk: 190, atkGrowth: 15, atkInterval: 0.7, atkRecovery: 0.4, range: 120,
-        skillConfig: { 1: { type: 'direction', range: 120 }, 2: { type: 'direction', range: 240 }, 3: { type: 'direction', range: 180 } }
+        atk: 190, atkGrowth: 15, atkInterval: 0.7, atkRecovery: 0.4, range: 60,
+        skillConfig: { 1: { type: 'direction', range: 60 }, 2: { type: 'direction', range: 240 }, 3: { type: 'direction', range: 150 } }
     },
     'murad': {
         name: '莫拉', type: '戰士 / 時空印記劍影', role: 'warrior', baseHp: 6300, hpGrowth: 240,
-        atk: 180, atkGrowth: 17, atkInterval: 0.6, atkRecovery: 0.2, range: 120,
-        skillConfig: { 1: { type: 'direction', range: 120 }, 2: { type: 'range', range: 180 }, 3: { type: 'range', range: 180 } }
+        atk: 180, atkGrowth: 17, atkInterval: 0.6, atkRecovery: 0.2, range: 60,
+        skillConfig: { 1: { type: 'direction', range: 60 }, 2: { type: 'range', range: 150 }, 3: { type: 'range', range: 150 } }
     },
     'butterfly': {
         name: '刀鋒寶貝', type: '刺客 / 收割暴擊', role: 'assassin', baseHp: 5600, hpGrowth: 200,
-        atk: 180, atkGrowth: 10, atkInterval: 0.5, atkRecovery: 0.3, range: 120,
-        skillConfig: { 1: { type: 'range', range: 120 }, 2: { type: 'direction', range: 180 }, 3: { type: 'pointing', range: 240, circleRadius: 65 } }
+        atk: 180, atkGrowth: 10, atkInterval: 0.5, atkRecovery: 0.3, range: 60,
+        skillConfig: { 1: { type: 'range', range: 60 }, 2: { type: 'direction', range: 150 }, 3: { type: 'pointing', range: 240, circleRadius: 65 } }
     },
     'lindis': { 
         name: '蘭鐸', type: '射手 / 靈動刺客', role: 'shooter', baseHp: 5200, hpGrowth: 200, 
         atk: 60, atkGrowth: 10, atkInterval: 0.3, atkRecovery: 0.15, range: 240,
-        skillConfig: { 1: { type: 'direction', range: 120 }, 2: { type: 'range', range: 240 }, 3: { type: 'direction', range: 180 } }
+        skillConfig: { 1: { type: 'direction', range: 60 }, 2: { type: 'range', range: 240 }, 3: { type: 'direction', range: 150 } }
     },
     'slimz': {
         name: '史蘭茲', type: '射手 / 長矛兔王', role: 'shooter', baseHp: 5100, hpGrowth: 190,
@@ -1409,21 +1464,27 @@ const HERO_DB = {
     },
     'xiaoqing': {
         name: '筱青', type: '戰士 / 連擊壁咚', role: 'warrior', baseHp: 6200, hpGrowth: 230,
-        atk: 160, atkGrowth: 10, atkInterval: 0.6, atkRecovery: 0.3, range: 120,
-        skillConfig: { 1: { type: 'direction', range: 180, width: 60 }, 2: { type: 'direction', range: 180, width: 120 }, 3: { type: 'direction', range: 180, width: 120 } }
+        atk: 160, atkGrowth: 10, atkInterval: 0.6, atkRecovery: 0.3, range: 60,
+        skillConfig: { 1: { type: 'direction', range: 150, width: 60 }, 2: { type: 'direction', range: 150, width: 120 }, 3: { type: 'direction', range: 150, width: 120 } }
     },
     'florentino': {
         name: '弗洛倫', type: '戰士 / 劍舞拾花', role: 'warrior', baseHp: 6200, hpGrowth: 230,
-        atk: 160, atkGrowth: 10, atkInterval: 0.6, atkRecovery: 0.3, range: 120,
-        skillConfig: { 1: { type: 'direction', range: 180, width: 60 }, 2: { type: 'pointing', range: 120, circleRadius: 65, highlight: true }, 3: { type: 'direction', range: 180, width: 60 } }
+        atk: 160, atkGrowth: 10, atkInterval: 0.4, atkRecovery: 0.2, range: 60,
+        skillConfig: { 1: { type: 'direction', range: 150, width: 60 }, 2: { type: 'pointing', range: 60, circleRadius: 65, highlight: true }, 3: { type: 'direction', range: 150, width: 60 } }
     },
     'bull': {
         name: '牛魔王', type: '坦克 / 怒氣蠻牛', role: 'tank', baseHp: 7000, hpGrowth: 330,
-        atk: 60, atkGrowth: 10, atkInterval: 1.0, atkRecovery: 0.4, range: 120,
-        skillConfig: { 1: { type: 'direction', range: 180, width: 80 }, 2: { type: 'range', range: 240 }, 3: { type: 'direction', range: 120, width: 80 } }
+        atk: 60, atkGrowth: 10, atkInterval: 1.0, atkRecovery: 0.4, range: 60,
+        skillConfig: { 1: { type: 'direction', range: 150, width: 80 }, 2: { type: 'range', range: 240 }, 3: { type: 'direction', range: 120, width: 80 } }
+    },
+    'biluoer': {
+        name: '比洛爾', type: '刺客 / 人獸切換', role: 'assassin', baseHp: 5600, hpGrowth: 200,
+        atk: 50, atkGrowth: 20, atkInterval: 0.2, atkRecovery: 0.1, range: 60,
+        skillConfig: { 1: { type: 'direction', range: 60 }, 2: { type: 'range', range: 150 }, 3: { type: 'direction', range: 240 } }
     }
 };
 
+let suppressCrit = false;
 let blueKills = 0, redKills = 0;
 let kills = 0, deaths = 0, assists = 0;
 let player = null, aiHero = null, entities = [], skillEffects = [], attackEffects = [], damageTexts = [], camera = { x: 0, y: 0 };
@@ -1484,7 +1545,7 @@ function buildHeroSelectGrid() {
 }
 
 function castChallengerSpell() {
-    if (challengerCooldown > 0 || !player || !player.alive || player.isStunned || player.isCastingAction) return;
+    if (challengerCooldown > 0 || !player || !player.alive || player.isStunned || (player.isCastingAction && !(player.heroKey === 'bull' && player.bullUltActive))) return;
     let cReduction = player.equipBonuses.challengerCdr || 0;
     challengerCooldown = 90 * (1 - cReduction);
     challengerBuffTimer = 1.0;
@@ -1780,25 +1841,29 @@ document.querySelectorAll('.skill-btn').forEach(btn => {
         try { btn.setPointerCapture(e.pointerId); } catch(err) {}
         let rect = btn.getBoundingClientRect();
         let heroData = HERO_DB[player.heroKey];
-        let cfg = (heroData.skillConfig && heroData.skillConfig[skillId]) ? heroData.skillConfig[skillId] : { type: 'direction', range: 180 };
+        let cfg = (heroData.skillConfig && heroData.skillConfig[skillId]) ? heroData.skillConfig[skillId] : { type: 'direction', range: 150 };
 
         if (player.heroKey === 'liliana') {
             if (player.lilianaForm === 'human') {
                 if (skillId === 1) cfg = { type: 'position', range: 240, circleRadius: 65 };
                 else if (skillId === 2) cfg = { type: 'direction', range: 240 };
-                else if (skillId === 3) cfg = { type: 'direction', range: 180 };
+                else if (skillId === 3) cfg = { type: 'direction', range: 150 };
             } else {
-                if (skillId === 1) cfg = { type: 'direction', range: 120 };
+                if (skillId === 1) cfg = { type: 'direction', range: 60 };
                 else if (skillId === 2) {
                     let st = heroSkillStage['liliana'][2];
                     if (st && st.foxStage2Ready) cfg = { type: 'range', range: 240 };
-                    else cfg = { type: 'direction', range: 120 };
+                    else cfg = { type: 'direction', range: 60 };
                 }
-                else if (skillId === 3) cfg = { type: 'direction', range: 180 };
+                else if (skillId === 3) cfg = { type: 'direction', range: 150 };
             }
+        } else if (player.heroKey === 'biluoer' && player.biluoerBeast) {
+            if (skillId === 1) cfg = { type: 'direction', range: 60 };
+            else if (skillId === 2) cfg = { type: 'direction', range: 150 };
+            else cfg = { type: 'direction', range: 180 };
         } else if (player.heroKey === 'xiaoqing' && skillId === 3) {
-            if (player.xiaoqingS3Stage2Ready) cfg = { type: 'direction', range: 180, width: 60 };
-            else cfg = { type: 'direction', range: 180, width: 120 };
+            if (player.xiaoqingS3Stage2Ready) cfg = { type: 'direction', range: 150, width: 60 };
+            else cfg = { type: 'direction', range: 150, width: 120 };
         }
 
         let initialDirX = joystickDir.x !== 0 ? joystickDir.x : (player.team === 'blue' ? 1 : -1);
@@ -1953,12 +2018,26 @@ class Entity {
     takeDamage(dmg, sourceTeam, type = 'physical', attackerEntity = null) {
         if (!this.alive) return;
         if (this.isReviving) return;
+        if (this instanceof Minion && attackerEntity instanceof Hero && attackerEntity.team !== this.team) {
+            if (!this.damagers) this.damagers = new Set();
+            this.damagers.add(attackerEntity);
+        }
+        if (attackerEntity instanceof Hero && attackerEntity !== this && type === 'physical' && !suppressCrit && attackerEntity.equipBonuses) {
+            let cr = attackerEntity.equipBonuses.critRate || 0;
+            if (cr > 0 && Math.random() < cr) {
+                dmg *= (2 + (attackerEntity.equipBonuses.critDmgBonus || 0));
+                damageTexts.push({ x: this.x, y: this.y - 64, value: '👑', color: '#fde047', life: 0.8 });
+                if (attackerEntity.equipBonuses.hasGaleCrit) attackerEntity.galeTimer = 2.0;
+            }
+        }
 
         if (this instanceof Hero) {
             this.outOfCombatTimer = 0; 
             if (this.isUntargetable) return;
             if ((this.reaperImmortalTimer || 0) > 0) return;
             if (this.isDamageReduced) dmg *= (1 - (this.damageReductionRatio || 0.5));
+            if ((this.voidGuardTimer || 0) > 0) dmg *= 0.6;
+            if (attackerEntity && attackerEntity.crippledBy === this && (attackerEntity.crippleTimer || 0) > 0) dmg *= 0.8;
             if ((this.florentinoUltTimer || 0) > 0) dmg *= 0.8;
             if (this.heroKey === 'bull') dmg *= (1 - Math.min(0.20, Math.floor((this.bullRage || 0) / 5) * 0.01));
 
@@ -2017,6 +2096,10 @@ class Entity {
                 if (!this.recentAttackers) this.recentAttackers = new Map();
                 this.recentAttackers.set(attackerEntity, gameTimeSeconds);
                 this.lastHeroAttacker = { h: attackerEntity, t: gameTimeSeconds };
+                if (attBonuses.hasSoulBind) {
+                    this.soulBindStacks = Math.min(2, (this.soulBindStacks || 0) + 1);
+                    this.soulBindTimer = 5.0;
+                }
                 if (attBonuses.hasSteelLance) {
                     this.lancePierceStacks = Math.min(4, (this.lancePierceStacks || 0) + 1);
                     this.lancePierceTimer = 300;
@@ -2040,6 +2123,11 @@ class Entity {
             }
         }
 
+        if (type === 'magical' && (this.fairyShield || 0) > 0) {
+            let ab = Math.min(this.fairyShield, dmg);
+            this.fairyShield -= ab;
+            dmg -= ab;
+        }
         if (type !== 'true' && this.shield > 0) {
             if (this.shield >= dmg) {
                 this.shield -= dmg;
@@ -2261,12 +2349,13 @@ class Minion extends Entity {
         let baseGold = this.type === 'melee' ? Math.floor(Math.random() * 21) + 50 : Math.floor(Math.random() * 41) + 80;
         let baseExp = this.type === 'melee' ? 10 : 15;
 
-        let isLastHit = (attackerEntity && attackerEntity instanceof Hero && attackerEntity.team === sourceTeam);
-        let finalGold = isLastHit ? baseGold * 1.2 : baseGold;
+        // 兵線金錢：由有打到這隻小兵的敵方英雄平分
+        let contributors = this.damagers ? Array.from(this.damagers).filter(h => h.team === sourceTeam && h.alive) : [];
+        let goldShare = contributors.length > 0 ? Math.floor(baseGold / contributors.length) : 0;
 
         entities.forEach(e => {
             if (e instanceof Hero && e.alive && e.team === sourceTeam) {
-                let giveGold = (e === attackerEntity || !isLastHit) ? finalGold : (baseGold * 0.5);
+                let giveGold = contributors.includes(e) ? goldShare : 0;
                 e.gainExpAndGold(baseExp, giveGold);
                 if (e.heroKey === 'butterfly') {
                     e.butterflyStacks = Math.min(3, e.butterflyStacks + 1);
@@ -2375,6 +2464,7 @@ class Hero extends Entity {
         this.razPassiveTimer = 0;
         this.razAtkCount = 0;
         this.razHasEnhancedAtk = false;
+        this.biluoerBeast = false; this.biluoerBeastTimer = 0; this.biluoerEnh = 0; this.biluoerEnhTimer = 0;
 
         this.muradStage1Count = 1;
         this.muradShadowPos = null;
@@ -2467,6 +2557,7 @@ class Hero extends Entity {
         this.atkCooldown = 0;
         this.attackLockTimer = 0;
         this.isRetreatingForHeal = false;
+        this.biluoerBeast = false; this.biluoerBeastTimer = 0; this.biluoerEnh = 0; this.biluoerEnhTimer = 0;
         this.statusText = '';
         this.statusDuration = 0;
         if (!this.isPlayer) runAiShopping(this);
@@ -2494,6 +2585,12 @@ class Hero extends Entity {
             elementalCd: this.equipBonuses ? this.equipBonuses.elementalCd : 0
         };
         let appliedUniquePassives = new Set();
+        // 元素之力優先級：全能武器 > 寒冰戰袍 > 密咒之刃
+        [['omni_arms', 'omni'], ['frost_robe', 'frost'], ['curse_blade', 'curse']].some(([iid, t]) => {
+            if (this.inventory.includes(iid)) { b.elementalType = t; b.hasElementalForce = true; return true; }
+            return false;
+        });
+        let isRangedHero = !!(this.heroData && (this.heroData.range || 0) >= 240);
 
         this.inventory.forEach(id => {
             let it = ITEM_DB[id];
@@ -2527,12 +2624,12 @@ class Hero extends Entity {
                     if (up.key === 'boot_speed') b.bootSpeed = 0.20;
                     if (up.key === 'life_steal') b.hasBootLifesteal = true;
                     if (up.key === 'flashy_cdr') b.challengerCdr = 0.15;
-                    if (up.key === 'tenacity') b.tenacity = 0.15;
+                    if (up.key === 'tenacity') b.tenacity = 0.35;
                     if (up.key === 'sonic_def') b.physDmgReduce = 0.10;
                     if (up.key === 'hermes_ooc') b.hermesOocSpeed = 1.00;
                     if (up.key === 'gale_step') b.galesStep = true;
                     if (up.key === 'lance_pierce_stack') b.hasSteelLance = true;
-                    if (up.key === 'pierce_through') b.pPiercePct = Math.max(b.pPiercePct, 0.15);
+                    if (up.key === 'pierce_through') b.pPiercePct = Math.max(b.pPiercePct, 0.35);
                     if (up.key === 'crit_rate_up') b.critRate += 0.20;
                     if (up.key === 'crit_dmg_up') b.critDmgBonus += 0.40;
                     if (up.key === 'execute_low_hp') b.executeLowHp = true;
@@ -2553,6 +2650,16 @@ class Hero extends Entity {
                     if (up.key === 'reaper_immortal') b.hasReaper = true;
                     if (up.key === 'elemental_force') b.hasElementalForce = true;
                     if (up.key === 'spell_to_cdr') b.hasSpellToCdr = true;
+                    if (up.key === 'soul_bind') b.hasSoulBind = true;
+                    if (up.key === 'cripple') b.hasCripple = true;
+                    if (up.key === 'aim') b.hasAim = true;
+                    if (up.key === 'gale_crit') b.hasGaleCrit = true;
+                    if (up.key === 'frost_extreme') b.hasFrostExtreme = true;
+                    if (up.key === 'frost_slow') b.hasFrostSlow = true;
+                    if (up.key === 'morning_star') { b.hasMorningStar = true; b.pPierce += isRangedHero ? 200 : 100; }
+                    if (up.key === 'burn_aura') b.hasBurnAura = true;
+                    if (up.key === 'fairy_shield') b.hasFairyShield = true;
+                    if (up.key === 'harmony') b.mDef += 112;
                 });
             }
         });
@@ -2610,14 +2717,14 @@ class Hero extends Entity {
             mAtk: mAtk,
             mDef: mDef,
             cdr: this.equipBonuses.cdr,
-            tenacity: this.equipBonuses.tenacity,
+            tenacity: Math.max(this.equipBonuses.tenacity || 0, (this.galeTimer || 0) > 0 ? 0.30 : 0),
             physDmgReduce: this.equipBonuses.physDmgReduce
         };
     }
 
     applyStun(durationSec, label = '暈眩') {
         if (this.isSuperArmor) return;
-        let ten = this.equipBonuses.tenacity || 0;
+        let ten = Math.max(this.equipBonuses.tenacity || 0, (this.galeTimer || 0) > 0 ? 0.30 : 0);
         let actualSec = durationSec * (1 - ten);
         this.setCC(label, actualSec);
         this.isStunned = true;
@@ -2802,6 +2909,62 @@ class Hero extends Entity {
 }
 
 Hero.prototype.tickItemTimers = function() {
+    if (this.heroKey === 'biluoer') {
+        if (this.biluoerBeast && this.biluoerBeastTimer > 0) {
+            this.biluoerBeastTimer -= 1 / 60;
+            if (this.biluoerBeastTimer <= 0) {
+                this.biluoerBeast = false; this.biluoerBeastTimer = 0;
+                let lv = this.isPlayer ? (skillLevels[1] || 1) : ((this.aiLvls && this.aiLvls[1]) || 1);
+                heroCds(this)[1] = Math.max(1.5, 6.0 - (lv - 1) * 0.2) * (1 - (this.equipBonuses.cdr || 0));
+            }
+        }
+        if ((this.biluoerEnhTimer || 0) > 0) {
+            this.biluoerEnhTimer -= 1 / 60;
+            if (this.biluoerEnhTimer <= 0) { this.biluoerEnhTimer = 0; this.biluoerEnh = 0; }
+        }
+    }
+    ['voidBladeCd', 'rockShieldCd', 'sunBowCd', 'frostExtremeCd', 'frostSlowCd', 'crippleCd', 'crippleTimer', 'voidGuardTimer', 'sunBowTimer', 'galeTimer'].forEach(k => {
+        if ((this[k] || 0) > 0) {
+            this[k] = Math.max(0, this[k] - 1 / 60);
+            if (this.isPlayer && this[k] === 0 && /Cd$|Timer$/.test(k)) updateActiveItemUI();
+        }
+    });
+    if ((this.voidBladeCd || 0) > 0 || (this.rockShieldCd || 0) > 0 || (this.sunBowCd || 0) > 0) { if (this.isPlayer) updateActiveItemUI(); }
+    if ((this.rockShieldTimer || 0) > 0) {
+        this.rockShieldTimer -= 1 / 60;
+        if (this.rockShieldTimer <= 0) {
+            this.rockShieldTimer = 0;
+            if ((this.rockShieldVal || 0) > 0) { this.shield = Math.max(0, (this.shield || 0) - this.rockShieldVal); this.rockShieldVal = 0; }
+        }
+    }
+    if ((this.soulBindTimer || 0) > 0) {
+        this.soulBindTimer -= 1 / 60;
+        if (this.soulBindTimer <= 0) { this.soulBindTimer = 0; this.soulBindStacks = 0; }
+    }
+    if ((this.frostSlowTimer || 0) > 0) {
+        this.frostSlowTimer -= 1 / 60;
+        if (this.frostSlowTimer <= 0) {
+            this.frostSlowTimer = 0; this.frostSlowStacks = 0;
+            if (this.frostSlowActive) { this.frostSlowActive = false; this.isSlowed = false; }
+        }
+    }
+    if (this.equipBonuses.hasBurnAura && this.alive && !this.isReviving) {
+        this.burnAuraTick = (this.burnAuraTick || 0) + 1 / 60;
+        if (this.burnAuraTick >= 0.5) {
+            this.burnAuraTick = 0;
+            let auraDmg = 10 + this.maxHp * 0.01;
+            entities.forEach(e => {
+                if (!(e instanceof Building) && e.alive && e.team !== this.team && Math.hypot(e.x - this.x, e.y - this.y) <= 120 + e.radius) {
+                    e.takeDamage(auraDmg, this.team, 'magical', this);
+                }
+            });
+        }
+    }
+    if (this.equipBonuses.hasFairyShield) {
+        if ((this.fairyShield || 0) <= 0 && this.outOfCombatTimer >= 300) this.fairyShield = 1300;
+    } else {
+        this.fairyShield = 0;
+    }
     if (this.equipBonuses.dragonBasicCd > 0) this.equipBonuses.dragonBasicCd = Math.max(0, this.equipBonuses.dragonBasicCd - 1 / 60);
     if (this.equipBonuses.dragonHpCd > 0) this.equipBonuses.dragonHpCd = Math.max(0, this.equipBonuses.dragonHpCd - 1 / 60);
     if (this.equipBonuses.elementalCd > 0) this.equipBonuses.elementalCd = Math.max(0, this.equipBonuses.elementalCd - 1 / 60);
@@ -3010,7 +3173,7 @@ Hero.prototype.update = function() {
         this.aegisCycleTimer -= 1 / 60;
         if (this.aegisCycleTimer <= 0) {
             this.aegisCycleTimer = 7.0;
-            let gShield = this.maxHp * 0.20;
+            let gShield = 400 + this.maxHp * 0.06;
             this.aegisShieldVal = gShield;
             this.shield = Math.min(this.maxHp, (this.shield || 0) + gShield);
             this.aegisShieldActiveTimer = 5.0;
@@ -3131,6 +3294,7 @@ Hero.prototype.update = function() {
     if (this.heroKey === 'valhein' && this.valheinPassiveStacks > 0) speedMult += this.valheinPassiveStacks * 0.06;
     if (this.speedBuffTimer > 0) speedMult += 0.40;
     if (this.heroKey === 'tarra' && this.tarraUltimateTimer > 0) speedMult += 0.40;
+    if (this.heroKey === 'biluoer' && this.biluoerBeast) speedMult *= 1.5;
     if (this.heroKey === 'slimz') {
         let st = heroSkillStage['slimz'];
         if (st && st.s2ActiveTimer > 0) speedMult += 0.50;
@@ -3173,7 +3337,7 @@ Hero.prototype.aiTryCast = function(target, hero, dist) {
     let pend = this.aiPendingStage();
     if (pend && this.aiCds[pend] <= 0) {
         let pt = hero || target;
-        let pcfg = (HERO_DB[this.heroKey].skillConfig || {})[pend] || { type: 'direction', range: 180 };
+        let pcfg = (HERO_DB[this.heroKey].skillConfig || {})[pend] || { type: 'direction', range: 150 };
         let pd = pt ? Math.hypot(pt.x - this.x, pt.y - this.y) : 0;
         let pdx = pt ? (pt.x - this.x) / (pd || 1) : Math.cos(this.rotation || 0);
         let pdy = pt ? (pt.y - this.y) / (pd || 1) : Math.sin(this.rotation || 0);
@@ -3196,7 +3360,7 @@ Hero.prototype.aiTryCast = function(target, hero, dist) {
         if (!tgt) continue;
         let d = Math.hypot(tgt.x - this.x, tgt.y - this.y);
         let dx = (tgt.x - this.x) / (d || 1), dy = (tgt.y - this.y) / (d || 1);
-        let range = cfg.range || 180;
+        let range = cfg.range || 150;
         let ok = false, custom, pointed = null;
         if (cfg.type === 'direction') ok = d <= range + tgt.radius;
         else if (cfg.type === 'position') { ok = d <= range + 30; custom = Math.min(d, range); }
@@ -3299,22 +3463,26 @@ function getAttackRangeOf(player) {
     if (!player) return 200;
     let attackRange = player.range;
     if (player.heroKey === 'liliana') {
-        attackRange = player.lilianaForm === 'human' ? 240 : 120;
+        attackRange = player.lilianaForm === 'human' ? 240 : 60;
         if (player.lilianaForm === 'fox' && player.lilianaFoxAutoReady) {
-            attackRange = 180;
+            attackRange = 150;
         }
     } else if (player.heroKey === 'ryoma' && player.hasEnhancedAttack) {
-        attackRange = 180;
+        attackRange = 150;
     } else if (player.heroKey === 'raz' && player.razHasEnhancedAtk) {
-        attackRange = 180;
+        attackRange = 150;
     } else if (player.heroKey === 'florentino' && (player.florentinoOocDashReady || player.florentinoFlowerDashReady)) {
         attackRange = 220;
     }
+    if ((player.sunBowTimer || 0) > 0 && (player.range || 0) >= 240) attackRange += 40;
     return attackRange;
 }
 
 function getHeroPassiveBarInfo(h) {
     if (!(h instanceof Hero)) return null;
+    if (h.heroKey === 'biluoer') {
+        return { ratio: (h.biluoerEnh || 0) / 3, segments: 3, color: '#22d3ee', label: `強普 ${h.biluoerEnh || 0}/3` };
+    }
     if (h.heroKey === 'valhein') {
         return { ratio: h.valheinPassiveStacks / 4, segments: 4, color: '#ffd700', label: `${h.valheinPassiveStacks}/4` };
     }
@@ -3357,12 +3525,12 @@ function getHeroPassiveBarInfo(h) {
     return null;
 }
 
-function spawnFlorentinoFlowersAround(centerX, centerY, owner, sourceDirX, sourceDirY) {
+function spawnFlorentinoFlowersAround(centerX, centerY, owner, sourceDirX, sourceDirY, flowerDist = 180) {
     let baseAngle = Math.atan2(-(sourceDirY || 0), -(sourceDirX || 1));
     for (let i = 0; i < 3; i++) {
         let ang = baseAngle + i * ((Math.PI * 2) / 3);
-        let fx = centerX + Math.cos(ang) * 180;
-        let fy = centerY + Math.sin(ang) * 180;
+        let fx = centerX + Math.cos(ang) * flowerDist;
+        let fy = centerY + Math.sin(ang) * flowerDist;
         let clamped = clampPosition(fx, fy, 20);
         florentFlowers.push({
             x: clamped.x,
@@ -3376,6 +3544,10 @@ function spawnFlorentinoFlowersAround(centerX, centerY, owner, sourceDirX, sourc
 }
 
 function applyEquipmentBasicAttackBonus(attacker, target, pAtkVal) {
+    suppressCrit = true;
+    try { _applyEquipmentBasicAttackBonus(attacker, target, pAtkVal); } finally { suppressCrit = false; }
+}
+function _applyEquipmentBasicAttackBonus(attacker, target, pAtkVal) {
     if (!attacker || !attacker.alive || !target || !target.alive) return;
     let b = attacker.equipBonuses;
     if (b.dragonBasicCd <= 0 && attacker.inventory.includes('shuriken') && !attacker.inventory.includes('dragon_bone_sword')) {
@@ -3391,13 +3563,46 @@ function applyEquipmentBasicAttackBonus(attacker, target, pAtkVal) {
     if (attacker.elementalReady && b.hasElementalForce && (b.elementalCd || 0) <= 0) {
         attacker.elementalReady = false;
         b.elementalCd = 0.5;
-        let elemDmg = calcRandomDmg(pAtkVal);
-        target.takeDamage(elemDmg, attacker.team, 'physical', attacker);
-        damageTexts.push({ x: target.x, y: target.y - 48, value: `元素+${Math.floor(elemDmg)}`, color: '#38bdf8', life: 0.8 });
+        let et = b.elementalType || 'omni';
+        let elemDmg, elemType = 'physical', elemColor = '#38bdf8';
+        if (et === 'frost') {
+            elemDmg = calcRandomDmg(pAtkVal * 0.2);
+            target.isSlowed = true; target.slowFactor = 0.4;
+            setTimeout(() => { if (target) target.isSlowed = false; }, 2000);
+        } else if (et === 'curse') {
+            elemDmg = calcRandomDmg(attacker.getFullStats().mAtk * 0.8 + pAtkVal * 0.2);
+            elemType = 'magical'; elemColor = '#c084fc';
+        } else {
+            elemDmg = calcRandomDmg(pAtkVal);
+        }
+        target.takeDamage(elemDmg, attacker.team, elemType, attacker);
+        damageTexts.push({ x: target.x, y: target.y - 48, value: `元素+${Math.floor(elemDmg)}`, color: elemColor, life: 0.8 });
+    }
+    if (b.hasAim) {
+        target.takeDamage(calcRandomDmg(20), attacker.team, 'physical', attacker);
+    }
+    if (b.hasMorningStar) {
+        let ms = (attacker.heroData && (attacker.heroData.range || 0) >= 240) ? 2 : 1;
+        let msDmg = calcRandomDmg(30 * ms + (target.maxHp || 0) * 0.01 * ms);
+        target.takeDamage(msDmg, attacker.team, 'physical', attacker);
+    }
+    if (b.hasFrostExtreme && !(target instanceof Building) && (attacker.frostExtremeCd || 0) <= 0) {
+        attacker.frostExtremeCd = 10.0;
+        let fx = (target.maxHp || 0) * 0.10;
+        target.takeDamage(fx, attacker.team, 'physical', attacker);
+        damageTexts.push({ x: target.x, y: target.y - 52, value: `極霜+${Math.floor(fx)}`, color: '#7dd3fc', life: 0.8 });
+    }
+    if (b.hasFrostSlow && target instanceof Hero && (attacker.frostSlowCd || 0) <= 0) {
+        attacker.frostSlowCd = 0.2;
+        target.frostSlowStacks = Math.min(2, (target.frostSlowStacks || 0) + 1);
+        target.frostSlowTimer = 4.0;
+        target.frostSlowActive = true;
+        target.isSlowed = true;
+        target.slowFactor = 0.2 * target.frostSlowStacks;
     }
     if (target instanceof Minion && b.hasBlessingMinion && (attacker.blessingMinionCd || 0) <= 0) {
         attacker.blessingMinionCd = 2.5;
-        let bDmg = attacker.maxHp * 0.076;
+        let bDmg = attacker.maxHp * 0.07;
         target.takeDamage(bDmg, attacker.team, 'physical', attacker);
         attacker.hp = Math.min(attacker.maxHp, attacker.hp + (bDmg * 0.5) * healMult(attacker));
     }
@@ -3409,9 +3614,21 @@ function applyEquipmentBasicAttackBonus(attacker, target, pAtkVal) {
 }
 
 function applyEquipmentSkillHitBonus(caster, target) {
+    suppressCrit = true;
+    try { _applyEquipmentSkillHitBonus(caster, target); } finally { suppressCrit = false; }
+}
+function _applyEquipmentSkillHitBonus(caster, target) {
     if (!caster || !caster.alive || !target || !target.alive) return;
     let b = caster.equipBonuses;
     let mAtkVal = caster.getFullStats().mAtk;
+    if (b.hasCripple && target instanceof Hero && (caster.crippleCd || 0) <= 0) {
+        caster.crippleCd = 10.0;
+        target.isSlowed = true; target.slowFactor = 0.3;
+        setTimeout(() => { if (target) target.isSlowed = false; }, 2000);
+        target.crippledBy = caster;
+        target.crippleTimer = 2.0;
+        damageTexts.push({ x: target.x, y: target.y - 52, value: '致殘', color: '#fca5a5', life: 0.8 });
+    }
     if (b.hasBurstPassive && (target.orbBurstCd || 0) <= 0) {
         target.orbBurstCd = 5.0;
         let baseBurst = caster.inventory.includes('burst_staff') ? (180 + mAtkVal * 0.20) : 200;
@@ -3421,7 +3638,7 @@ function applyEquipmentSkillHitBonus(caster, target) {
     }
     if (target instanceof Minion && b.hasBlessingMinion && (caster.blessingMinionCd || 0) <= 0) {
         caster.blessingMinionCd = 2.5;
-        let bDmg = caster.maxHp * 0.076;
+        let bDmg = caster.maxHp * 0.07;
         target.takeDamage(bDmg, caster.team, 'physical', caster);
         caster.hp = Math.min(caster.maxHp, caster.hp + (bDmg * 0.5) * healMult(caster));
     }
@@ -3503,8 +3720,8 @@ function performAttackAs(player, mode = 'normal') {
         }
 
         if (player.heroKey === 'florentino') {
-            player.atkCooldown = Math.round(0.6 * equipAtkSpeedMult * 60);
-            player.attackLockTimer = Math.round(0.3 * 60);
+            player.atkCooldown = Math.round(0.4 * equipAtkSpeedMult * 60);
+            player.attackLockTimer = Math.round(0.2 * 60);
             if (player.florentinoOocDashReady || player.florentinoFlowerDashReady) {
                 player.florentinoOocDashReady = false;
                 player.florentinoFlowerDashReady = false;
@@ -3537,6 +3754,49 @@ function performAttackAs(player, mode = 'normal') {
             applyEquipmentBasicAttackBonus(player, nearestTarget, pAtkVal);
             damageTexts.push({ x: nearestTarget.x, y: nearestTarget.y - 35, value: `${Math.floor(totalDmg)}`, color: '#f472b6', life: 0.8 });
             attackEffects.push({ x: nearestTarget.x, y: nearestTarget.y, life: 0.3, radius: 25, color: '#f472b6' });
+            return;
+        }
+
+        if (player.heroKey === 'biluoer') {
+            if (player.biluoerBeast) return;
+            player.atkCooldown = Math.round(0.2 * equipAtkSpeedMult * 60);
+            player.attackLockTimer = Math.round(0.1 * 60);
+            if ((player.biluoerEnh || 0) > 0) {
+                player.biluoerEnh--;
+                let ang = Math.atan2(nearestTarget.y - player.y, nearestTarget.x - player.x);
+                let adx = Math.cos(ang), ady = Math.sin(ang);
+                let ox = player.x, oy = player.y;
+                let dest = clampPosition(nearestTarget.x + adx * 150, nearestTarget.y + ady * 150, player.radius);
+                let plen = Math.hypot(dest.x - ox, dest.y - oy) || 1;
+                let pdx = (dest.x - ox) / plen, pdy = (dest.y - oy) / plen;
+                let enhBase = 400 + (player.level - 1) * 10 + pAtkVal * 0.5;
+                let hits = entities.filter(e => !(e instanceof Building) && e.alive && e.team !== player.team && !e.isUntargetable && inDirRect(e, ox, oy, pdx, pdy, plen, 60));
+                let dealt = 0;
+                hits.forEach(e => {
+                    let d = calcRandomDmg(enhBase);
+                    let before = e.hp + (e.shield || 0);
+                    e.takeDamage(d, player.team, 'physical', player);
+                    dealt += Math.max(0, before - (e.hp + (e.shield || 0)));
+                    applyEquipmentBasicAttackBonus(player, e, pAtkVal);
+                    damageTexts.push({ x: e.x, y: e.y - 38, value: `${Math.floor(d)}`, color: '#22d3ee', life: 0.85 });
+                });
+                let heal = dealt * 0.5 * (hits.length >= 2 ? 2 : 1) * healMult(player);
+                if (heal > 0) {
+                    player.hp = Math.min(player.maxHp, player.hp + heal);
+                    damageTexts.push({ x: player.x, y: player.y - 50, value: `+${Math.floor(heal)}`, color: '#00e676', life: 0.8 });
+                }
+                let bcds = heroCds(player);
+                bcds[2] = Math.max(0, (bcds[2] || 0) - 0.5);
+                player.startDash(dest.x, dest.y, 45, 0.15);
+                attackEffects.push({ x: nearestTarget.x, y: nearestTarget.y, life: 0.3, radius: 30, color: '#22d3ee' });
+                if (player === getHumanPlayer()) updateSkillUI();
+                return;
+            }
+            let normDmg = calcRandomDmg(rawFinalAtk);
+            nearestTarget.takeDamage(normDmg, player.team, 'physical', player);
+            applyEquipmentBasicAttackBonus(player, nearestTarget, pAtkVal);
+            damageTexts.push({ x: nearestTarget.x, y: nearestTarget.y - 35, value: `${Math.floor(normDmg)}`, color: '#22d3ee', life: 0.8 });
+            attackEffects.push({ x: nearestTarget.x, y: nearestTarget.y, life: 0.3, radius: 25, color: '#22d3ee' });
             return;
         }
 
@@ -3698,8 +3958,8 @@ function performAttackAs(player, mode = 'normal') {
                 totalDmg *= 1.7;
 
                 let angleToTarget = Math.atan2(nearestTarget.y - player.y, nearestTarget.x - player.x);
-                let dashTargetX = player.x + Math.cos(angleToTarget) * 180;
-                let dashTargetY = player.y + Math.sin(angleToTarget) * 180;
+                let dashTargetX = player.x + Math.cos(angleToTarget) * 150;
+                let dashTargetY = player.y + Math.sin(angleToTarget) * 150;
                 player.startDash(dashTargetX, dashTargetY, 45);
 
                 entities.forEach(e => {
@@ -3708,8 +3968,8 @@ function performAttackAs(player, mode = 'normal') {
                         if (dist <= 200) {
                             e.takeDamage(totalDmg, player.team, 'physical', player);
                             applyEquipmentBasicAttackBonus(player, e, pAtkVal);
-                            let pushX = e.x + Math.cos(angleToTarget) * 180;
-                            let pushY = e.y + Math.sin(angleToTarget) * 180;
+                            let pushX = e.x + Math.cos(angleToTarget) * 150;
+                            let pushY = e.y + Math.sin(angleToTarget) * 150;
                             let clampedPush = clampPosition(pushX, pushY, e.radius);
                             if (!e.isSuperArmor) { e.x = clampedPush.x; e.y = clampedPush.y; }
                         }
@@ -3810,6 +4070,7 @@ function executeAiSkill(aiObj, skillId, dirX, dirY) {
 function healMult(h) {
     if (!h) return 1;
     let m = (h.heroKey === 'florentino' && (h.florentinoUltTimer || 0) > 0) ? 2 : 1;
+    if ((h.soulBindTimer || 0) > 0) m *= Math.max(0, 1 - 0.3 * (h.soulBindStacks || 0));
     if (h.equipBonuses && h.equipBonuses.hasDruidSynergy && h.maxHp > 0) {
         let lostPct = Math.max(0, 1 - (h.hp / h.maxHp));
         m *= (1 + Math.floor(lostPct * 10) * 0.05);
@@ -3861,21 +4122,108 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
         player.elementalReady = true;
     }
 
+    if (heroKey === 'biluoer') {
+        const skCd = (base, per, minV) => Math.max(minV, base - (sLv - 1) * per) * cdrMult;
+        const gainStacks = (n) => { player.biluoerEnh = Math.min(3, (player.biluoerEnh || 0) + n); player.biluoerEnhTimer = 5.0; };
+        const endBeast = () => { player.biluoerBeast = false; player.biluoerBeastTimer = 0; skillCooldowns[1] = skCd(6.0, 0.2, 1.5); };
+        const isFoe = (e) => !(e instanceof Building) && e.alive && e.team !== player.team && !e.isUntargetable;
+        const hitFoe = (e, d, color) => {
+            e.takeDamage(d, player.team, 'physical', player);
+            applyEquipmentSkillHitBonus(player, e);
+            damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(d)}`, color: color || '#22d3ee', life: 0.8 });
+        };
+        if (skillId === 1) {
+            if (!player.biluoerBeast) {
+                player.biluoerBeast = true;
+                player.biluoerBeastTimer = 5.0;
+                skillCooldowns[1] = 0;
+                player.startDash(player.x + dirX * 60, player.y + dirY * 60, 40);
+                damageTexts.push({ x: player.x, y: player.y - 50, value: '海獸型態', color: '#22d3ee', life: 1.0 });
+            } else {
+                let sx = player.x, sy = player.y;
+                let dmg = calcRandomDmg(300 + (sLv - 1) * 10 + pAtkBonus * 0.6);
+                player.startDash(sx + dirX * 60, sy + dirY * 60, 40);
+                entities.forEach(e => {
+                    if (isFoe(e) && inDirRect(e, sx, sy, dirX, dirY, 60, 90)) {
+                        hitFoe(e, dmg);
+                        e.isSlowed = true; e.slowFactor = 0.2;
+                        setTimeout(() => { if (e) e.isSlowed = false; }, 2000);
+                    }
+                });
+                skillEffects.push({ x: sx + dirX * 30, y: sy + dirY * 30, life: 0.35, size: 60, color: 'rgba(34, 211, 238, 0.7)', team: player.team });
+                endBeast();
+                damageTexts.push({ x: player.x, y: player.y - 50, value: '人類型態', color: '#fde047', life: 0.9 });
+            }
+        } else if (skillId === 2) {
+            skillCooldowns[2] = skCd(6.0, 0.5, 1.5);
+            let cx = player.x, cy = player.y;
+            if (player.biluoerBeast) {
+                let dest = player.startDash(player.x + dirX * 150, player.y + dirY * 150, 40);
+                cx = dest.x; cy = dest.y;
+                endBeast();
+            }
+            let dmg = calcRandomDmg(400 + (sLv - 1) * 20 + pAtkBonus * 1.0);
+            let cnt = 0;
+            entities.forEach(e => {
+                if (isFoe(e) && Math.hypot(e.x - cx, e.y - cy) <= 150 + e.radius) { hitFoe(e, dmg); cnt++; }
+            });
+            gainStacks(cnt >= 2 ? 3 : (cnt === 1 ? 2 : 1));
+            skillEffects.push({ x: cx, y: cy, life: 0.4, size: 150, color: 'rgba(34, 211, 238, 0.45)', team: player.team });
+        } else if (skillId === 3) {
+            skillCooldowns[3] = skCd(20.0, 2.0, 5.0);
+            if (!player.biluoerBeast) {
+                let ox = player.x, oy = player.y;
+                let orb = clampPosition(ox + dirX * 240, oy + dirY * 240, 20);
+                let olen = Math.hypot(orb.x - ox, orb.y - oy) || 1;
+                player.isCastingAction = true;
+                player.isSuperArmor = true;
+                skillEffects.push({ x: orb.x, y: orb.y, life: 0.6, size: 60, color: 'rgba(34, 211, 238, 0.6)', team: player.team });
+                entities.forEach(e => { if (isFoe(e) && inDirRect(e, ox, oy, dirX, dirY, olen, 70)) hitFoe(e, calcRandomDmg(200)); });
+                setTimeout(() => {
+                    if (!isRunning || !player || !player.alive) return;
+                    let b = clampPosition(player.x - dirX * 20, player.y - dirY * 20, player.radius);
+                    player.x = b.x; player.y = b.y;
+                    let pulled = entities.filter(e => isFoe(e) && inDirRect(e, b.x, b.y, dirX, dirY, olen + 20, 70));
+                    player.startDash(orb.x, orb.y, 45, 0.4);
+                    player.onDashComplete = () => {
+                        pulled.forEach(e => {
+                            if (e.alive && !e.isSuperArmor) { let c = clampPosition(orb.x, orb.y, e.radius); e.x = c.x; e.y = c.y; }
+                        });
+                        if (player) { player.isCastingAction = false; player.isSuperArmor = false; }
+                    };
+                    setTimeout(() => { if (player && player.alive && !player.isDashing) { player.isCastingAction = false; player.isSuperArmor = false; } }, 700);
+                }, 200);
+            } else {
+                let ox = player.x, oy = player.y;
+                let dest = player.startDash(ox + dirX * 180, oy + dirY * 180, 40);
+                let dmg = calcRandomDmg(800 + (sLv - 1) * 100);
+                entities.filter(e => isFoe(e) && inDirRect(e, ox, oy, dirX, dirY, 180, 70)).forEach(e => {
+                    hitFoe(e, dmg, '#22d3ee');
+                    if (e.alive && !e.isSuperArmor) { let c = clampPosition(dest.x, dest.y, e.radius); e.x = c.x; e.y = c.y; }
+                });
+                endBeast();
+            }
+        }
+        updateSkillUI();
+        updateStatusBuffBar();
+        return;
+    }
+
     if (heroKey === 'xiaoqing') {
         player.xiaoqingEmpStacks = Math.min(4, (player.xiaoqingEmpStacks || 0) + 2);
 
         if (skillId === 1) {
             skillCooldowns[1] = 6.0 * cdrMult;
             let dmg = calcRandomDmg(400 + (sLv - 1) * 30 + pAtkBonus * 0.8);
-            let tx = player.x + dirX * 180;
-            let ty = player.y + dirY * 180;
+            let tx = player.x + dirX * 150;
+            let ty = player.y + dirY * 150;
             let sx0 = player.x, sy0 = player.y;
             player.startDash(tx, ty, 38);
             for (let k = 1; k <= 4; k++) {
                 skillEffects.push({ x: sx0 + dirX * 45 * k, y: sy0 + dirY * 45 * k, life: 0.35, size: 30, color: 'rgba(0, 230, 118, 0.75)', team: player.team });
             }
             entities.forEach(e => {
-                if (!(e instanceof Building) && e.alive && e.team !== player.team && inDirRect(e, sx0, sy0, dirX, dirY, 180, 60)) {
+                if (!(e instanceof Building) && e.alive && e.team !== player.team && inDirRect(e, sx0, sy0, dirX, dirY, 150, 60)) {
                     e.takeDamage(dmg, player.team, 'physical', player);
                     applyEquipmentSkillHitBonus(player, e);
                     damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(dmg)}`, color: '#00e676', life: 0.8 });
@@ -3897,7 +4245,7 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
                     }
                     let hitAny = false;
                     entities.forEach(e => {
-                        if (!(e instanceof Building) && e.alive && e.team !== player.team && inDirRect(e, hx0, hy0, dirX, dirY, 180, 120)) {
+                        if (!(e instanceof Building) && e.alive && e.team !== player.team && inDirRect(e, hx0, hy0, dirX, dirY, 150, 120)) {
                             hitAny = true;
                             e.takeDamage(segDmg, player.team, 'physical', player);
                             applyEquipmentSkillHitBonus(player, e);
@@ -3921,15 +4269,15 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
                 player.xiaoqingS3Stage2Cd = 0;
                 skillCooldowns[3] = 6.0 * cdrMult;
 
-                let tx = player.x + dirX * 180;
-                let ty = player.y + dirY * 180;
+                let tx = player.x + dirX * 150;
+                let ty = player.y + dirY * 150;
                 let sx1 = player.x, sy1 = player.y;
                 player.startDash(tx, ty, 42);
                 for (let k = 1; k <= 4; k++) {
                     skillEffects.push({ x: sx1 + dirX * 45 * k, y: sy1 + dirY * 45 * k, life: 0.35, size: 30, color: 'rgba(0, 230, 118, 0.85)', team: player.team });
                 }
                 entities.forEach(e => {
-                    if (!(e instanceof Building) && e.alive && e.team !== player.team && inDirRect(e, sx1, sy1, dirX, dirY, 180, 60)) {
+                    if (!(e instanceof Building) && e.alive && e.team !== player.team && inDirRect(e, sx1, sy1, dirX, dirY, 150, 60)) {
                         let lostHp = Math.max(0, e.maxHp - e.hp);
                         let d2 = calcRandomDmg(800 + (sLv - 1) * 30 + pAtkBonus * 1.3 + lostHp * 0.20);
                         e.takeDamage(d2, player.team, 'physical', player);
@@ -3949,7 +4297,7 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
                 let pushedToWallOrTower = false;
                 entities.forEach(e => {
                     if (e !== player && e.alive && e.team !== player.team) {
-                        if (inDirRect(e, player.x, player.y, dirX, dirY, 180, 120)) {
+                        if (inDirRect(e, player.x, player.y, dirX, dirY, 150, 120)) {
                             if (!(e instanceof Building)) {
                                 e.takeDamage(d1, player.team, 'physical', player);
                                 applyEquipmentSkillHitBonus(player, e);
@@ -3982,8 +4330,8 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             skillCooldowns[1] = Math.max(2.5, 7.0 - (sLv - 1) * 0.3) * cdrMult;
             let dmg = calcRandomDmg(500 + (sLv - 1) * 20 + pAtkBonus * 0.2);
             let startX = player.x, startY = player.y;
-            let targetX = startX + dirX * 180;
-            let targetY = startY + dirY * 180;
+            let targetX = startX + dirX * 150;
+            let targetY = startY + dirY * 150;
             projectiles.push({
                 x: startX, y: startY, startX: startX, startY: startY,
                 targetX: targetX, targetY: targetY, speed: 10.5, radius: 18,
@@ -4001,7 +4349,7 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
                     if ((e instanceof Hero || e instanceof Minion) && e.alive && e.team !== player.team) {
                         let d = Math.hypot(e.x - player.x, e.y - player.y);
                         let prio = (e instanceof Hero) ? 0 : 1;
-                        if (d <= 120 + e.radius && (prio < (targetEnemy instanceof Hero ? 0 : 1) || d < minD)) {
+                        if (d <= 60 + e.radius && (prio < (targetEnemy instanceof Hero ? 0 : 1) || d < minD)) {
                             minD = d;
                             targetEnemy = e;
                         }
@@ -4033,8 +4381,8 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
                 if (!isRunning || !player || !player.alive) return;
                 player.isCastingAction = true;
                 player.setStatus('劍步位移', 0.2);
-                let dashX = player.x + moveDx * 180;
-                let dashY = player.y + moveDy * 180;
+                let dashX = player.x + moveDx * 150;
+                let dashY = player.y + moveDy * 150;
                 player.startDash(dashX, dashY, 45, 0.2);
                 player.onDashComplete = () => {
                     if (player) player.isCastingAction = false;
@@ -4058,8 +4406,8 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             player.isDamageReduced = true;
             player.damageReductionRatio = 0.9;
             player.setStatus('蓄力突進', 0.5);
-            let tx = player.x + dirX * 180;
-            let ty = player.y + dirY * 180;
+            let tx = player.x + dirX * 150;
+            let ty = player.y + dirY * 150;
 
             setTimeout(() => {
                 if (player) { player.isDamageReduced = false; player.damageReductionRatio = 0.5; }
@@ -4131,8 +4479,8 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
         if (skillId === 1) {
             skillCooldowns[1] = Math.max(1.5, 4.0 - (sLv - 1) * 0.3) * cdrMult;
             let perHitDmg = 500 + (sLv - 1) * 70 + pAtkBonus * 0.6;
-            let tx = player.x + dirX * 120;
-            let ty = player.y + dirY * 120;
+            let tx = player.x + dirX * 60;
+            let ty = player.y + dirY * 60;
 
             for (let i = 0; i < 2; i++) {
                 setTimeout(() => {
@@ -4151,8 +4499,8 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             }
         } else if (skillId === 2) {
             skillCooldowns[2] = Math.max(3.0, 8.0 - (sLv - 1) * 0.4) * cdrMult;
-            let dashX = player.x + dirX * 120;
-            let dashY = player.y + dirY * 120;
+            let dashX = player.x + dirX * 60;
+            let dashY = player.y + dirY * 60;
             player.startDash(dashX, dashY, 35);
 
             entities.forEach(e => {
@@ -4162,8 +4510,8 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             });
         } else if (skillId === 3) {
             skillCooldowns[3] = Math.max(8.0, 16.0 - (sLv - 1) * 2.0) * cdrMult;
-            let dashX = player.x + dirX * 180;
-            let dashY = player.y + dirY * 180;
+            let dashX = player.x + dirX * 150;
+            let dashY = player.y + dirY * 150;
             player.startDash(dashX, dashY, 40);
 
             let stealthFrames = 0;
@@ -4217,7 +4565,7 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
                 gb.centerPos = { x: player.x, y: player.y };
                 gb.pos = { x: player.x + 240, y: player.y };
             } else if (skillId === 3) {
-                gb.pos = { x: player.x + dirX * 180, y: player.y + dirY * 180 };
+                gb.pos = { x: player.x + dirX * 150, y: player.y + dirY * 150 };
                 gb.dirX = dirX;
                 gb.dirY = dirY;
             } else {
@@ -4229,15 +4577,15 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
         }
 
         if (skillId === 1) {
-            let tx = player.x + dirX * 120;
-            let ty = player.y + dirY * 120;
+            let tx = player.x + dirX * 60;
+            let ty = player.y + dirY * 60;
             player.startDash(tx, ty, 35);
         } else if (skillId === 2) {
             skillEffects.push({ x: player.x, y: player.y, life: 0.4, size: 90, color: 'rgba(0, 210, 255, 0.6)', team: player.team });
             player.isUntargetable = true;
             setTimeout(() => { if (player) player.isUntargetable = false; }, 500);
         } else if (skillId === 3) {
-            let pushDist = 180;
+            let pushDist = 150;
             entities.forEach(e => {
                 if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - player.x, e.y - player.y) <= 220) {
                     let pushX = e.x + dirX * pushDist;
@@ -4262,8 +4610,8 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
 
         if (muradStage === 1) {
             player.muradShadowPos = { x: player.x, y: player.y };
-            let tx = player.x + dirX * 120;
-            let ty = player.y + dirY * 120;
+            let tx = player.x + dirX * 60;
+            let ty = player.y + dirY * 60;
             player.startDash(tx, ty, 40);
 
             skillEffects.push({ x: tx, y: ty, life: 0.4, size: 70, color: 'rgba(0, 210, 255, 0.8)', team: player.team });
@@ -4286,8 +4634,8 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             player.muradWindowTimer = 420; 
             skillCooldowns[1] = 0; 
         } else if (muradStage === 2) {
-            let tx = player.x + dirX * 120;
-            let ty = player.y + dirY * 120;
+            let tx = player.x + dirX * 60;
+            let ty = player.y + dirY * 60;
             player.startDash(tx, ty, 40);
 
             skillEffects.push({ x: tx, y: ty, life: 0.4, size: 70, color: 'rgba(0, 210, 255, 0.8)', team: player.team });
@@ -4454,8 +4802,8 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             skillCooldowns[3] = Math.max(3.0, 6.0 - (sLv - 1) * 0.3) * cdrMult;
             let startX = player.x;
             let startY = player.y;
-            let tx = startX + dirX * 180;
-            let ty = startY + dirY * 180;
+            let tx = startX + dirX * 150;
+            let ty = startY + dirY * 150;
 
             player.isSuperArmor = true;
             player.setCC('霸體', 0.6);
@@ -4527,8 +4875,8 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             if (skillId === 1) {
                 skillCooldowns[1] = Math.max(3.0, 8.0 - (sLv - 1) * 0.5) * cdrMult;
                 let dmg = calcRandomDmg(400 + (sLv - 1) * 50 + mAtkBonus * 0.5 + krixiPassive);
-                let tx = player.x + dirX * 120;
-                let ty = player.y + dirY * 120;
+                let tx = player.x + dirX * 60;
+                let ty = player.y + dirY * 60;
                 skillEffects.push({ x: tx, y: ty, life: 0.35, size: 75, color: 'rgba(224, 64, 251, 0.8)', team: player.team });
                 player.lilianaFoxAutoReady = true;
                 entities.forEach(e => {
@@ -4598,8 +4946,8 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
         if (skillId === 1) {
             skillCooldowns[1] = Math.max(2.0, 6.0 - (sLv - 1) * 0.4) * cdrMult;
             let dmg = calcRandomDmg(500 + (sLv - 1) * 50 + mAtkBonus * 0.5 + krixiPassive);
-            let tx = player.x + dirX * 120;
-            let ty = player.y + dirY * 120;
+            let tx = player.x + dirX * 60;
+            let ty = player.y + dirY * 60;
             player.startDash(tx, ty, 35);
             skillEffects.push({ x: tx, y: ty, life: 0.4, size: 75, color: 'rgba(255, 87, 34, 0.75)', team: player.team });
             entities.forEach(e => {
@@ -4625,8 +4973,8 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
         } else if (skillId === 3) {
             skillCooldowns[3] = Math.max(6.0, 14.0 - (sLv - 1) * 3.0) * cdrMult;
             let perHit = 420 + (sLv - 1) * 60 + mAtkBonus * 1.0 + krixiPassive;
-            let tx = player.x + dirX * 180;
-            let ty = player.y + dirY * 180;
+            let tx = player.x + dirX * 150;
+            let ty = player.y + dirY * 150;
             player.startDash(tx, ty, 38);
 
             for (let i = 0; i < 3; i++) {
@@ -4683,7 +5031,7 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             skillCooldowns[2] = Math.max(3.0, 8.0 - (sLv - 1) * 0.6) * cdrMult;
             let baseDmg = 700 + (sLv - 1) * 50 + pAtkBonus * 1.2;
             let midX = player.x + dirX * 100; let midY = player.y + dirY * 100;
-            let tipX = player.x + dirX * 180; let tipY = player.y + dirY * 180;
+            let tipX = player.x + dirX * 150; let tipY = player.y + dirY * 150;
 
             skillEffects.push({ x: midX, y: midY, life: 0.35, size: 65, color: 'rgba(255, 215, 0, 0.7)', team: player.team });
             skillEffects.push({ x: tipX, y: tipY, life: 0.35, size: 70, color: 'rgba(255, 69, 0, 0.85)', team: player.team });
@@ -4876,13 +5224,13 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             let sx = player.x, sy = player.y;
             player.isSuperArmor = true;
             player.setCC('霸體', 0.3);
-            player.startDash(sx + dirX * 180, sy + dirY * 180, 0, 0.3);
+            player.startDash(sx + dirX * 150, sy + dirY * 150, 0, 0.3);
             player.onDashComplete = () => { if (!player.bullUltActive) player.isSuperArmor = false; };
             for (let k = 1; k <= 4; k++) {
                 skillEffects.push({ x: sx + dirX * 45 * k, y: sy + dirY * 45 * k, life: 0.35, size: 38, color: 'rgba(239, 68, 68, 0.7)', team: player.team });
             }
             entities.forEach(e => {
-                if (!(e instanceof Building) && e.alive && e.team !== player.team && inDirRect(e, sx, sy, dirX, dirY, 180, 80)) {
+                if (!(e instanceof Building) && e.alive && e.team !== player.team && inDirRect(e, sx, sy, dirX, dirY, 150, 80)) {
                     e.takeDamage(dmg, player.team, 'physical', player);
                     applyEquipmentSkillHitBonus(player, e);
                     damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(dmg)}`, color: '#ef4444', life: 0.8 });
@@ -4939,7 +5287,7 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             player.isCastingAction = true;
             player.isSuperArmor = true;
             player.isDamageReduced = true;
-            player.damageReductionRatio = 0.6;
+            player.damageReductionRatio = 0.4;
             player.setCC('霸體', 2.2);
             const endUlt = () => {
                 if (!player || player.bullUltToken !== tok) return;
@@ -4976,6 +5324,7 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             };
             const step = (n, dx, dy) => {
                 if (!isRunning || !player || !player.alive || player.bullUltToken !== tok) { endUlt(); return; }
+                player.isSuperArmor = true; player.isDamageReduced = true; player.damageReductionRatio = 0.4;
                 player.startDash(player.x + dx * 120, player.y + dy * 120, 0, 0.2);
                 setTimeout(() => {
                     if (!isRunning || !player || !player.alive || player.bullUltToken !== tok) { endUlt(); return; }
@@ -5193,6 +5542,24 @@ function updateStatusBuffBar() {
     }
     if ((player.thornActiveTimer || 0) > 0) {
         items.push({ name: '反彈傷害', icon: '反甲', timer: player.thornActiveTimer, border: '#fca5a5', color: '#fca5a5' });
+    }
+    if (player.heroKey === 'biluoer' && player.biluoerBeast) {
+        items.push({ name: '海獸型態', icon: '海獸', timer: Math.max(0, player.biluoerBeastTimer || 0), border: '#22d3ee', color: '#22d3ee' });
+    }
+    if ((player.voidGuardTimer || 0) > 0) {
+        items.push({ name: '驅散·減傷40%', icon: '驅散', timer: player.voidGuardTimer, border: '#e2e8f0', color: '#e2e8f0' });
+    }
+    if ((player.rockShieldTimer || 0) > 0) {
+        items.push({ name: '岩盾', icon: '岩盾', timer: player.rockShieldTimer, border: '#d6d3d1', color: '#d6d3d1' });
+    }
+    if ((player.sunBowTimer || 0) > 0) {
+        items.push({ name: '追日', icon: '射程', timer: player.sunBowTimer, border: '#fde047', color: '#fde047' });
+    }
+    if (player.equipBonuses.hasFrostExtreme && (player.frostExtremeCd || 0) > 0) {
+        items.push({ name: '極霜冷卻', icon: '極霜', timer: player.frostExtremeCd, border: '#94a3b8', color: '#cbd5e1' });
+    }
+    if ((player.galeTimer || 0) > 0) {
+        items.push({ name: '狂風·韌性', icon: '狂風', timer: player.galeTimer, border: '#86efac', color: '#86efac' });
     }
     if ((player.florentinoUltTimer || 0) > 0) {
         items.push({ name: '霸體·恢復x2', icon: '劍舞', timer: player.florentinoUltTimer, border: '#f472b6', color: '#f472b6' });
@@ -5500,7 +5867,7 @@ function gameLoop() {
             florentFlowers.splice(i, 1);
             continue;
         }
-        let picker = entities.find(e => e instanceof Hero && e.alive && e.team === fl.team && Math.hypot(e.x - fl.x, e.y - fl.y) <= e.radius + fl.radius);
+        let picker = (fl.owner && fl.owner.alive && fl.owner instanceof Hero && Math.hypot(fl.owner.x - fl.x, fl.owner.y - fl.y) <= fl.owner.radius + fl.radius) ? fl.owner : null;
         if (picker) {
             florentFlowers.splice(i, 1);
             picker.florentinoFlowerDashReady = true;
@@ -5535,7 +5902,7 @@ function gameLoop() {
                 applyEquipmentSkillHitBonus(p.owner, hitUnit);
                 if (hitUnit instanceof Hero) hitUnit.applyStun(1.0, '暈眩');
                 damageTexts.push({ x: hitUnit.x, y: hitUnit.y - 40, value: `${Math.floor(p.damage)}`, color: '#f472b6', life: 0.85 });
-                spawnFlorentinoFlowersAround(hitUnit.x, hitUnit.y, p.owner, p.dirX, p.dirY);
+                spawnFlorentinoFlowersAround(hitUnit.x, hitUnit.y, p.owner, p.dirX, p.dirY, 150);
                 projectiles.splice(i, 1);
                 continue;
             }
@@ -5932,6 +6299,12 @@ function gameLoop() {
                 let sRatio = Math.min(1, e.shield / e.maxHp);
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
                 ctx.fillRect(e.x - hpBarW / 2, e.y - e.radius - 15, hpBarW * sRatio, hpBarH);
+            }
+
+            if ((e.fairyShield || 0) > 0) {
+                let fRatio = Math.min(1, e.fairyShield / e.maxHp);
+                ctx.fillStyle = 'rgba(192, 132, 252, 0.9)';
+                ctx.fillRect(e.x - hpBarW / 2, e.y - e.radius - 15, hpBarW * fRatio, hpBarH);
             }
 
             if (e instanceof Hero) {
