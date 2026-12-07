@@ -293,7 +293,35 @@
 
         .result-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(5, 10, 18, 0.9); z-index: 2000; pointer-events: auto !important; }
         .result-box { background: rgba(13, 23, 38, 0.95); border: 2px solid #f3c654; border-radius: 15px; padding: 30px; text-align: center; width: 85%; max-width: 420px; pointer-events: auto !important; }
-        .result-title-win { font-size: 3rem; font-weight: 900; color: #ffd700; }
+        .result-title-win { font-size: 2.6rem; font-weight: 900; color: #ffd700; letter-spacing: 2px; }
+.result-wrap { width: 96%; max-width: 980px; max-height: 96%; display: flex; flex-direction: column; background: rgba(13, 23, 38, 0.97); border: 2px solid #f3c654; border-radius: 12px; padding: 10px 14px; pointer-events: auto !important; }
+.result-head { display: flex; justify-content: center; align-items: center; gap: 26px; }
+.rs-score-blue { font-size: 2rem; font-weight: 900; color: #38bdf8; }
+.rs-score-red { font-size: 2rem; font-weight: 900; color: #f87171; }
+.result-sub { text-align: center; color: #aaa; font-size: 0.8rem; margin-bottom: 4px; }
+.result-tabs { display: flex; justify-content: center; gap: 18px; margin-bottom: 6px; }
+.rs-tab { background: none; border: none; border-bottom: 2px solid transparent; color: #9aa7b8; font-size: 0.95rem; padding: 3px 12px; cursor: pointer; font-weight: bold; }
+.rs-tab.active { color: #ffd700; border-bottom-color: #ffd700; }
+.result-body { display: flex; gap: 8px; overflow-y: auto; min-height: 0; flex: 1; }
+.rs-team { flex: 1; min-width: 0; border-radius: 6px; overflow: hidden; }
+.rs-team-blue { background: rgba(30, 64, 175, 0.35); }
+.rs-team-red { background: rgba(153, 27, 27, 0.35); }
+.rs-hdr, .rs-row { display: flex; align-items: center; gap: 4px; padding: 4px 6px; font-size: 0.72rem; }
+.rs-hdr { color: #cbd5e1; font-weight: bold; background: rgba(0,0,0,0.25); }
+.rs-row { border-top: 1px solid rgba(255,255,255,0.06); }
+.rs-row.me { background: rgba(255, 215, 0, 0.12); }
+.rs-hero { width: 22%; min-width: 0; display: flex; align-items: center; gap: 4px; font-weight: bold; }
+.rs-badge { font-size: 0.6rem; padding: 0 4px; border-radius: 3px; background: #ffd700; color: #111; font-weight: 900; }
+.rs-badge.silver { background: #cbd5e1; }
+.rs-score { width: 11%; text-align: center; font-weight: 900; color: #fde047; }
+.rs-items { width: 33%; display: flex; flex-wrap: wrap; gap: 2px; }
+.rs-item { font-size: 0.55rem; padding: 1px 3px; border-radius: 3px; background: rgba(255,255,255,0.12); white-space: nowrap; }
+.rs-kda { width: 20%; text-align: center; }
+.rs-gold { width: 14%; text-align: right; color: #fcd34d; }
+.rs-col { flex: 1; text-align: center; }
+.rs-bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,0.12); margin-top: 2px; overflow: hidden; }
+.rs-bar > div { height: 100%; }
+.result-ok-btn { width: 40%; align-self: center; margin-top: 8px; }
         .result-title-lose { font-size: 3rem; font-weight: 900; color: #ff3366; }
         .pick-content-layout { min-height: 0; }
         .pick-hero-sidebar { min-height: 0; }
@@ -424,10 +452,16 @@
     </div>
 
     <div id="result-screen" class="result-overlay hidden">
-        <div class="result-box">
-            <div id="result-title" class="result-title-win">VICTORY</div>
-            <p id="result-subtitle" style="color: #aaa; margin-bottom: 20px;">成功摧毀敵方防禦塔或主堡！</p>
-            <button class="pick-confirm-btn" style="width:100%;" id="btn-back-lobby">返回遊戲大廳</button>
+        <div class="result-wrap">
+            <div class="result-head">
+                <span id="result-blue-kills" class="rs-score-blue">0</span>
+                <div id="result-title" class="result-title-win">VICTORY</div>
+                <span id="result-red-kills" class="rs-score-red">0</span>
+            </div>
+            <div id="result-subtitle" class="result-sub"></div>
+            <div class="result-tabs"><button id="rs-tab-stat" class="rs-tab active">戰鬥統計</button><button id="rs-tab-detail" class="rs-tab">詳細數據</button></div>
+            <div id="result-body" class="result-body"></div>
+            <button class="pick-confirm-btn result-ok-btn" id="btn-back-lobby">確定</button>
         </div>
     </div>
 
@@ -735,6 +769,8 @@ window.addEventListener('DOMContentLoaded', () => {
     bindClick('btn-start-match', () => openHeroPick());
     bindClick('btn-confirm-hero', () => confirmStartGame());
     bindClick('btn-pick-back', () => backToMenuFromPick());
+bindClick('rs-tab-stat', () => { resultTab = 'stat'; document.getElementById('rs-tab-stat').classList.add('active'); document.getElementById('rs-tab-detail').classList.remove('active'); renderResultBody(); });
+bindClick('rs-tab-detail', () => { resultTab = 'detail'; document.getElementById('rs-tab-detail').classList.add('active'); document.getElementById('rs-tab-stat').classList.remove('active'); renderResultBody(); });
     bindClick('btn-back-lobby', () => backToLobby());
     bindClick('btn-challenger-spell', () => castChallengerSpell());
     bindClick('btn-heal-spell', () => castHealSpell());
@@ -1485,6 +1521,7 @@ const HERO_DB = {
 };
 
 let suppressCrit = false;
+let matchStartGold = 0;
 let blueKills = 0, redKills = 0;
 let kills = 0, deaths = 0, assists = 0;
 let player = null, aiHero = null, entities = [], skillEffects = [], attackEffects = [], damageTexts = [], camera = { x: 0, y: 0 };
@@ -1581,6 +1618,67 @@ function backToMenuFromPick() {
     document.getElementById('menu-screen').classList.remove('hidden');
 }
 
+let resultTab = 'stat';
+function showResultScreen(winnerTeam, reasonText) {
+    isRunning = false;
+    const win = winnerTeam === 'blue';
+    const titleEl = document.getElementById('result-title');
+    titleEl.innerText = win ? 'VICTORY' : 'DEFEAT';
+    titleEl.className = win ? 'result-title-win' : 'result-title-lose';
+    document.getElementById('result-subtitle').innerText = reasonText || '';
+    resultTab = 'stat';
+    document.getElementById('rs-tab-stat').classList.add('active');
+    document.getElementById('rs-tab-detail').classList.remove('active');
+    renderResultBody();
+    document.getElementById('result-screen').classList.remove('hidden');
+}
+function renderResultBody() {
+    const heroes = entities.filter(e => e instanceof Hero);
+    const teams = { blue: heroes.filter(h => h.team === 'blue'), red: heroes.filter(h => h.team === 'red') };
+    const teamKills = t => teams[t].reduce((a, h) => a + h.kills, 0);
+    document.getElementById('result-blue-kills').innerText = teamKills('blue');
+    document.getElementById('result-red-kills').innerText = teamKills('red');
+    const rate = {};
+    ['blue', 'red'].forEach(t => {
+        const tk = teamKills(t) || 1;
+        const dd = teams[t].reduce((a, h) => a + (h.dmgDealt || 0), 0) || 1;
+        teams[t].forEach(h => {
+            let share = (h.dmgDealt || 0) / dd;
+            let sc = 6 + h.kills * 1.2 + h.assists * 0.6 - h.deaths * 0.8 + share * 6;
+            rate[h.heroKey + h.team + teams[t].indexOf(h)] = Math.max(0, Math.min(15, sc));
+        });
+    });
+    const keyOf = h => h.heroKey + h.team + teams[h.team].indexOf(h);
+    let html = '';
+    ['blue', 'red'].forEach(t => {
+        const list = teams[t];
+        const best = list.reduce((b, h) => (rate[keyOf(h)] > (b ? rate[keyOf(b)] : -1) ? h : b), null);
+        const totalDealt = list.reduce((a, h) => a + (h.dmgDealt || 0), 0) || 1;
+        const totalTaken = list.reduce((a, h) => a + (h.dmgTaken || 0), 0) || 1;
+        const tk = teamKills(t) || 1;
+        const winTeam = document.getElementById('result-title').innerText === 'VICTORY' ? 'blue' : 'red';
+        html += `<div class="rs-team rs-team-${t}">`;
+        if (resultTab === 'stat') {
+            html += `<div class="rs-hdr"><span class="rs-hero">英雄</span><span class="rs-score">評分</span><span class="rs-items">裝備</span><span class="rs-kda">擊殺/死亡/助攻</span><span class="rs-gold">經濟</span></div>`;
+            list.forEach(h => {
+                const items = h.inventory.map(id => ITEM_DB[id] ? `<span class="rs-item">${ITEM_DB[id].name}</span>` : '').join('');
+                const econ = Math.floor(h.gold + h.inventory.reduce((a, id) => a + (ITEM_DB[id] ? ITEM_DB[id].price : 0), 0));
+                const badge = h === best ? `<span class="rs-badge ${t === winTeam ? '' : 'silver'}">MVP</span>` : '';
+                html += `<div class="rs-row${h === player ? ' me' : ''}"><span class="rs-hero">${h.heroData.name}<small style="color:#94a3b8;">Lv.${h.level}</small>${badge}</span><span class="rs-score">${rate[keyOf(h)].toFixed(1)}</span><span class="rs-items">${items}</span><span class="rs-kda">${h.kills} / ${h.deaths} / ${h.assists}</span><span class="rs-gold">${econ}</span></div>`;
+            });
+        } else {
+            html += `<div class="rs-hdr"><span class="rs-hero">英雄</span><span class="rs-col">對英雄傷害</span><span class="rs-col">承受英雄傷害</span><span class="rs-col">參團率</span></div>`;
+            list.forEach(h => {
+                const dd = h.dmgDealt || 0, dt = h.dmgTaken || 0;
+                const part = Math.min(100, (h.kills + h.assists) / tk * 100);
+                const cell = (v, pct, col) => `<span class="rs-col">${Math.floor(v)}<div class="rs-bar"><div style="width:${Math.min(100, pct)}%; background:${col};"></div></div><small>${pct.toFixed(1)}%</small></span>`;
+                html += `<div class="rs-row${h === player ? ' me' : ''}"><span class="rs-hero">${h.heroData.name}<small style="color:#94a3b8;">Lv.${h.level}</small></span>${cell(dd, dd / totalDealt * 100, '#ef4444')}${cell(dt, dt / totalTaken * 100, '#a855f7')}${cell(part, part, '#22c55e')}</div>`;
+            });
+        }
+        html += `</div>`;
+    });
+    document.getElementById('result-body').innerHTML = html;
+}
 function backToLobby() {
     document.getElementById('result-screen').classList.add('hidden');
     document.getElementById('hud-layer').classList.add('hidden');
@@ -2123,6 +2221,12 @@ class Entity {
             }
         }
 
+        if (this instanceof Hero) {
+            this.dmgTaken = (this.dmgTaken || 0) + dmg;
+            if (attackerEntity instanceof Hero && attackerEntity !== this && attackerEntity.team !== this.team) {
+                attackerEntity.dmgDealt = (attackerEntity.dmgDealt || 0) + dmg;
+            }
+        }
         if (type === 'magical' && (this.fairyShield || 0) > 0) {
             let ab = Math.min(this.fairyShield, dmg);
             this.fairyShield -= ab;
@@ -2282,20 +2386,9 @@ class Building extends Entity {
             return;
         }
         if (this.type === 'tower' || this.type === 'core') {
-            isRunning = false;
-            let resultEl = document.getElementById('result-screen');
-            let titleEl = document.getElementById('result-title');
-            let subEl = document.getElementById('result-subtitle');
-            if (sourceTeam === 'blue') {
-                titleEl.innerText = 'VICTORY';
-                titleEl.className = 'result-title-win';
-                if (subEl) subEl.innerText = this.type === 'core' ? '成功摧毀敵方主堡！' : '成功摧毀敵方防禦塔！';
-            } else {
-                titleEl.innerText = 'DEFEAT';
-                titleEl.className = 'result-title-lose';
-                if (subEl) subEl.innerText = this.type === 'core' ? '我方主堡已被摧毀！' : '我方防禦塔已被摧毀！';
-            }
-            resultEl.classList.remove('hidden');
+            showResultScreen(sourceTeam, sourceTeam === 'blue'
+                ? (this.type === 'core' ? '成功摧毀敵方主堡！' : '成功摧毀敵方防禦塔！')
+                : (this.type === 'core' ? '我方主堡已被摧毀！' : '我方防禦塔已被摧毀！'));
         }
     }
 }
@@ -2349,13 +2442,17 @@ class Minion extends Entity {
         let baseGold = this.type === 'melee' ? Math.floor(Math.random() * 21) + 50 : Math.floor(Math.random() * 41) + 80;
         let baseExp = this.type === 'melee' ? 10 : 15;
 
-        // 兵線金錢：由有打到這隻小兵的敵方英雄平分
-        let contributors = this.damagers ? Array.from(this.damagers).filter(h => h.team === sourceTeam && h.alive) : [];
-        let goldShare = contributors.length > 0 ? Math.floor(baseGold / contributors.length) : 0;
+        // 兵線金錢：死前有打到的英雄平分，尾刀者×1.2
+        let contributors = this.damagers ? Array.from(this.damagers).filter(h => h.team === sourceTeam) : [];
+        let lastHitter = (attackerEntity instanceof Hero && attackerEntity.team === sourceTeam) ? attackerEntity : null;
+        if (lastHitter && !contributors.includes(lastHitter)) contributors.push(lastHitter);
+        let goldShare = contributors.length > 0 ? baseGold / contributors.length : 0;
+        const goldFor = (h) => Math.floor(contributors.includes(h) ? (h === lastHitter ? goldShare * 1.2 : goldShare) : 0);
+        contributors.forEach(h => { if (!h.alive) h.gainExpAndGold(0, goldFor(h)); });
 
         entities.forEach(e => {
             if (e instanceof Hero && e.alive && e.team === sourceTeam) {
-                let giveGold = contributors.includes(e) ? goldShare : 0;
+                let giveGold = goldFor(e);
                 e.gainExpAndGold(baseExp, giveGold);
                 if (e.heroKey === 'butterfly') {
                     e.butterflyStacks = Math.min(3, e.butterflyStacks + 1);
@@ -3467,6 +3564,10 @@ function getAttackRangeOf(player) {
         if (player.lilianaForm === 'fox' && player.lilianaFoxAutoReady) {
             attackRange = 150;
         }
+    } else if (player.heroKey === 'nakroth' && (player.hasEnhancedAttack || (player.nakrothPassiveCounter || 0) >= 3)) {
+        attackRange = 150;
+    } else if (player.heroKey === 'biluoer' && (player.biluoerEnh || 0) > 0 && !player.biluoerBeast) {
+        attackRange = 150;
     } else if (player.heroKey === 'ryoma' && player.hasEnhancedAttack) {
         attackRange = 150;
     } else if (player.heroKey === 'raz' && player.razHasEnhancedAtk) {
@@ -4288,8 +4389,8 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             } else {
                 skillCooldowns[3] = 6.0 * cdrMult;
                 let d1 = calcRandomDmg(1000 + (sLv - 1) * 100 + pAtkBonus * 1.0);
-                let pushCenterX = player.x + dirX * 180;
-                let pushCenterY = player.y + dirY * 180;
+                let pushCenterX = player.x + dirX * 150;
+                let pushCenterY = player.y + dirY * 150;
                 for (let k = 1; k <= 3; k++) {
                     skillEffects.push({ x: player.x + dirX * 60 * k, y: player.y + dirY * 60 * k, life: 0.4, size: 55, color: 'rgba(0, 230, 118, 0.8)', team: player.team });
                 }
@@ -4312,6 +4413,13 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
                     }
                 });
 
+                if (pushedToWallOrTower) {
+                    entities.forEach(e => {
+                        if (e !== player && e instanceof Hero && e.alive && e.team !== player.team && inDirRect(e, player.x, player.y, dirX, dirY, 150, 120)) {
+                            e.applyStun(3.0);
+                        }
+                    });
+                }
                 player.xiaoqingS3Stage2Ready = true;
                 player.xiaoqingS3Stage2Timer = 5.0;
                 player.xiaoqingS3Stage2Cd = pushedToWallOrTower ? 0 : 3.0;
@@ -6247,9 +6355,6 @@ function gameLoop() {
             ctx.strokeStyle = e.team === 'blue' ? '#00e5ff' : '#ff5252';
             ctx.lineWidth = 3;
             ctx.beginPath(); ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-            ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(e.rotation) * 32, e.y + Math.sin(e.rotation) * 32); ctx.stroke();
 
             let ccNow = e.getTopCC ? e.getTopCC() : null;
             let label = ccNow ? ccNow.name : `Lv.${e.level} ${e.heroData.name}`;
