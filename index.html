@@ -83,6 +83,14 @@
         .announcement-banner { position: absolute; top: 65px; left: 50%; transform: translateX(-50%); background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(13, 27, 46, 0.85) 50%, rgba(0,0,0,0) 100%); padding: 8px 40px; border-top: 1px solid #ffd700; border-bottom: 1px solid #ffd700; z-index: 100; pointer-events: none; text-align: center; transition: opacity 0.3s ease; }
         .announcement-text { font-size: 1.3rem; font-weight: 900; font-style: italic; color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.8), 0 0 20px rgba(255, 69, 0, 0.6); letter-spacing: 1.5px; }
 
+        #btn-settings { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border-radius: 50%; background: rgba(13, 27, 46, 0.9); border: 2px solid #f3c654; color: #f3c654; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1900; pointer-events: auto !important; }
+        #settings-modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 2500; pointer-events: auto !important; }
+        .settings-box { width: min(86%, 340px); background: #0d1b2e; border: 2px solid #f3c654; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .settings-title { text-align: center; font-weight: 900; font-size: 1.2rem; color: #ffd700; }
+        .settings-body { color: #cbd5e1; font-size: 0.85rem; line-height: 1.6; min-height: 70px; }
+        .settings-btn { padding: 10px; border-radius: 8px; border: none; font-weight: bold; font-size: 1rem; cursor: pointer; pointer-events: auto !important; }
+        .settings-btn.close { background: #1e3a5f; color: #fff; }
+        .settings-btn.quit { background: #b91c1c; color: #fff; }
         #hud-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none !important; z-index: 10; }
         
         .joystick-container { position: absolute; bottom: 25px; left: 25px; width: 125px; height: 125px; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.25); border-radius: 50%; display: flex; justify-content: center; align-items: center; pointer-events: auto !important; touch-action: none !important; }
@@ -554,6 +562,15 @@
         <div id="mm-roster"></div>
         <div id="respawn-banner" style="display:none; position:absolute; top:44px; left:50%; transform:translateX(-50%); z-index:1800; font-size:1.5rem; font-weight:900; color:#ff6b6b; text-shadow:0 0 6px #000, 0 0 12px #000; background:rgba(8,14,22,0.7); border:1.5px solid #ff6b6b; border-radius:10px; padding:4px 20px; pointer-events:none;"></div>
         <div class="status-buff-bar" id="status-buff-bar"></div>
+        <div id="btn-settings">⚙</div>
+        <div id="settings-modal" class="hidden">
+            <div class="settings-box">
+                <div class="settings-title">設定</div>
+                <div class="settings-body">遊戲已暫停。<br>按「繼續遊戲」回到戰鬥。</div>
+                <button class="settings-btn close" id="btn-settings-close">繼續遊戲</button>
+                <button class="settings-btn quit" id="btn-quit-match">退出本場遊戲</button>
+            </div>
+        </div>
 
         <div class="joystick-container" id="joystick">
             <div class="joystick-knob" id="joystick-knob"></div>
@@ -712,11 +729,18 @@ Object.values(ITEM_DB).forEach(it => {
     });
     it.desc = lines.join('\n');
 });
+const ROLE_BASE_ATK = {
+    tank: { pAtk: 10, mAtk: 10 },
+    warrior: { pAtk: 40, mAtk: 0 },
+    shooter: { pAtk: 20, mAtk: 0 },
+    mage: { pAtk: 0, mAtk: 60 },
+    assassin: { pAtk: 50, mAtk: 50 }
+};
 const ROLE_DEF_MAP = {
-    warrior: 70,
-    tank: 70,
-    mage: 55,
-    shooter: 55,
+    warrior: 50,
+    tank: 80,
+    mage: 50,
+    shooter: 40,
     assassin: 40
 };
 
@@ -773,6 +797,9 @@ window.addEventListener('DOMContentLoaded', () => {
     bindClick('btn-start-match', () => openHeroPick());
     bindClick('btn-confirm-hero', () => confirmStartGame());
     bindClick('btn-pick-back', () => backToMenuFromPick());
+bindClick('btn-settings', () => setSettingsOpen(true));
+bindClick('btn-settings-close', () => setSettingsOpen(false));
+bindClick('btn-quit-match', () => quitMatch());
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('touchmove', e => {
     if (!isRunning || !e.cancelable) return;
@@ -1790,6 +1817,16 @@ function backToLobby() {
     activeSkillDrag = null;
 }
 
+let settingsOpen = false;
+function setSettingsOpen(v) {
+    settingsOpen = v;
+    document.getElementById('settings-modal').classList.toggle('hidden', !v);
+}
+function quitMatch() {
+    setSettingsOpen(false);
+    coreExplosion = null; camOverride = null;
+    backToLobby();
+}
 let matchStartToken = 0;
 function showLoadingScreen(onDone) {
     const el = document.getElementById('loading-screen');
@@ -1847,6 +1884,7 @@ function confirmStartGame() {
         'xiaoqing': { empStacks: 0, s3Stage2Ready: false, s3Stage2Timer: 0, s3Stage2Cd: 0 },
         'florentino': { oocDashReady: true, flowerDashReady: false, s2Stage: 1, s2WindowTimer: 0, s2LockCd: 0, ultTimer: 0 }
     };
+    settingsOpen = false; { let sm = document.getElementById('settings-modal'); if (sm) sm.classList.add('hidden'); }
     coreExplosion = null; entities = []; skillEffects = []; attackEffects = []; damageTexts = []; projectiles = []; afterimages = []; florentFlowers = [];
 
     MAP_SIZE = (gameMode === '3v3') ? 3800 : 2600;
@@ -2117,7 +2155,7 @@ document.querySelectorAll('.skill-btn').forEach(btn => {
         if (activeSkillDrag && activeSkillDrag.pointerId === e.pointerId) {
             try { btn.releasePointerCapture(e.pointerId); } catch(err) {}
             
-            let cancelX = canvas.width - 60;
+            let cancelX = canvas.width - 120;
             let cancelY = 55;
             let distToCancel = Math.hypot(e.clientX - cancelX, e.clientY - cancelY);
             
@@ -2228,11 +2266,12 @@ class Entity {
             if (!this.damagers) this.damagers = new Set();
             this.damagers.add(attackerEntity);
         }
+        let critHit = false;
         if (attackerEntity instanceof Hero && attackerEntity !== this && type === 'physical' && !suppressCrit && attackerEntity.equipBonuses) {
             let cr = attackerEntity.equipBonuses.critRate || 0;
             if (cr > 0 && Math.random() < cr) {
                 dmg *= (2 + (attackerEntity.equipBonuses.critDmgBonus || 0));
-                damageTexts.push({ x: this.x, y: this.y - 64, value: '👑', color: '#fde047', life: 0.8 });
+                critHit = true;
                 if (attackerEntity.equipBonuses.hasGaleCrit) attackerEntity.galeTimer = 2.0;
             }
         }
@@ -2329,6 +2368,10 @@ class Entity {
             }
         }
 
+        if (dmg >= 1) {
+            damageTexts.push({ x: this.x + (Math.random() - 0.5) * 22, y: this.y - 32, value: (critHit ? '👑' : '') + Math.floor(dmg),
+                color: type === 'true' ? '#ffffff' : (type === 'magical' ? '#c084fc' : '#facc15'), life: 0.9, auto: true, big: critHit });
+        }
         if (this instanceof Hero) {
             this.dmgTaken = (this.dmgTaken || 0) + dmg;
             if (attackerEntity instanceof Hero && attackerEntity !== this && attackerEntity.team !== this.team) {
@@ -2616,8 +2659,9 @@ class Hero extends Entity {
         this.maxHp = this.baseGrowthHpTotal; 
         this.hp = this.maxHp;
         
-        this.basePAtk = 0;
-        this.baseMAtk = 0;
+        let roleAtk = ROLE_BASE_ATK[data.role] || { pAtk: 0, mAtk: 0 };
+        this.basePAtk = roleAtk.pAtk;
+        this.baseMAtk = roleAtk.mAtk;
         let roleDef = ROLE_DEF_MAP[data.role] || 55;
         this.basePDef = roleDef;
         this.baseMDef = roleDef;
@@ -2939,7 +2983,7 @@ class Hero extends Entity {
         }
 
         if (this.heroKey === 'maga') {
-            mAtk += 60 + (this.magaStacks || 0) * 10;
+            mAtk += (this.magaStacks || 0) * 10;   // 初始 60 魔攻由法師職業初始屬性提供
             if ((this.magaChainStacks || 0) > 0) { pDef += this.magaChainStacks * 10; mDef += this.magaChainStacks * 10; }
         }
         if (this.equipBonuses.hasFrostConvert) { let cv = Math.min(230, Math.floor(mAtk / 2)); pDef += cv; mDef += cv; }
@@ -5053,12 +5097,6 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             skillEffects.push({ x: tx, y: ty, life: 0.4, size: 70, color: 'rgba(0, 210, 255, 0.8)', team: player.team });
             entities.forEach(e => {
                 if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - tx, e.y - ty) <= 75) {
-                    player.muradStacks = Math.min(4, player.muradStacks + 1);
-                    player.muradStackTimer = 0;
-                    if (player.muradStacks >= 4) {
-                        player.muradIsUnlocked = true;
-                        player.muradUnlockTimer = 5.0;
-                    }
                     e.takeDamage(baseDmg, player.team, 'physical', player);
                     applyEquipmentSkillHitBonus(player, e);
                     damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(baseDmg)}`, color: '#00d2ff', life: 0.8 });
@@ -5066,6 +5104,9 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
                 }
             });
 
+            player.muradStacks = Math.min(4, player.muradStacks + 1);
+            player.muradStackTimer = 0;
+            if (player.muradStacks >= 4) { player.muradIsUnlocked = true; player.muradUnlockTimer = 5.0; }
             player.muradStage1Count = 2;
             player.muradWindowTimer = 420; 
             skillCooldowns[1] = 0; 
@@ -5077,12 +5118,6 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             skillEffects.push({ x: tx, y: ty, life: 0.4, size: 70, color: 'rgba(0, 210, 255, 0.8)', team: player.team });
             entities.forEach(e => {
                 if (!(e instanceof Building) && e.alive && e.team !== player.team && Math.hypot(e.x - tx, e.y - ty) <= 75) {
-                    player.muradStacks = Math.min(4, player.muradStacks + 1);
-                    player.muradStackTimer = 0;
-                    if (player.muradStacks >= 4) {
-                        player.muradIsUnlocked = true;
-                        player.muradUnlockTimer = 5.0;
-                    }
                     e.takeDamage(baseDmg, player.team, 'physical', player);
                     applyEquipmentSkillHitBonus(player, e);
                     damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(baseDmg)}`, color: '#00d2ff', life: 0.8 });
@@ -5090,6 +5125,9 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
                 }
             });
 
+            player.muradStacks = Math.min(4, player.muradStacks + 1);
+            player.muradStackTimer = 0;
+            if (player.muradStacks >= 4) { player.muradIsUnlocked = true; player.muradUnlockTimer = 5.0; }
             player.muradStage1Count = 3;
             player.muradWindowTimer = 420; 
             skillCooldowns[1] = 0; 
@@ -6241,6 +6279,7 @@ function drawMinimap() {
 
 function gameLoop() {
     if (!isRunning) return;
+    if (settingsOpen) { requestAnimationFrame(gameLoop); return; }
     if (coreExplosion) {
         coreExplosion.t += 1 / 60;
         let sh = Math.max(0, 1 - coreExplosion.t / 2.4) * 10;
@@ -6836,9 +6875,10 @@ function gameLoop() {
         let dt = damageTexts[i];
         dt.life -= 1 / 60; dt.y -= 1.2;
         if (dt.life <= 0) { damageTexts.splice(i, 1); continue; }
+        if (!dt.auto && /^\d+$/.test(String(dt.value))) continue;   // 傷害數字統一由 takeDamage 依傷害類型顯示
         ctx.save();
         ctx.globalAlpha = Math.max(0, dt.life);
-        ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+        ctx.font = (dt.big ? 'bold 20px' : 'bold 15px') + ' sans-serif'; ctx.textAlign = 'center';
         ctx.fillStyle = dt.color || '#fff';
         ctx.fillText(dt.value, dt.x, dt.y);
         ctx.restore();
@@ -6847,7 +6887,7 @@ function gameLoop() {
     ctx.restore();
 
     if (activeSkillDrag) {
-        let cx = canvas.width - 60, cy = 55;
+        let cx = canvas.width - 120, cy = 55;
         let isOverCancel = Math.hypot(activeSkillDrag.currentX - cx, activeSkillDrag.currentY - cy) <= 35;
         ctx.save();
         ctx.fillStyle = isOverCancel ? 'rgba(239, 68, 68, 0.9)' : 'rgba(30, 41, 59, 0.8)';
