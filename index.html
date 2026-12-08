@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>傳說對決 Arena of Valor Canvas Edition</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+        html, body { overscroll-behavior: none; }
         body, html { width: 100%; height: 100%; overflow: hidden; background: #070d18; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #fff; }
         #game-container { position: relative; width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; }
         
@@ -668,6 +669,9 @@ const ITEM_DB = {
     'frost_orb': { id: 'frost_orb', name: '凝霜寶珠', category: 'magic', price: 2100, isActive: true, activeCd: 60, recipe: ['magic_book', 'magic_book', 'blood_staff'], stats: { spellLifesteal: 0.25, mAtk: 120, mDef: 150 }, uniquePassives: [{ key: 'frost_freeze', name: '凝霜', desc: '主動：變冰塊 1.75s 不可選中，結束獲 50% 最大生命護盾 2s（冷卻 60s）' }], desc: '合成：魔法書*2+嗜血法杖\n+25% 魔法吸血、+120 魔攻、+150 魔防\n唯一主動：凝霜（冷卻 60s）' },
     'sacred_tome': { id: 'sacred_tome', name: '神聖法典', category: 'magic', price: 2690, recipe: ['magic_book', 'magic_book', 'magic_bracelet'], stats: { mAtk: 350, cdr: 0.10 }, uniquePassives: [{ key: 'sacred_light', name: '聖光', desc: '每 2 點魔法攻擊增加自身各 1 點物防、魔防、最大生命值' }], desc: '合成：魔法書*2+魔力手鐲\n+350 魔法攻擊、10% 冷卻縮減\n唯一被動：聖光' },
     'soul_book': { id: 'soul_book', name: '拘魂錄', category: 'magic', price: 1900, recipe: ['magic_tome', 'life_pendant'], stats: { mAtk: 180, cdr: 0.10, maxHp: 500 }, uniquePassives: [{ key: 'soul_bind', name: '拘魂', desc: '使用技能或普攻對敵方英雄造成傷害時，降低敵方 30% 恢復效果，持續 5 秒，對單一英雄最多兩層' }], desc: '合成：魔法典+生命吊墜\n+180 魔法攻擊、+10% 冷卻縮減、+500 最大生命' },
+    'sun_amulet': { id: 'sun_amulet', name: '日光護符', category: 'magic', price: 800, recipe: ['magic_book', 'magic_book'], stats: { mAtk: 80 }, uniquePassives: [{ key: 'hero_reward', name: '英雄獎賞', desc: '升級後，於 3 秒內回復 20% 最大生命' }], desc: '合成：魔法書*2\n+80 魔法攻擊' },
+    'frost_guard': { id: 'frost_guard', name: '極寒之護', category: 'magic', price: 1600, recipe: ['sun_amulet', 'life_pendant'], stats: { mAtk: 120, maxHp: 300, cdr: 0.075 }, uniquePassives: [{ key: 'frost_convert', name: '極寒', desc: '每 2 點魔法攻擊可以轉換成 1 點魔防及 1 點物防，最多換成 230 點魔防及物防' }, { key: 'hero_reward', name: '英雄獎賞', desc: '升級後，於 3 秒內回復 20% 最大生命' }], desc: '合成：日光護符+生命吊墜\n+120 魔法攻擊、+300 生命值、+7.5% 冷卻縮減' },
+    'twilight_blade': { id: 'twilight_blade', name: '暮光之刃', category: 'magic', price: 2250, recipe: ['shuriken', 'magic_tome'], stats: { mAtk: 160, atkSpeed: 0.30, moveSpeedPct: 0.075 }, uniquePassives: [{ key: 'twilight', name: '暮光', desc: '每次使用完普攻會疊一層「暮光」，每層提升自身 10 點雙防並讓普攻追加（20+2% 魔法攻擊）的魔法傷害，最多兩層，持續 4 秒，冷卻 0.2 秒' }], desc: '合成：手裡劍+魔法典\n+160 魔法攻擊、+30% 攻擊速度、+7.5% 跑速' },
     'curse_blade': { id: 'curse_blade', name: '密咒之刃', category: 'magic', price: 2100, recipe: ['magic_tome', 'sage_bracelet'], stats: { mAtk: 150, cdr: 0.10 }, uniquePassives: [{ key: 'elemental_force_curse', name: '元素之力', desc: '使用完技能的下一次普攻會對敵方額外造成 80% 魔法攻擊 + 20% 物理攻擊的傷害' }], desc: '合成：魔法典+賢者手鐲\n+150 魔法攻擊、+10% 冷卻縮減' },
 
     'cloth_armor': { id: 'cloth_armor', name: '布甲', category: 'defense', price: 220, stats: { pDef: 90 }, desc: '+90 物理防禦' },
@@ -683,7 +687,7 @@ const ITEM_DB = {
     'blessing_shield': { id: 'blessing_shield', name: '祝福戰盾', category: 'defense', price: 1800, recipe: ['greaves_hp', 'magic_gloves', 'cloth_armor'], stats: { pDef: 150, mDef: 150, maxHp: 1100 }, uniquePassives: [{ key: 'blessing_minion', name: '祝福', desc: '對小兵與野怪造成最大生命 7% 物傷並回血 50% 傷害，冷卻 2.5s' }, { key: 'core_strike', name: '核心打擊', desc: '對敵方英雄與防禦塔造成最大生命 3.5% 物傷，冷卻 2.5s' }], desc: '合成：護脛+護手+布甲\n+150 物防、+150 魔防、+1100 生命\n唯一被動：祝福、核心打擊' },
 
     'thorn_armor': { id: 'thorn_armor', name: '反刺甲胄', category: 'defense', price: 2020, isActive: true, activeCd: 40, recipe: ['cloth_armor', 'cloth_armor', 'greaves_hp'], stats: { pDef: 300, maxHp: 1200 }, uniquePassives: [{ key: 'thorn_reflect', name: '反刺', desc: '受到敵方英雄傷害時，將受到傷害的 10% 以真實傷害反彈給對手' }, { key: 'thorn_active', name: '反甲', desc: '主動：使用後 5 秒內，將自身受到的敵方英雄傷害的 25% 以真實傷害反彈給對手（名字改成「反彈傷害」，持續 5 秒，冷卻 40s）' }], desc: '合成：布甲*2+護脛\n+300 物防、+1200 最大生命值\n唯一被動：反刺\n唯一主動：反甲' },
-    'fire_armor': { id: 'fire_armor', name: '火甲', category: 'defense', price: 2120, recipe: ['cloth_armor', 'greaves_hp'], stats: { pDef: 120, maxHp: 1200 }, uniquePassives: [{ key: 'burn_aura', name: '灼燒', desc: '每 0.5 秒對周遭 120 以內的所有敵人造成 10 + 自身 1% 最大生命值的魔法傷害' }], desc: '合成：布甲+護脛\n+120 物理防禦、+1200 生命值' },
+    'fire_armor': { id: 'fire_armor', name: '火甲', category: 'defense', price: 2120, recipe: ['cloth_armor', 'greaves_hp'], stats: { pDef: 120, maxHp: 1200 }, uniquePassives: [{ key: 'burn_aura', name: '灼燒', desc: '每 0.5 秒對周遭 120 以內的所有敵人造成 10 + 自身 1% 最大生命值的魔法傷害' }, { key: 'soul_bind', name: '拘魂', desc: '使用技能或普攻對敵方英雄造成傷害時，降低敵方 30% 恢復效果，持續 5 秒，對單一英雄最多兩層' }], desc: '合成：布甲+護脛\n+120 物理防禦、+1200 生命值' },
     'rock_shield': { id: 'rock_shield', name: '岩盾', category: 'defense', price: 1980, isActive: true, activeCd: 60, recipe: ['life_pendant', 'life_pendant', 'life_pendant', 'life_pendant'], stats: { maxHp: 2000 }, uniquePassives: [{ key: 'rock_active', name: '岩盾', desc: '主動：使用後獲得自身最大生命值 200% 的護盾，持續 5 秒，被控制時可用（冷卻 60 秒）' }], desc: '合成：生命吊墜*4\n+2000 最大生命' },
     'fairy_pendant': { id: 'fairy_pendant', name: '仙靈吊墜', category: 'defense', price: 2320, recipe: ['magic_gloves', 'power_belt'], stats: { cdr: 0.10, mDef: 200, maxHp: 1000 }, uniquePassives: [{ key: 'fairy_shield', name: '仙靈', desc: '脫戰時獲得一個可吸收 1300 魔法傷害的護盾（紫色護盾）' }, { key: 'harmony', name: '調和', desc: '獲得 112 點魔法防禦' }], desc: '合成：護手+元力腰帶\n+10% 冷卻縮減、+200 魔法防禦、+1000 最大生命' },
     'frost_robe': { id: 'frost_robe', name: '寒冰戰袍', category: 'defense', price: 1970, recipe: ['silver_bracer', 'greaves_hp', 'short_sword'], stats: { cdr: 0.15, maxHp: 1100, pAtk: 50 }, uniquePassives: [{ key: 'elemental_force_frost', name: '元素之力', desc: '使用完技能後的下一次普攻會對敵方額外造成 20% 物理攻擊加成並緩速該目標 40%，持續 2 秒' }], desc: '合成：銀輝護腕+護脛+短劍\n+15% 冷卻縮減、+1100 生命值、+50 物理攻擊' },
@@ -769,6 +773,17 @@ window.addEventListener('DOMContentLoaded', () => {
     bindClick('btn-start-match', () => openHeroPick());
     bindClick('btn-confirm-hero', () => confirmStartGame());
     bindClick('btn-pick-back', () => backToMenuFromPick());
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('touchmove', e => {
+    if (!isRunning || !e.cancelable) return;
+    let el = e.target;
+    while (el && el !== document.body && el.nodeType === 1) {
+        let oy = getComputedStyle(el).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight) return;   // 可捲動區域（商店、經濟面板）不攔截
+        el = el.parentElement;
+    }
+    e.preventDefault();
+}, { passive: false });
 bindClick('rs-tab-stat', () => { resultTab = 'stat'; document.getElementById('rs-tab-stat').classList.add('active'); document.getElementById('rs-tab-detail').classList.remove('active'); renderResultBody(); });
 bindClick('rs-tab-detail', () => { resultTab = 'detail'; document.getElementById('rs-tab-detail').classList.add('active'); document.getElementById('rs-tab-stat').classList.remove('active'); renderResultBody(); });
     bindClick('btn-back-lobby', () => backToLobby());
@@ -1391,6 +1406,28 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 let MAP_SIZE = 2600; 
 let ROAD_WIDTH = 380; 
+const ROOM_R = 200;   // 溫泉直徑 400，完整圓形
+function backDir(team) { return team === 'blue' ? { x: -0.7071, y: 0.7071 } : { x: 0.7071, y: -0.7071 }; }
+function coreSpot(team) { return team === 'blue' ? { x: 450, y: MAP_SIZE - 450 } : { x: MAP_SIZE - 450, y: 450 }; }
+// 溫泉：主堡後方的圓形平台，roomEdge / fountainPos 都是圓心
+function roomEdge(team) { let c = coreSpot(team), b = backDir(team); return { x: c.x + b.x * 280, y: c.y + b.y * 280 }; }
+function fountainPos(team) { return roomEdge(team); }
+function inOwnRoom(team, x, y) {
+    let e = roomEdge(team);
+    return Math.hypot(x - e.x, y - e.y) <= ROOM_R + 6;
+}
+function nearestInRoom(team, x, y, radius) {
+    let e = roomEdge(team);
+    let dx = x - e.x, dy = y - e.y, len = Math.hypot(dx, dy), lim = ROOM_R - radius;
+    if (len > lim && len > 0) { dx *= lim / len; dy *= lim / len; }
+    return { x: e.x + dx, y: e.y + dy };
+}
+function spawnPos(team, idx = 0) {
+    let f = fountainPos(team), sg = team === 'blue' ? 1 : -1;
+    let k = idx === 0 ? 0 : (idx === 1 ? 45 : -45);
+    return { x: f.x + sg * 45 + k * 0.7071, y: f.y - sg * 45 + k * 0.7071 };
+}
+
 let isRunning = false;
 let selectedHeroKey = 'valhein';
 let randomAiKey = 'lindis';
@@ -1535,6 +1572,7 @@ let blueCore = null, redCore = null, blueTower = null, redTower = null;
 let gameMode = '1v1';
 let aiHeroes = [];
 let minionSpawnTimer = 0;
+let minionWaveInterval = 300;
 
 let joystickDir = { x: 0, y: 0 };
 let joystickTouchId = null;
@@ -1829,15 +1867,17 @@ function confirmStartGame() {
         [blueTower, redTower].forEach(t => { t.maxHp = 40000; t.hp = 40000; });
         [blueTower2, redTower2].forEach(t => { t.maxHp = 30000; t.hp = 30000; });
 
-        player = new Hero(380, MAP_SIZE - 380, 'blue', pool[0], true, 1.0);
-        let allyA = new Hero(430, MAP_SIZE - 380, 'blue', pool[1], false, 1.0);
-        let allyB = new Hero(380, MAP_SIZE - 430, 'blue', pool[2], false, 1.0);
-        let foeA = new Hero(MAP_SIZE - 380, 380, 'red', pool[3], false, aiMultiplier);
-        let foeB = new Hero(MAP_SIZE - 430, 380, 'red', pool[4], false, aiMultiplier);
-        let foeC = new Hero(MAP_SIZE - 380, 430, 'red', pool[5], false, aiMultiplier);
+        let sb0 = spawnPos('blue', 0), sb1 = spawnPos('blue', 1), sb2 = spawnPos('blue', 2), sr0 = spawnPos('red', 0), sr1 = spawnPos('red', 1), sr2 = spawnPos('red', 2);
+        player = new Hero(sb0.x, sb0.y, 'blue', pool[0], true, 1.0);
+        let allyA = new Hero(sb1.x, sb1.y, 'blue', pool[1], false, 1.0);
+        let allyB = new Hero(sb2.x, sb2.y, 'blue', pool[2], false, 1.0);
+        let foeA = new Hero(sr0.x, sr0.y, 'red', pool[3], false, aiMultiplier);
+        let foeB = new Hero(sr1.x, sr1.y, 'red', pool[4], false, aiMultiplier);
+        let foeC = new Hero(sr2.x, sr2.y, 'red', pool[5], false, aiMultiplier);
         aiHeroes = [allyA, allyB, foeA, foeB, foeC];
         aiHero = foeA;
         aiHeroes.forEach(h => runAiShopping(h));
+        entities.push(new Building(fountainPos('blue').x, fountainPos('blue').y, 'blue', 'fountain'), new Building(fountainPos('red').x, fountainPos('red').y, 'red', 'fountain'));
         entities.push(blueCore, redCore, blueTower, redTower, blueTower2, redTower2, player, ...aiHeroes);
     } else {
         let keys = Object.keys(HERO_DB).filter(k => k !== selectedHeroKey);
@@ -1848,14 +1888,16 @@ function confirmStartGame() {
         blueTower = new Building(850, MAP_SIZE - 850, 'blue', 'tower');
         redTower = new Building(MAP_SIZE - 850, 850, 'red', 'tower');
 
-        player = new Hero(380, MAP_SIZE - 380, 'blue', selectedHeroKey, true, 1.0);
-        aiHero = new Hero(MAP_SIZE - 380, 380, 'red', randomAiKey, false, aiMultiplier);
+        let sb = spawnPos('blue', 0), sr = spawnPos('red', 0);
+        player = new Hero(sb.x, sb.y, 'blue', selectedHeroKey, true, 1.0);
+        aiHero = new Hero(sr.x, sr.y, 'red', randomAiKey, false, aiMultiplier);
         aiHeroes = [aiHero];
         runAiShopping(aiHero);
 
+        entities.push(new Building(fountainPos('blue').x, fountainPos('blue').y, 'blue', 'fountain'), new Building(fountainPos('red').x, fountainPos('red').y, 'red', 'fountain'));
         entities.push(blueCore, redCore, blueTower, redTower, player, aiHero);
     }
-    minionSpawnTimer = 300; 
+    minionSpawnTimer = 0; minionWaveInterval = 300;
 
     updateTopScopeUI();
     updateQuickBuyButton();
@@ -1978,6 +2020,8 @@ document.querySelectorAll('.skill-btn').forEach(btn => {
         if (sLv === 0 || !player || !player.alive || player.isSilenced || player.isStunned) return;
         if (player.isCastingAction && !(player.heroKey === 'bull' && skillId === 1 && player.bullUltActive)) return;
 
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
         if (player.heroKey === 'xiaoqing' && skillId === 3) {
             if (player.xiaoqingS3Stage2Ready) {
                 if ((player.xiaoqingS3Stage2Cd || 0) > 0) return;
@@ -2130,26 +2174,29 @@ document.querySelectorAll('.skill-btn').forEach(btn => {
 });
 
 function clampPosition(x, y, radius = 26) {
-    let startX = 450, startY = MAP_SIZE - 450;
-    let endX = MAP_SIZE - 450, endY = 450;
+    const eb = roomEdge('blue'), er = roomEdge('red');
+    let startX = eb.x, startY = eb.y, endX = er.x, endY = er.y;
     let lineLen = Math.hypot(endX - startX, endY - startY);
     let uX = (endX - startX) / lineLen, uY = (endY - startY) / lineLen;
-    let pX = x - startX, pY = y - startY;
-    let t = pX * uX + pY * uY;
-    t = Math.max(0, Math.min(lineLen, t));
-    let nearestX = startX + uX * t;
-    let nearestY = startY + uY * t;
-    let dist = Math.hypot(x - nearestX, y - nearestY);
-    let hitRoadWall = false;
-    if (dist > ROAD_WIDTH / 2 - radius) {
-        hitRoadWall = true;
-        let angle = Math.atan2(y - nearestY, x - nearestX);
-        x = nearestX + Math.cos(angle) * (ROAD_WIDTH / 2 - radius);
-        y = nearestY + Math.sin(angle) * (ROAD_WIDTH / 2 - radius);
+    let tRaw = (x - startX) * uX + (y - startY) * uY;
+    let t = Math.max(0, Math.min(lineLen, tRaw));
+    let perpRaw = -(x - startX) * uY + (y - startY) * uX;
+    let halfW = ROAD_WIDTH / 2 - radius;
+    let perpC = Math.max(-halfW, Math.min(halfW, perpRaw));
+    let best = { x: x, y: y }, bestD = 0;
+    if (t !== tRaw || perpC !== perpRaw) {
+        best = { x: startX + uX * t - uY * perpC, y: startY + uY * t + uX * perpC };
+        bestD = Math.hypot(best.x - x, best.y - y);
+        ['blue', 'red'].forEach(tm => {
+            let q = nearestInRoom(tm, x, y, radius);
+            let d = Math.hypot(q.x - x, q.y - y);
+            if (d < bestD) { bestD = d; best = q; }
+        });
     }
-    let cx = Math.max(radius, Math.min(MAP_SIZE - radius, x));
-    let cy = Math.max(radius, Math.min(MAP_SIZE - radius, y));
-    if (cx !== x || cy !== y) hitRoadWall = true;
+    let hitRoadWall = bestD > 0.001;
+    let cx = Math.max(radius, Math.min(MAP_SIZE - radius, best.x));
+    let cy = Math.max(radius, Math.min(MAP_SIZE - radius, best.y));
+    if (cx !== best.x || cy !== best.y) hitRoadWall = true;
     return { x: cx, y: cy, hitWall: hitRoadWall };
 }
 
@@ -2376,9 +2423,11 @@ class Building extends Entity {
         this.attackRange = 300; 
         this.currentTarget = null;
         this.towerAtkStack = 0;
+        if (type === 'fountain') { this.maxHp = 1e9; this.hp = 1e9; this.attackRange = 340; this.isUntargetable = true; this.atkTimer = 60; }
     }
     takeDamage(dmg, sourceTeam, type = 'physical', attackerEntity = null) {
         if (!this.alive) return;
+        if (this.type === 'fountain') return;
         if (this.type === 'core' && gameMode === '3v3' && entities.some(e => e instanceof Building && e.type === 'tower' && e.team === this.team && e.alive)) {
             damageTexts.push({ x: this.x, y: this.y - 50, value: '需先摧毀防禦塔', color: '#ffd400', life: 0.8 });
             return;
@@ -2402,6 +2451,24 @@ class Building extends Entity {
     }
     update() {
         if (!this.alive) return;
+        if (this.type === 'fountain') {
+            if (this.atkTimer < 60) this.atkTimer++;
+            if (this.atkTimer >= 60) {
+                let best = null, bd = 1e9;
+                entities.forEach(e => {
+                    if (!e.alive || e.team === this.team || e.isUntargetable || e instanceof Building) return;
+                    let d = Math.hypot(e.x - this.x, e.y - this.y);
+                    if (d <= this.attackRange + e.radius && d < bd) { bd = d; best = e; }
+                });
+                if (best) {
+                    this.atkTimer = 0;
+                    best.takeDamage(100000, this.team, 'true', this);
+                    damageTexts.push({ x: best.x, y: best.y - 40, value: '100000', color: '#ffffff', life: 0.9 });
+                    attackEffects.push({ startX: this.x, startY: this.y, x: best.x, y: best.y, life: 0.3, isLaser: true, color: this.team === 'blue' ? '#00d2ff' : '#ff4444' });
+                }
+            }
+            return;
+        }
         this.atkTimer++;
         if (this.currentTarget) {
             let dist = Math.hypot(this.currentTarget.x - this.x, this.currentTarget.y - this.y);
@@ -2450,10 +2517,8 @@ class Building extends Entity {
             startCoreExplosion(this, sourceTeam, sourceTeam === 'blue' ? '成功摧毀敵方主堡！' : '我方主堡已被摧毀！');
             return;
         }
-        if (this.type === 'tower' || this.type === 'core') {
-            showResultScreen(sourceTeam, sourceTeam === 'blue'
-                ? (this.type === 'core' ? '成功摧毀敵方主堡！' : '成功摧毀敵方防禦塔！')
-                : (this.type === 'core' ? '我方主堡已被摧毀！' : '我方防禦塔已被摧毀！'));
+        if (this.type === 'tower') {
+            startCoreExplosion(this, sourceTeam, sourceTeam === 'blue' ? '成功摧毀敵方防禦塔！' : '我方防禦塔已被摧毀！');
         }
     }
 }
@@ -2698,8 +2763,8 @@ class Hero extends Entity {
         this.burnOwner = null;
         if (this.recentAttackers) this.recentAttackers.clear();
         this.lastHeroAttacker = null;
-        let spawnX = this.team === 'blue' ? 380 : MAP_SIZE - 380;
-        let spawnY = this.team === 'blue' ? MAP_SIZE - 380 : 380;
+        let spawnX = spawnPos(this.team, 0).x;
+        let spawnY = spawnPos(this.team, 0).y;
         this.x = spawnX;
         this.y = spawnY;
         this.dashTargetX = spawnX;
@@ -2816,6 +2881,9 @@ class Hero extends Entity {
                     if (up.key === 'elemental_force') b.hasElementalForce = true;
                     if (up.key === 'spell_to_cdr') b.hasSpellToCdr = true;
                     if (up.key === 'soul_bind') b.hasSoulBind = true;
+                    if (up.key === 'hero_reward') b.hasHeroReward = true;
+                    if (up.key === 'frost_convert') b.hasFrostConvert = true;
+                    if (up.key === 'twilight') b.hasTwilight = true;
                     if (up.key === 'cripple') b.hasCripple = true;
                     if (up.key === 'aim') b.hasAim = true;
                     if (up.key === 'gale_crit') b.hasGaleCrit = true;
@@ -2871,9 +2939,11 @@ class Hero extends Entity {
         }
 
         if (this.heroKey === 'maga') {
-            mAtk += 60 + 100 + (this.magaStacks || 0) * 10;
+            mAtk += 60 + (this.magaStacks || 0) * 10;
             if ((this.magaChainStacks || 0) > 0) { pDef += this.magaChainStacks * 10; mDef += this.magaChainStacks * 10; }
         }
+        if (this.equipBonuses.hasFrostConvert) { let cv = Math.min(230, Math.floor(mAtk / 2)); pDef += cv; mDef += cv; }
+        if (this.equipBonuses.hasTwilight && (this.twilightStacks || 0) > 0) { pDef += 10 * this.twilightStacks; mDef += 10 * this.twilightStacks; }
         if (this.heroKey === 'xiaoqing' && this.xiaoqingDefStacks > 0 && this.xiaoqingDefTimer > 0) {
             pDef += this.xiaoqingDefStacks * 20;
             mDef += this.xiaoqingDefStacks * 20;
@@ -2892,7 +2962,7 @@ class Hero extends Entity {
     }
 
     applyStun(durationSec, label = '暈眩') {
-        if (this.isSuperArmor) return;
+        if (this.isSuperArmor || this.isUntargetable) return;
         let ten = Math.max(this.equipBonuses.tenacity || 0, (this.galeTimer || 0) > 0 ? 0.30 : 0);
         let actualSec = durationSec * (1 - ten);
         this.setCC(label, actualSec);
@@ -2917,9 +2987,9 @@ class Hero extends Entity {
     }
     
     get isSlowed() { return !!this._isSlowed; }
-    set isSlowed(v) { if (v && this.isSuperArmor) return; this._isSlowed = v; if (v) this.setCC('緩速', 2.0); else this.clearCC('緩速'); }
+    set isSlowed(v) { if (v && (this.isSuperArmor || this.isUntargetable)) return; this._isSlowed = v; if (v) this.setCC('緩速', 2.0); else this.clearCC('緩速'); }
     get isSilenced() { return !!this._isSilenced; }
-    set isSilenced(v) { if (v && this.isSuperArmor) return; this._isSilenced = v; if (v) this.setCC('沈默', 3.0); else this.clearCC('沈默'); }
+    set isSilenced(v) { if (v && (this.isSuperArmor || this.isUntargetable)) return; this._isSilenced = v; if (v) this.setCC('沈默', 3.0); else this.clearCC('沈默'); }
 
     setCC(name, sec) {
         if (!this.cc) this.cc = {};
@@ -2934,6 +3004,7 @@ class Hero extends Entity {
         if (this.cc) {
             for (let k in this.cc) {
                 let c = this.cc[k];
+                if (k === '緩速') continue;
                 if (c.t > 0 && (!best || c.t > best.t)) best = { name: k, t: c.t, max: c.max };
             }
         }
@@ -2997,6 +3068,7 @@ class Hero extends Entity {
         while (this.exp >= reqExp && this.level < 15) {
             this.exp -= reqExp;
             this.level++; 
+            if (this.equipBonuses && this.equipBonuses.hasHeroReward) this.heroRewardTimer = 3.0;
             if (this.isPlayer) unallocatedPoints++;
             let hpGain = Math.round(this.heroData.hpGrowth * this.statMultiplier);
             this.baseGrowthHpTotal += hpGain;
@@ -3190,6 +3262,16 @@ Hero.prototype.tickItemTimers = function() {
             if (this.biluoerEnhTimer <= 0) { this.biluoerEnhTimer = 0; this.biluoerEnh = 0; }
         }
     }
+    if ((this.heroRewardTimer || 0) > 0) {
+        this.heroRewardTimer = Math.max(0, this.heroRewardTimer - 1 / 60);
+        let rh = this.maxHp * 0.20 / 3 / 60 * healMult(this);
+        this.hp = Math.min(this.maxHp, this.hp + rh);
+    }
+    if ((this.twilightTimer || 0) > 0) {
+        this.twilightTimer -= 1 / 60;
+        if (this.twilightTimer <= 0) { this.twilightTimer = 0; this.twilightStacks = 0; }
+    }
+    if ((this.twilightCd || 0) > 0) this.twilightCd = Math.max(0, this.twilightCd - 1 / 60);
     ['voidBladeCd', 'rockShieldCd', 'sunBowCd', 'frostExtremeCd', 'frostSlowCd', 'crippleCd', 'crippleTimer', 'voidGuardTimer', 'sunBowTimer', 'galeTimer'].forEach(k => {
         if ((this[k] || 0) > 0) {
             this[k] = Math.max(0, this[k] - 1 / 60);
@@ -3528,11 +3610,11 @@ Hero.prototype.update = function() {
     if (this.atkCooldown > 0) this.atkCooldown--;
     if (this.attackLockTimer > 0) this.attackLockTimer--;
 
-    let fountainX = this.team === 'blue' ? 380 : MAP_SIZE - 380;
-    let fountainY = this.team === 'blue' ? MAP_SIZE - 380 : 380;
+    let fountainX = fountainPos(this.team).x;
+    let fountainY = fountainPos(this.team).y;
     let distToFountain = Math.hypot(this.x - fountainX, this.y - fountainY);
     
-    if (distToFountain <= 100 && this.hp < this.maxHp) {
+    if (inOwnRoom(this.team, this.x, this.y) && this.hp < this.maxHp) {
         if (!this.fountainTimer) this.fountainTimer = 0;
         this.fountainTimer++;
         if (this.fountainTimer >= 60) {
@@ -3585,8 +3667,16 @@ Hero.prototype.update = function() {
         if (isAttackingPressed) {
             performAttack();
         }
+    } else if (gameTimeSeconds < 5 && (this.deaths || 0) === 0) {
+        // 開局先待在溫泉，5 秒後才出發
     } else {
+        let preX = this.x, preY = this.y;
         this.runAi(speed, distToFountain);
+        let ef = fountainPos(this.team === 'blue' ? 'red' : 'blue');
+        let lim = 340 + this.radius + 40;
+        if (!this.isDashing && Math.hypot(this.x - ef.x, this.y - ef.y) < lim && Math.hypot(preX - ef.x, preY - ef.y) >= lim) {
+            this.x = preX; this.y = preY;   // AI 不會自己走進溫泉塔範圍（位移技能進去不受限）
+        }
     }
 };
 
@@ -3660,8 +3750,8 @@ Hero.prototype.runAi = function(speed, distToFountain) {
     if (this.hp >= this.maxHp * 0.9) this.isRetreatingForHeal = false;
 
     if (this.isRetreatingForHeal) {
-        if (distToFountain > 80) {
-            let angleToFountain = Math.atan2((this.team === 'blue' ? MAP_SIZE - 380 : 380) - this.y, (this.team === 'blue' ? 380 : MAP_SIZE - 380) - this.x);
+        if (!inOwnRoom(this.team, this.x, this.y)) {
+            let angleToFountain = Math.atan2(fountainPos(this.team).y - this.y, fountainPos(this.team).x - this.x);
             let clamped = clampPosition(this.x + Math.cos(angleToFountain) * (speed * 1.0), this.y + Math.sin(angleToFountain) * (speed * 1.0), this.radius);
             this.x = clamped.x; this.y = clamped.y;
         }
@@ -3687,7 +3777,10 @@ Hero.prototype.runAi = function(speed, distToFountain) {
             if (d < distToTower) { distToTower = d; enemyTower = e; }
         }
     });
-    let hasMinionInTower = enemyTower && entities.some(e => e.alive && e instanceof Minion && e.team === this.team && Math.hypot(e.x - enemyTower.x, e.y - enemyTower.y) <= 300);
+    let hasMinionInTower = enemyTower && (
+        (enemyTower.currentTarget && enemyTower.currentTarget.alive && enemyTower.currentTarget.team === this.team && enemyTower.currentTarget !== this) ||
+        entities.some(e => e.alive && e !== this && e.team === this.team && (e instanceof Minion || e instanceof Hero) && Math.hypot(e.x - enemyTower.x, e.y - enemyTower.y) <= (enemyTower.attackRange || 300))
+    );
     if (enemyTower && !hasMinionInTower && distToTower <= 320) {
         let angleAway = Math.atan2(this.y - enemyTower.y, this.x - enemyTower.x);
         let clamped = clampPosition(this.x + Math.cos(angleAway) * speed, this.y + Math.sin(angleAway) * speed, this.radius);
@@ -3855,6 +3948,19 @@ function _applyEquipmentBasicAttackBonus(attacker, target, pAtkVal) {
     }
     if (b.hasAim) {
         target.takeDamage(calcRandomDmg(20), attacker.team, 'physical', attacker);
+    }
+    if (b.hasTwilight) {
+        let st = attacker.twilightStacks || 0;
+        if (st > 0) {
+            let td = calcRandomDmg(st * (20 + attacker.getFullStats().mAtk * 0.02));
+            target.takeDamage(td, attacker.team, 'magical', attacker);
+            damageTexts.push({ x: target.x, y: target.y - 44, value: `${Math.floor(td)}`, color: '#c084fc', life: 0.7 });
+        }
+        if ((attacker.twilightCd || 0) <= 0) {
+            attacker.twilightStacks = Math.min(2, st + 1);
+            attacker.twilightTimer = 4.0;
+            attacker.twilightCd = 0.2;
+        }
     }
     if (b.hasMorningStar) {
         let ms = (attacker.heroData && (attacker.heroData.range || 0) >= 240) ? 2 : 1;
@@ -4301,10 +4407,14 @@ function performAttackAs(player, mode = 'normal') {
             }
         }
 
-        if (player.heroKey === 'maga') rawFinalAtk += player.getFullStats().mAtk * 0.1;
         let finalDmg = calcRandomDmg(rawFinalAtk);
         nearestTarget.takeDamage(finalDmg, player.team, 'physical', player);
         applyEquipmentBasicAttackBonus(player, nearestTarget, pAtkVal);
+        if (player.heroKey === 'maga') {
+            let magaExtra = calcRandomDmg(player.getFullStats().mAtk * 1.0);
+            nearestTarget.takeDamage(magaExtra, player.team, 'magical', player);
+            damageTexts.push({ x: nearestTarget.x, y: nearestTarget.y - 48, value: `${Math.floor(magaExtra)}`, color: '#c084fc', life: 0.7 });
+        }
         if (player.heroKey === 'maga' && player.magaChain) {
             player.magaChainStacks = Math.min(8, (player.magaChainStacks || 0) + 1);
         }
@@ -5870,6 +5980,9 @@ function updateStatusBuffBar() {
     if ((player.thornActiveTimer || 0) > 0) {
         items.push({ name: '反彈傷害', icon: '反甲', timer: player.thornActiveTimer, border: '#fca5a5', color: '#fca5a5' });
     }
+    if (player.equipBonuses.hasTwilight && (player.twilightStacks || 0) > 0) {
+        items.push({ name: `暮光 ${player.twilightStacks}層`, icon: '暮光', timer: player.twilightTimer || 0, border: '#c084fc', color: '#c084fc' });
+    }
     if (player.heroKey === 'maga') {
         if ((player.magaStacks || 0) > 0) items.push({ name: `蝙蝠 ${player.magaStacks}層`, icon: '蝙蝠', timer: Math.max(0, 8 - (player.magaIdle || 0)), border: '#a855f7', color: '#c084fc' });
         if (player.magaChain || (player.magaChainStacks || 0) > 0) items.push({ name: `鎖鏈 ${player.magaChainStacks || 0}層`, icon: '鎖鏈', timer: player.magaChain ? player.magaChain.timer : 0, border: '#f0abfc', color: '#f0abfc' });
@@ -6075,10 +6188,16 @@ function drawMinimap() {
     // 道路與基地
     c.strokeStyle = 'rgba(120, 140, 110, 0.55)';
     c.lineWidth = ROAD_WIDTH * k;
-    c.lineCap = 'round';
-    c.beginPath(); c.moveTo(450 * k, (MAP_SIZE - 450) * k); c.lineTo((MAP_SIZE - 450) * k, 450 * k); c.stroke();
-    c.fillStyle = 'rgba(56, 189, 248, 0.25)'; c.beginPath(); c.arc(380 * k, (MAP_SIZE - 380) * k, 110 * k, 0, Math.PI * 2); c.fill();
-    c.fillStyle = 'rgba(248, 113, 113, 0.25)'; c.beginPath(); c.arc((MAP_SIZE - 380) * k, 380 * k, 110 * k, 0, Math.PI * 2); c.fill();
+    c.lineCap = 'butt';
+    { const eb = roomEdge('blue'), er = roomEdge('red');
+    c.beginPath(); c.moveTo(eb.x * k, eb.y * k); c.lineTo(er.x * k, er.y * k); c.stroke();
+    c.fillStyle = 'rgba(120, 140, 110, 0.55)';
+    ['blue', 'red'].forEach(tm => {
+        const e = roomEdge(tm), b = backDir(tm), th = Math.atan2(-b.y, -b.x);
+        c.beginPath(); c.arc(e.x * k, e.y * k, ROOM_R * k, 0, Math.PI * 2); c.closePath(); c.fill();
+    }); }
+    c.fillStyle = 'rgba(56, 189, 248, 0.25)'; c.beginPath(); c.arc(fountainPos('blue').x * k, fountainPos('blue').y * k, 110 * k, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(248, 113, 113, 0.25)'; c.beginPath(); c.arc(fountainPos('red').x * k, fountainPos('red').y * k, 110 * k, 0, Math.PI * 2); c.fill();
 
     // 我方視野（英雄、小兵、防禦塔 300 範圍）
     const sources = [];
@@ -6092,7 +6211,7 @@ function drawMinimap() {
 
     // 建築
     entities.forEach(e => {
-        if (!(e instanceof Building) || !e.alive) return;
+        if (!(e instanceof Building) || !e.alive || e.type === 'fountain') return;
         let sz = (e.type === 'core' ? 11 : 8);
         c.fillStyle = e.team === myTeam ? '#38bdf8' : '#f87171';
         c.strokeStyle = '#fff'; c.lineWidth = 1.5;
@@ -6149,8 +6268,9 @@ function gameLoop() {
     }
 
     minionSpawnTimer++;
-    if (minionSpawnTimer >= 1800) {
+    if (minionSpawnTimer >= minionWaveInterval) {
         minionSpawnTimer = 0;
+        minionWaveInterval = 900;
         for (let i = 0; i < 2; i++) {
             entities.push(new Minion(450 + i * 25, MAP_SIZE - 450 - i * 25, 'blue', 'melee'));
             entities.push(new Minion(MAP_SIZE - 450 - i * 25, 450 + i * 25, 'red', 'melee'));
@@ -6380,19 +6500,36 @@ function gameLoop() {
     ctx.fillStyle = '#0b1e14';
     ctx.fillRect(0, 0, MAP_SIZE, MAP_SIZE);
 
-    let startX = 450, startY = MAP_SIZE - 450;
-    let endX = MAP_SIZE - 450, endY = 450;
+    let startX = roomEdge('blue').x, startY = roomEdge('blue').y;
+    let endX = roomEdge('red').x, endY = roomEdge('red').y;
+
+    ['blue', 'red'].forEach(tm => {
+        const e = roomEdge(tm), b = backDir(tm), th = Math.atan2(-b.y, -b.x);
+        ctx.fillStyle = '#332b20';
+        ctx.beginPath(); ctx.arc(e.x, e.y, ROOM_R + 8, 0, Math.PI * 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#5a4a36';
+        ctx.beginPath(); ctx.arc(e.x, e.y, ROOM_R, 0, Math.PI * 2); ctx.closePath(); ctx.fill();
+    });
 
     ctx.strokeStyle = '#332b20';
     ctx.lineWidth = ROAD_WIDTH + 16;
-    ctx.lineCap = 'round';
+    ctx.lineCap = 'butt';
     ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(endX, endY); ctx.stroke();
 
     ctx.strokeStyle = '#5a4a36';
     ctx.lineWidth = ROAD_WIDTH;
-    ctx.lineCap = 'round';
+    ctx.lineCap = 'butt';
     ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(endX, endY); ctx.stroke();
 
+    ['blue', 'red'].forEach(tm => {
+        const fp = fountainPos(tm);
+        ctx.fillStyle = tm === 'blue' ? '#27475c' : '#5c2f2f';
+        ctx.beginPath(); ctx.arc(fp.x, fp.y, ROOM_R, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = tm === 'blue' ? '#7dd3fc' : '#fca5a5'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(fp.x, fp.y, ROOM_R - 3, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(fp.x, fp.y, ROOM_R * 0.62, 0, Math.PI * 2); ctx.stroke();
+    });
     const drawFountain = (fx, fy, color) => {
         let grad = ctx.createRadialGradient(fx, fy, 10, fx, fy, 130);
         grad.addColorStop(0, color);
@@ -6403,8 +6540,11 @@ function gameLoop() {
         ctx.strokeStyle = color; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(fx, fy, 100, 0, Math.PI * 2); ctx.stroke();
     };
-    drawFountain(380, MAP_SIZE - 380, 'rgba(0, 210, 255, 0.35)');
-    drawFountain(MAP_SIZE - 380, 380, 'rgba(255, 68, 68, 0.35)');
+    drawFountain(fountainPos('blue').x, fountainPos('blue').y, 'rgba(0, 210, 255, 0.45)');
+    drawFountain(fountainPos('red').x, fountainPos('red').y, 'rgba(255, 68, 68, 0.45)');
+    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('♨ 溫泉', fountainPos('blue').x, fountainPos('blue').y + 75);
+    ctx.fillText('♨ 溫泉', fountainPos('red').x, fountainPos('red').y + 75);
 
     if (player && player.alive && isAttackingPressed) {
         let atkR = getCurrentPlayerAttackRange();
@@ -6586,7 +6726,7 @@ function gameLoop() {
         if (!e.alive && !(e instanceof Hero)) return;
         if (camOverride && player && (e instanceof Hero || e instanceof Minion) && e.team !== player.team && !isVisibleToTeam(e, player.team)) return;
 
-        if (e instanceof Building && e.alive) {
+        if (e instanceof Building && e.alive && e.type !== 'fountain') {
             ctx.save();
             ctx.strokeStyle = e.team === 'blue' ? 'rgba(0, 210, 255, 0.3)' : 'rgba(255, 68, 68, 0.3)';
             ctx.lineWidth = 2;
@@ -6601,7 +6741,7 @@ function gameLoop() {
             ctx.beginPath(); ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
             ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText(e.type === 'core' ? '主堡' : '防禦塔', e.x, e.y + 4);
+            ctx.fillText(e.type === 'core' ? '主堡' : (e.type === 'fountain' ? '溫泉塔' : '防禦塔'), e.x, e.y + 4);
         } else if (e instanceof Minion && e.alive) {
             ctx.fillStyle = e.team === 'blue' ? '#00d2ff' : '#ff4444';
             ctx.beginPath(); ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2); ctx.fill();
@@ -6649,7 +6789,7 @@ function gameLoop() {
             ctx.restore();
         }
 
-        if ((e instanceof Hero && e.alive) || (e instanceof Building && e.alive) || (e instanceof Minion && e.alive)) {
+        if ((e instanceof Hero && e.alive) || (e instanceof Building && e.alive && e.type !== 'fountain') || (e instanceof Minion && e.alive)) {
             let hpBarW = e instanceof Building ? 70 : (e instanceof Hero ? 48 : 34);
             let hpBarH = e instanceof Building ? 8 : 6;
             let hpRatio = Math.max(0, e.hp / e.maxHp);
