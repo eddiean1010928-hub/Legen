@@ -2755,6 +2755,7 @@ class Hero extends Entity {
         });
         let isRangedHero = !!(this.heroData && (this.heroData.range || 0) >= 240);
         if (this.heroKey === 'biluoer') { b.pDef += 30; b.mDef += 30; b.maxHp += 400; }
+        if (this.heroKey === 'maga') { b.spellLifesteal += 0.10; }
 
         this.inventory.forEach(id => {
             let it = ITEM_DB[id];
@@ -2870,7 +2871,7 @@ class Hero extends Entity {
         }
 
         if (this.heroKey === 'maga') {
-            mAtk += 60 + (this.magaStacks || 0) * 10;
+            mAtk += 60 + 100 + (this.magaStacks || 0) * 10;
             if ((this.magaChainStacks || 0) > 0) { pDef += this.magaChainStacks * 10; mDef += this.magaChainStacks * 10; }
         }
         if (this.heroKey === 'xiaoqing' && this.xiaoqingDefStacks > 0 && this.xiaoqingDefTimer > 0) {
