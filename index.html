@@ -3145,6 +3145,22 @@ function magaTick(h) {
         let c = h.magaChain;
         c.timer -= dt;
         if (!c.target.alive || c.timer <= 0 || Math.hypot(c.target.x - h.x, c.target.y - h.y) > 240) { h.magaChain = null; h.magaChainDecay = 0; }
+        else {
+            c.tick = (c.tick || 0) + dt;
+            if (c.tick >= 0.5) {
+                c.tick = 0;
+                let cd = 100 + h.getFullStats().mAtk * 0.2;
+                let before = c.target.hp + (c.target.shield || 0);
+                c.target.takeDamage(cd, h.team, 'magical', h);
+                let dealt = Math.max(0, before - (c.target.hp + (c.target.shield || 0)));
+                let heal = dealt * 0.4 * healMult(h);
+                if (heal > 0) {
+                    h.hp = Math.min(h.maxHp, h.hp + heal);
+                    damageTexts.push({ x: h.x, y: h.y - 45, value: `+${Math.floor(heal)}`, color: '#00e676', life: 0.7 });
+                }
+                damageTexts.push({ x: c.target.x, y: c.target.y - 30, value: `${Math.floor(cd)}`, color: '#c084fc', life: 0.6 });
+            }
+        }
     }
     if (!h.magaChain && (h.magaChainStacks || 0) > 0) {
         h.magaChainDecay = (h.magaChainDecay || 0) + dt;
