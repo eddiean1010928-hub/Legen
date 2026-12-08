@@ -650,7 +650,7 @@ const ITEM_DB = {
     'sun_bow': { id: 'sun_bow', name: '日影之弓', category: 'attack', price: 2000, isActive: true, activeCd: 30, recipe: ['shuriken', 'thunder_halberd'], stats: { pAtk: 40, critRate: 0.15, atkSpeed: 0.20 }, uniquePassives: [{ key: 'aim', name: '瞄準', desc: '普攻擊中敵人時會額外追加 20 點物理傷害' }, { key: 'sun_chase', name: '追日', desc: '主動：普攻範圍提升 40，持續 5 秒（僅遠程英雄有效，冷卻 30 秒）' }], desc: '合成：手裡劍+雷鳴戟\n+40 物理攻擊、+15% 爆擊率、+20% 攻擊速度' },
     'hurricane_blades': { id: 'hurricane_blades', name: '颶風雙刀', category: 'attack', price: 1920, recipe: ['storm_blades', 'thunder_halberd'], stats: { pAtk: 40, critRate: 0.20, moveSpeedPct: 0.075 }, uniquePassives: [{ key: 'gale_crit', name: '狂風', desc: '爆擊後 2 秒內獲得 30% 韌性（不可跟聖騎士之靴疊加）' }], desc: '合成：風暴雙刀+雷鳴戟\n+40 物理攻擊、+20% 爆擊率、+7.5% 跑速' },
     'frost_hammer': { id: 'frost_hammer', name: '極霜重錘', category: 'attack', price: 2060, recipe: ['broad_sword', 'shuriken'], stats: { atkSpeed: 0.30, pAtk: 60 }, uniquePassives: [{ key: 'frost_extreme', name: '極霜', desc: '普攻對敵方額外造成敵方 10% 最大生命值的傷害，冷卻 10 秒' }, { key: 'frost_slow', name: '霜霜', desc: '普攻對敵方英雄造成最多兩層的 20% 緩速，持續 4 秒，冷卻 0.2 秒' }], desc: '合成：騎士寬劍+手裡劍\n+30% 攻擊速度、+60 物理攻擊' },
-    'morning_star': { id: 'morning_star', name: '晨星', category: 'attack', price: 2600, recipe: ['gladiator_spear', 'chaos_bow'], stats: { pAtk: 75, critRate: 0.15, atkSpeed: 0.30 }, uniquePassives: [{ key: 'morning_star', name: '晨星', desc: '額外獲得 100 物理穿透（遠程英雄翻倍），每次普攻擊中敵人時額外造成 30 + 敵方 1% 最大生命的物理傷害（遠程英雄翻倍）' }], desc: '合成：角鬥士長矛+混沌弓\n+75 物理攻擊、+15% 爆擊率、+30% 攻擊速度' },
+    'morning_star': { id: 'morning_star', name: '晨星', category: 'attack', price: 2600, recipe: ['gladiator_spear', 'chaos_bow'], stats: { pAtk: 75, critRate: 0.15, atkSpeed: 0.30 }, uniquePassives: [{ key: 'morning_star', name: '晨星', desc: '額外獲得 80 物理穿透（遠程英雄翻倍），每次普攻擊中敵人時額外造成 30 + 敵方 1% 最大生命的物理傷害（遠程英雄翻倍）' }], desc: '合成：角鬥士長矛+混沌弓\n+75 物理攻擊、+15% 爆擊率、+30% 攻擊速度' },
 
     'magic_book': { id: 'magic_book', name: '魔法書', category: 'magic', price: 275, stats: { mAtk: 35 }, desc: '+35 魔法攻擊' },
     'magic_bracelet': { id: 'magic_bracelet', name: '魔力手鐲', category: 'magic', price: 300, stats: {}, uniquePassives: [{ key: 'magic_cdr', name: '魔力冷卻', desc: '獲得 5% 冷卻縮減' }], desc: '唯一被動：魔力冷卻 - 獲得 5% 冷卻縮減' },
@@ -1513,6 +1513,11 @@ const HERO_DB = {
         atk: 60, atkGrowth: 10, atkInterval: 1.0, atkRecovery: 0.4, range: 60,
         skillConfig: { 1: { type: 'direction', range: 150, width: 80 }, 2: { type: 'range', range: 240 }, 3: { type: 'direction', range: 120, width: 80 } }
     },
+    'maga': {
+        name: '瑪迦', type: '法師 / 蝙蝠鎖鏈', role: 'mage', baseHp: 5600, hpGrowth: 220,
+        atk: 100, atkGrowth: 10, atkInterval: 0.4, atkRecovery: 0.1, range: 240,
+        skillConfig: { 1: { type: 'direction', range: 60 }, 2: { type: 'direction', range: 240 }, 3: { type: 'range', range: 150 } }
+    },
     'biluoer': {
         name: '比洛爾', type: '刺客 / 人獸切換', role: 'assassin', baseHp: 5600, hpGrowth: 200,
         atk: 50, atkGrowth: 20, atkInterval: 0.2, atkRecovery: 0.1, range: 60,
@@ -1521,6 +1526,7 @@ const HERO_DB = {
 };
 
 let suppressCrit = false;
+let coreExplosion = null;
 let matchStartGold = 0;
 let blueKills = 0, redKills = 0;
 let kills = 0, deaths = 0, assists = 0;
@@ -1618,6 +1624,61 @@ function backToMenuFromPick() {
     document.getElementById('menu-screen').classList.remove('hidden');
 }
 
+function startCoreExplosion(b, winnerTeam, text) {
+    if (coreExplosion) return;
+    let parts = [];
+    for (let i = 0; i < 70; i++) {
+        let a = Math.random() * Math.PI * 2;
+        parts.push({ a: a, sp: 60 + Math.random() * 380, size: 4 + Math.random() * 12, hue: 10 + Math.random() * 45, rise: Math.random() * 90 });
+    }
+    coreExplosion = { x: b.x, y: b.y, r: b.radius || 60, t: 0, dur: 3.2, team: winnerTeam, text: text, parts: parts };
+    triggerAnnouncement(text, winnerTeam === 'blue' ? '#00e676' : '#ff4444');
+}
+function drawCoreExplosion() {
+    const ex = coreExplosion;
+    if (!ex) return;
+    const t = ex.t;
+    ctx.save();
+    // 主堡本體：抖動、變紅、碎裂縮小
+    if (t < 1.4) {
+        let k = 1 - t / 1.4;
+        ctx.globalAlpha = Math.max(0, k);
+        ctx.fillStyle = t > 0.6 ? '#ff6d00' : '#b71c1c';
+        ctx.beginPath(); ctx.arc(ex.x + (Math.random() - 0.5) * 8 * k, ex.y + (Math.random() - 0.5) * 8 * k, ex.r * (0.6 + 0.4 * k), 0, Math.PI * 2); ctx.fill();
+    }
+    // 連續小爆炸（0~1秒）
+    if (t < 1.0) {
+        for (let i = 0; i < 3; i++) {
+            let a = Math.random() * Math.PI * 2, d = Math.random() * ex.r;
+            ctx.globalAlpha = 0.8;
+            ctx.fillStyle = Math.random() < 0.5 ? '#ffca28' : '#ff7043';
+            ctx.beginPath(); ctx.arc(ex.x + Math.cos(a) * d, ex.y + Math.sin(a) * d, 14 + Math.random() * 22, 0, Math.PI * 2); ctx.fill();
+        }
+    }
+    // 主爆炸（1秒起）
+    let tt = t - 1.0;
+    if (tt > 0) {
+        if (tt < 0.5) {
+            ctx.globalAlpha = 1 - tt / 0.5;
+            ctx.fillStyle = '#fff8e1';
+            ctx.beginPath(); ctx.arc(ex.x, ex.y, ex.r * (1 + tt * 6), 0, Math.PI * 2); ctx.fill();
+        }
+        let ring = tt * 420;
+        ctx.globalAlpha = Math.max(0, 1 - tt / 1.8);
+        ctx.strokeStyle = '#ffab40'; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.arc(ex.x, ex.y, ring, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(ex.x, ex.y, ring * 0.7, 0, Math.PI * 2); ctx.stroke();
+        ex.parts.forEach(p => {
+            let px = ex.x + Math.cos(p.a) * p.sp * tt;
+            let py = ex.y + Math.sin(p.a) * p.sp * tt - p.rise * tt + 60 * tt * tt;
+            ctx.globalAlpha = Math.max(0, 1 - tt / 2.0);
+            ctx.fillStyle = `hsl(${p.hue}, 100%, ${55 + (1 - tt / 2) * 15}%)`;
+            ctx.beginPath(); ctx.arc(px, py, p.size * Math.max(0.2, 1 - tt / 2.2), 0, Math.PI * 2); ctx.fill();
+        });
+    }
+    ctx.restore();
+}
 let resultTab = 'stat';
 function showResultScreen(winnerTeam, reasonText) {
     isRunning = false;
@@ -1748,7 +1809,7 @@ function confirmStartGame() {
         'xiaoqing': { empStacks: 0, s3Stage2Ready: false, s3Stage2Timer: 0, s3Stage2Cd: 0 },
         'florentino': { oocDashReady: true, flowerDashReady: false, s2Stage: 1, s2WindowTimer: 0, s2LockCd: 0, ultTimer: 0 }
     };
-    entities = []; skillEffects = []; attackEffects = []; damageTexts = []; projectiles = []; afterimages = []; florentFlowers = [];
+    coreExplosion = null; entities = []; skillEffects = []; attackEffects = []; damageTexts = []; projectiles = []; afterimages = []; florentFlowers = [];
 
     MAP_SIZE = (gameMode === '3v3') ? 3800 : 2600;
     aiHeroes = [];
@@ -2214,7 +2275,7 @@ class Entity {
         // 物理吸血／魔法吸血：普攻與技能傷害皆適用，對英雄、小兵有效
         if (attackerEntity && attackerEntity instanceof Hero && attackerEntity !== this && attackerEntity.alive && dmg > 0 && attackerEntity.equipBonuses) {
             let lsB = attackerEntity.equipBonuses;
-            let lsRate = (type === 'physical') ? (lsB.physLifesteal || 0) : (type === 'magical' ? (lsB.spellLifesteal || 0) : 0);
+            let lsRate = (type === 'physical') ? (lsB.physLifesteal || 0) : (type === 'magical' ? ((lsB.spellLifesteal || 0) + (attackerEntity.heroKey === 'maga' ? (attackerEntity.magaChainStacks || 0) * 0.05 : 0)) : 0);
             if (lsRate > 0) {
                 let effDmg = Math.min(dmg, Math.max(0, this.hp));
                 attackerEntity.hp = Math.min(attackerEntity.maxHp, attackerEntity.hp + effDmg * lsRate * healMult(attackerEntity));
@@ -2383,6 +2444,10 @@ class Building extends Entity {
     onDeath(sourceTeam) {
         if (this.type === 'tower' && gameMode === '3v3') {
             triggerAnnouncement(sourceTeam === 'blue' ? '成功摧毀敵方防禦塔！' : '我方防禦塔被摧毀！', sourceTeam === 'blue' ? '#00e676' : '#ff4444');
+            return;
+        }
+        if (this.type === 'core') {
+            startCoreExplosion(this, sourceTeam, sourceTeam === 'blue' ? '成功摧毀敵方主堡！' : '我方主堡已被摧毀！');
             return;
         }
         if (this.type === 'tower' || this.type === 'core') {
@@ -2655,6 +2720,7 @@ class Hero extends Entity {
         this.attackLockTimer = 0;
         this.isRetreatingForHeal = false;
         this.biluoerBeast = false; this.biluoerBeastTimer = 0; this.biluoerEnh = 0; this.biluoerEnhTimer = 0;
+        this.magaStacks = 0; this.magaPet = null; this.magaOrb = null; this.magaChain = null; this.magaChainStacks = 0; this.magaS3 = null;
         this.statusText = '';
         this.statusDuration = 0;
         if (!this.isPlayer) runAiShopping(this);
@@ -2688,6 +2754,7 @@ class Hero extends Entity {
             return false;
         });
         let isRangedHero = !!(this.heroData && (this.heroData.range || 0) >= 240);
+        if (this.heroKey === 'biluoer') { b.pDef += 30; b.mDef += 30; b.maxHp += 400; }
 
         this.inventory.forEach(id => {
             let it = ITEM_DB[id];
@@ -2753,7 +2820,7 @@ class Hero extends Entity {
                     if (up.key === 'gale_crit') b.hasGaleCrit = true;
                     if (up.key === 'frost_extreme') b.hasFrostExtreme = true;
                     if (up.key === 'frost_slow') b.hasFrostSlow = true;
-                    if (up.key === 'morning_star') { b.hasMorningStar = true; b.pPierce += isRangedHero ? 200 : 100; }
+                    if (up.key === 'morning_star') { b.hasMorningStar = true; b.pPierce += isRangedHero ? 160 : 80; }
                     if (up.key === 'burn_aura') b.hasBurnAura = true;
                     if (up.key === 'fairy_shield') b.hasFairyShield = true;
                     if (up.key === 'harmony') b.mDef += 112;
@@ -2802,6 +2869,10 @@ class Hero extends Entity {
             }
         }
 
+        if (this.heroKey === 'maga') {
+            mAtk += 60 + (this.magaStacks || 0) * 10;
+            if ((this.magaChainStacks || 0) > 0) { pDef += this.magaChainStacks * 10; mDef += this.magaChainStacks * 10; }
+        }
         if (this.heroKey === 'xiaoqing' && this.xiaoqingDefStacks > 0 && this.xiaoqingDefTimer > 0) {
             pDef += this.xiaoqingDefStacks * 20;
             mDef += this.xiaoqingDefStacks * 20;
@@ -3005,7 +3076,89 @@ class Hero extends Entity {
     }
 }
 
+function magaSkillUsed(h) { h.magaStacks = Math.min(8, (h.magaStacks || 0) + 1); h.magaIdle = 0; }
+function magaLv(h, n) { return h.isPlayer ? (skillLevels[n] || 1) : ((h.aiLvls && h.aiLvls[n]) || 1); }
+function magaS3Finish(h) {
+    if (!h.magaS3) return;
+    h.magaS3 = null;
+    h.isUntargetable = false;
+    h.clearCC('不可選中');
+    let d = calcRandomDmg(600 + h.getFullStats().mAtk * 1.0);
+    entities.forEach(e => {
+        if (!(e instanceof Building) && e.alive && e.team !== h.team && !e.isUntargetable && Math.hypot(e.x - h.x, e.y - h.y) <= 240 + e.radius) {
+            e.takeDamage(d, h.team, 'magical', h);
+            applyEquipmentSkillHitBonus(h, e);
+            damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(d)}`, color: '#c084fc', life: 0.9 });
+        }
+    });
+    skillEffects.push({ x: h.x, y: h.y, life: 0.4, size: 240, color: 'rgba(168, 85, 247, 0.4)', team: h.team });
+    heroCds(h)[3] = Math.max(5, 18 - (magaLv(h, 3) - 1) * 1) * (1 - (h.equipBonuses.cdr || 0));
+}
+function magaTick(h) {
+    const dt = 1 / 60;
+    const cds = heroCds(h);
+    h.magaIdle = (h.magaIdle || 0) + dt;
+    if (h.magaIdle > 8 && (h.magaStacks || 0) > 0) {
+        h.magaDecay = (h.magaDecay || 0) + dt;
+        if (h.magaDecay >= 1) { h.magaDecay = 0; h.magaStacks--; }
+    }
+    if ((h.magaStacks || 0) > 0) {
+        h.magaBatTimer = (h.magaBatTimer || 0) + dt;
+        if (h.magaBatTimer >= 0.5) {
+            let tgt = null, best = 1e9;
+            entities.forEach(e => {
+                if (e.alive && e.team !== h.team && !(e instanceof Building) && !e.isUntargetable) {
+                    let d = Math.hypot(e.x - h.x, e.y - h.y);
+                    if (d <= 240 + e.radius) { let sc = d - (e instanceof Hero ? 1000 : 0); if (sc < best) { best = sc; tgt = e; } }
+                }
+            });
+            if (tgt) {
+                h.magaBatTimer = 0;
+                let d = 5 + h.getFullStats().mAtk * 0.05;
+                tgt.takeDamage(d, h.team, 'magical', h);
+                damageTexts.push({ x: tgt.x, y: tgt.y - 30, value: `${Math.floor(d)}`, color: '#c084fc', life: 0.6 });
+                attackEffects.push({ x: tgt.x, y: tgt.y, life: 0.2, radius: 14, color: '#a855f7' });
+            } else h.magaBatTimer = 0.5;
+        }
+    } else h.magaBatTimer = 0;
+    if (h.magaPet) {
+        let p = h.magaPet;
+        p.age += dt;
+        if (p.age < 4) { let c = clampPosition(p.x + p.dx * 60 * dt, p.y + p.dy * 60 * dt, 10); p.x = c.x; p.y = c.y; }
+        if (p.age >= 7) { h.magaPet = null; cds[1] = Math.max(2, 8 - (magaLv(h, 1) - 1) * 0.6) * (1 - (h.equipBonuses.cdr || 0)); }
+    }
+    if (h.magaOrb) {
+        let o = h.magaOrb;
+        o.x += o.dx * 12; o.y += o.dy * 12; o.dist += 12;
+        let hit = null;
+        entities.forEach(e => {
+            if (!hit && e.alive && e.team !== h.team && !(e instanceof Building) && !e.isUntargetable && Math.hypot(e.x - o.x, e.y - o.y) <= e.radius + 14) hit = e;
+        });
+        if (hit) {
+            h.magaOrb = null;
+            h.magaChain = { target: hit, timer: 6.0 };
+            h.magaChainStacks = 1; h.magaChainDecay = 0;
+            damageTexts.push({ x: h.x, y: h.y - 50, value: '鎖鏈！', color: '#c084fc', life: 0.9 });
+        } else if (o.dist >= 240) h.magaOrb = null;
+    }
+    if (h.magaChain) {
+        let c = h.magaChain;
+        c.timer -= dt;
+        if (!c.target.alive || c.timer <= 0 || Math.hypot(c.target.x - h.x, c.target.y - h.y) > 240) { h.magaChain = null; h.magaChainDecay = 0; }
+    }
+    if (!h.magaChain && (h.magaChainStacks || 0) > 0) {
+        h.magaChainDecay = (h.magaChainDecay || 0) + dt;
+        if (h.magaChainDecay >= 0.1) { h.magaChainDecay = 0; h.magaChainStacks--; }
+    }
+    if (h.magaS3) {
+        let st = h.magaS3;
+        st.t += dt;
+        if (st.state === 'pre' && st.t >= 0.2) { st.state = 'ghost'; st.t = 0; h.isUntargetable = true; h.setCC('不可選中', 5.0); }
+        else if (st.state === 'ghost' && st.t >= 5.0) magaS3Finish(h);
+    }
+}
 Hero.prototype.tickItemTimers = function() {
+    if (this.heroKey === 'maga') magaTick(this);
     if (this.heroKey === 'biluoer') {
         if (this.biluoerBeast && this.biluoerBeastTimer > 0) {
             this.biluoerBeastTimer -= 1 / 60;
@@ -3392,6 +3545,7 @@ Hero.prototype.update = function() {
     if (this.speedBuffTimer > 0) speedMult += 0.40;
     if (this.heroKey === 'tarra' && this.tarraUltimateTimer > 0) speedMult += 0.40;
     if (this.heroKey === 'biluoer' && this.biluoerBeast) speedMult *= 1.5;
+    if (this.heroKey === 'maga' && this.magaS3 && this.magaS3.state === 'ghost') speedMult += 0.30;
     if (this.heroKey === 'slimz') {
         let st = heroSkillStage['slimz'];
         if (st && st.s2ActiveTimer > 0) speedMult += 0.50;
@@ -3581,6 +3735,9 @@ function getAttackRangeOf(player) {
 
 function getHeroPassiveBarInfo(h) {
     if (!(h instanceof Hero)) return null;
+    if (h.heroKey === 'maga') {
+        return { ratio: (h.magaStacks || 0) / 8, segments: 8, color: '#a855f7', label: `蝙蝠 ${h.magaStacks || 0}/8` };
+    }
     if (h.heroKey === 'biluoer') {
         return { ratio: (h.biluoerEnh || 0) / 3, segments: 3, color: '#22d3ee', label: `強普 ${h.biluoerEnh || 0}/3` };
     }
@@ -3786,7 +3943,7 @@ function performAttackAs(player, mode = 'normal') {
 
     if (nearestTarget) {
         player.outOfCombatTimer = 0; 
-        let equipAtkSpeedMult = 1 / (1 + (player.equipBonuses.atkSpeed || 0));
+        let equipAtkSpeedMult = 1 / (1 + (player.equipBonuses.atkSpeed || 0) + (player.heroKey === 'maga' ? (player.magaStacks || 0) * 0.05 : 0));
 
         let currentInterval = player.heroData.atkInterval;
         if (player.heroKey === 'slimz') {
@@ -3881,7 +4038,7 @@ function performAttackAs(player, mode = 'normal') {
                     applyEquipmentBasicAttackBonus(player, e, pAtkVal);
                     damageTexts.push({ x: e.x, y: e.y - 38, value: `${Math.floor(d)}`, color: '#22d3ee', life: 0.85 });
                 });
-                let heal = dealt * 0.5 * (hits.length >= 2 ? 2 : 1) * healMult(player);
+                let heal = dealt * 0.4 * (hits.length >= 2 ? 2 : 1) * healMult(player);
                 if (heal > 0) {
                     player.hp = Math.min(player.maxHp, player.hp + heal);
                     damageTexts.push({ x: player.x, y: player.y - 50, value: `+${Math.floor(heal)}`, color: '#00e676', life: 0.8 });
@@ -4127,9 +4284,13 @@ function performAttackAs(player, mode = 'normal') {
             }
         }
 
+        if (player.heroKey === 'maga') rawFinalAtk += player.getFullStats().mAtk * 0.1;
         let finalDmg = calcRandomDmg(rawFinalAtk);
         nearestTarget.takeDamage(finalDmg, player.team, 'physical', player);
         applyEquipmentBasicAttackBonus(player, nearestTarget, pAtkVal);
+        if (player.heroKey === 'maga' && player.magaChain) {
+            player.magaChainStacks = Math.min(8, (player.magaChainStacks || 0) + 1);
+        }
         if (player.heroKey === 'bull') {
             player.bullAtkCount = (player.bullAtkCount || 0) + 1;
             if (player.bullAtkCount % 3 === 0) {
@@ -4139,7 +4300,7 @@ function performAttackAs(player, mode = 'normal') {
             }
         }
         if (nakAoe) {
-            let aoeR = getAttackRangeOf(player);
+            let aoeR = attackRange;
             entities.forEach(e => {
                 if (e !== nearestTarget && !(e instanceof Building) && e.alive && e.team !== player.team && !e.isUntargetable && Math.hypot(e.x - player.x, e.y - player.y) <= aoeR + e.radius) {
                     e.takeDamage(finalDmg, player.team, 'physical', player);
@@ -4221,6 +4382,46 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
 
     if (player.equipBonuses.hasElementalForce && (player.equipBonuses.elementalCd || 0) <= 0) {
         player.elementalReady = true;
+    }
+
+    if (heroKey === 'maga') {
+        if (skillId === 1) {
+            if (!player.magaPet) {
+                skillCooldowns[1] = 0;
+                player.magaPet = { x: player.x, y: player.y, dx: dirX, dy: dirY, age: 0 };
+            } else {
+                let pet = player.magaPet;
+                player.startDash(pet.x, pet.y, 60);
+                player.magaPet = null;
+                skillCooldowns[1] = Math.max(2, 8 - (sLv - 1) * 0.6) * cdrMult;
+            }
+            magaSkillUsed(player);
+        } else if (skillId === 2) {
+            skillCooldowns[2] = 10 * cdrMult;
+            player.magaOrb = { x: player.x, y: player.y, dx: dirX, dy: dirY, dist: 0 };
+            magaSkillUsed(player);
+        } else if (skillId === 3) {
+            if (player.magaS3) {
+                if (player.magaS3.state !== 'ghost') return;
+                magaS3Finish(player);
+            } else {
+                skillCooldowns[3] = 0;
+                let d = calcRandomDmg(600 + mAtkBonus * 1.0);
+                entities.forEach(e => {
+                    if (!(e instanceof Building) && e.alive && e.team !== player.team && !e.isUntargetable && Math.hypot(e.x - player.x, e.y - player.y) <= 150 + e.radius) {
+                        e.takeDamage(d, player.team, 'magical', player);
+                        applyEquipmentSkillHitBonus(player, e);
+                        damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(d)}`, color: '#c084fc', life: 0.9 });
+                    }
+                });
+                skillEffects.push({ x: player.x, y: player.y, life: 0.4, size: 150, color: 'rgba(168, 85, 247, 0.45)', team: player.team });
+                player.magaS3 = { state: 'pre', t: 0 };
+            }
+            magaSkillUsed(player);
+        }
+        updateSkillUI();
+        updateStatusBuffBar();
+        return;
     }
 
     if (heroKey === 'biluoer') {
@@ -4882,6 +5083,7 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             player.muradStacks = 0;
             player.isUntargetable = true;
             player.isCastingAction = true;
+            player.setCC('不可選中', 2.1);
             setTimeout(() => { if (player) { player.isUntargetable = false; player.isCastingAction = false; } }, 2100);
 
             let perHit = 240 + (sLv - 1) * 50 + pAtkBonus * 0.3;
@@ -5651,6 +5853,11 @@ function updateStatusBuffBar() {
     if ((player.thornActiveTimer || 0) > 0) {
         items.push({ name: '反彈傷害', icon: '反甲', timer: player.thornActiveTimer, border: '#fca5a5', color: '#fca5a5' });
     }
+    if (player.heroKey === 'maga') {
+        if ((player.magaStacks || 0) > 0) items.push({ name: `蝙蝠 ${player.magaStacks}層`, icon: '蝙蝠', timer: Math.max(0, 8 - (player.magaIdle || 0)), border: '#a855f7', color: '#c084fc' });
+        if (player.magaChain || (player.magaChainStacks || 0) > 0) items.push({ name: `鎖鏈 ${player.magaChainStacks || 0}層`, icon: '鎖鏈', timer: player.magaChain ? player.magaChain.timer : 0, border: '#f0abfc', color: '#f0abfc' });
+        if (player.magaS3 && player.magaS3.state === 'ghost') items.push({ name: '不可選中', icon: '隱', timer: Math.max(0, 5 - player.magaS3.t), border: '#e2e8f0', color: '#e2e8f0' });
+    }
     if (player.heroKey === 'biluoer' && player.biluoerBeast) {
         items.push({ name: '海獸型態', icon: '海獸', timer: Math.max(0, player.biluoerBeastTimer || 0), border: '#22d3ee', color: '#22d3ee' });
     }
@@ -5898,6 +6105,17 @@ function drawMinimap() {
 
 function gameLoop() {
     if (!isRunning) return;
+    if (coreExplosion) {
+        coreExplosion.t += 1 / 60;
+        let sh = Math.max(0, 1 - coreExplosion.t / 2.4) * 10;
+        camOverride = { x: coreExplosion.x + (Math.random() - 0.5) * sh * 2, y: coreExplosion.y + (Math.random() - 0.5) * sh * 2 };
+        if (coreExplosion.t >= coreExplosion.dur) {
+            let ce = coreExplosion;
+            coreExplosion = null; camOverride = null;
+            showResultScreen(ce.team, ce.text);
+            return;
+        }
+    }
     if ((minimapFrame++ % 3) === 0) { try { drawMinimap(); updateRoster(); updateRespawnBanner(); updatePreorderCards(); } catch (e) {} }
 
     gameTimeSeconds += 1 / 60;
@@ -6124,7 +6342,7 @@ function gameLoop() {
             }
             if (e.burnTimer <= 0) e.burnTimer = 0;
         }
-        e.update();
+        if (!coreExplosion) e.update();
     });
     entities = entities.filter(e => e.alive || e instanceof Hero);
 
@@ -6289,6 +6507,29 @@ function gameLoop() {
             ctx.restore();
         }
     }
+
+    drawCoreExplosion();
+    entities.forEach(e => {
+        if (!(e instanceof Hero) || e.heroKey !== 'maga' || !e.alive) return;
+        ctx.save();
+        if (e.magaChain && e.magaChain.target) {
+            ctx.strokeStyle = '#f0abfc'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+            ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.magaChain.target.x, e.magaChain.target.y); ctx.stroke();
+            ctx.setLineDash([]);
+        }
+        if (e.magaOrb) { ctx.fillStyle = '#c084fc'; ctx.beginPath(); ctx.arc(e.magaOrb.x, e.magaOrb.y, 14, 0, Math.PI * 2); ctx.fill(); }
+        if (e.magaPet) {
+            ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(e.magaPet.x, e.magaPet.y, 13, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('寵物', e.magaPet.x, e.magaPet.y - 16);
+        }
+        let n = e.magaStacks || 0;
+        for (let i = 0; i < n; i++) {
+            let a = (gameTimeSeconds * 2 + i * Math.PI * 2 / Math.max(1, n));
+            ctx.fillStyle = '#7e22ce';
+            ctx.beginPath(); ctx.arc(e.x + Math.cos(a) * (e.radius + 14), e.y + Math.sin(a) * (e.radius + 14), 5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+    });
 
     projectiles.forEach(p => {
         ctx.save();
