@@ -58,7 +58,7 @@
         .top-score-bar .game-time-text { border: none; padding: 0 10px; color: #f1f5f9; font-size: 0.9rem; font-weight: bold; text-shadow: 0 0 4px #000; line-height: 1.1; }
         .top-score-bar .score-row { display: flex; align-items: stretch; gap: 22px; height: 24px; background: linear-gradient(90deg, rgba(0,120,210,0.0) 0%, rgba(0,120,210,0.85) 22%, rgba(8,14,22,0.5) 50%, rgba(220,40,40,0.85) 78%, rgba(220,40,40,0) 100%); padding: 0 14px; }
         .top-score-bar .score-blue, .top-score-bar .score-red { min-width: 24px; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; font-weight: 900; color: #fff; background: transparent; text-shadow: 0 0 4px #000; }
-        .top-score-bar .kda-row { font-size: 0.85rem; color: #f1f5f9; background: transparent; padding: 0; letter-spacing: 3px; white-space: nowrap; text-shadow: 0 0 4px #000; font-weight: bold; margin-bottom: 3px; }
+        .top-score-bar .kda-row { position: relative; left: -34px; font-size: 0.85rem; color: #f1f5f9; background: transparent; padding: 0; letter-spacing: 1px; white-space: nowrap; text-shadow: 0 0 4px #000; font-weight: bold; margin-bottom: 3px; }
         .score-blue { color: #00d2ff; }
         .score-red { color: #ff4444; }
         .game-time-text { color: #00e676; border-left: 1px solid rgba(255,255,255,0.2); padding-left: 10px; font-variant-numeric: tabular-nums; }
@@ -1195,9 +1195,44 @@ function runAiShopping(aiEntity) {
     }
 }
 
+function simBuyInv(inv, item) {
+    let t = [...inv];
+    (item.recipe || []).forEach(c => { let ix = t.indexOf(c); if (ix !== -1) t.splice(ix, 1); });
+    t.push(item.id);
+    return t;
+}
+function ownedPartsCount(inv, item) {
+    let t = [...inv], n = 0;
+    (item.recipe || []).forEach(c => { let ix = t.indexOf(c); if (ix !== -1) { t.splice(ix, 1); n++; } });
+    return n;
+}
+// 從目前背包出發，直接買齊各零件（整件買）再合成，最多會同時佔用幾格
+function peakSlotsToFinish(inv, targetId) {
+    let target = ITEM_DB[targetId];
+    if (!target) return 99;
+    if (inv.includes(targetId)) return inv.length;
+    let t = [...inv], peak = t.length;
+    let tmp = [...t], need = [];
+    (target.recipe || []).forEach(c => { let ix = tmp.indexOf(c); if (ix !== -1) tmp.splice(ix, 1); else need.push(c); });
+    need.sort((a, b) => ownedPartsCount(t, ITEM_DB[b]) - ownedPartsCount(t, ITEM_DB[a]));
+    for (let c of need) {
+        let ci = ITEM_DB[c];
+        if (!ci) return 99;
+        t = simBuyInv(t, ci);
+        peak = Math.max(peak, t.length);
+    }
+    return peak;
+}
+function preorderFeasible(hero, target, cand) {
+    let after = simBuyInv(hero.inventory, cand);
+    if (after.length > 6) return false;
+    if (cand.id === target.id) return true;
+    return peakSlotsToFinish(after, target.id) <= 6;
+}
+
 function getPreorderCardItems(hero, target) {
     let out = [];
-    const push = (it) => { if (it && !out.includes(it)) out.push(it); };
+    const push = (it) => { if (it && !out.includes(it) && preorderFeasible(hero, target, it)) out.push(it); };
     getRecommendedSubItems(hero, target).forEach(comp => {
         if (hero.gold >= getEffectiveBuyPrice(hero, comp)) push(comp);
         else if (comp.recipe) {
@@ -1211,7 +1246,11 @@ function updatePreorderCards() {
     const box = document.getElementById('preorder-cards');
     if (!box) return;
     let target = (player && preorderedItemId) ? ITEM_DB[preorderedItemId] : null;
-    let subs = (target && target.recipe && player.alive) ? getPreorderCardItems(player, target) : [];
+    let subs = [];
+    if (target && player.alive && player.inventory.length < 6) {
+        if (player.gold >= getEffectiveBuyPrice(player, target) && preorderFeasible(player, target, target)) subs = [target];
+        else if (target.recipe) subs = getPreorderCardItems(player, target);
+    }
     let sig = subs.map(it => `${it.id}:${getEffectiveBuyPrice(player, it)}`).join('|');
     if (box._sig === sig) return;
     box._sig = sig;
@@ -1224,7 +1263,11 @@ function updatePreorderCards() {
         d.innerHTML = `<div class="po-price">${price}</div><div><div class="po-name">${it.name}</div><div class="po-desc">${lines[0] || ''}</div></div>`;
         d.onclick = (e) => {
             e.stopPropagation();
-            if (buyItemForHero(player, it.id)) { renderShopModal(); updateQuickBuyButton(); updateTopScopeUI(); }
+            let isWhole = (it.id === preorderedItemId);
+            if (buyItemForHero(player, it.id)) {
+                if (isWhole) triggerAnnouncement(`已購買預購裝備：${it.name}`, '#00e676');
+                renderShopModal(); updateQuickBuyButton(); updateTopScopeUI();
+            }
         };
         box.appendChild(d);
     });
@@ -1233,6 +1276,8 @@ function updatePreorderCards() {
 function updateQuickBuyButton() {
     updatePreorderCards();
     const btn = document.getElementById('btn-quick-buy');
+    if (btn) btn.classList.add('hidden');
+    return;
     if (!btn || !player || !preorderedItemId) {
         if (btn) btn.classList.add('hidden');
         return;
@@ -1437,7 +1482,7 @@ const ROOM_R = 200;   // 溫泉直徑 400，完整圓形
 function backDir(team) { return team === 'blue' ? { x: -0.7071, y: 0.7071 } : { x: 0.7071, y: -0.7071 }; }
 function coreSpot(team) { return team === 'blue' ? { x: 450, y: MAP_SIZE - 450 } : { x: MAP_SIZE - 450, y: 450 }; }
 // 溫泉：主堡後方的圓形平台，roomEdge / fountainPos 都是圓心
-function roomEdge(team) { let c = coreSpot(team), b = backDir(team); return { x: c.x + b.x * 280, y: c.y + b.y * 280 }; }
+function roomEdge(team) { let c = coreSpot(team), b = backDir(team); return { x: c.x + b.x * 380, y: c.y + b.y * 380 }; }
 function fountainPos(team) { return roomEdge(team); }
 function inOwnRoom(team, x, y) {
     let e = roomEdge(team);
@@ -2043,8 +2088,7 @@ document.addEventListener('pointerup', e => {
 }, true);
 document.addEventListener('pointercancel', e => { delete multiTouchDown[e.pointerId]; }, true);
 document.addEventListener('click', e => {
-    if (e.isTrusted && lastSynthClick.el && performance.now() - lastSynthClick.t < 600 &&
-        (e.target === lastSynthClick.el || lastSynthClick.el.contains(e.target))) {
+    if (e.isTrusted && lastSynthClick.el && performance.now() - lastSynthClick.t < 350) {
         e.stopImmediatePropagation(); e.preventDefault();
         lastSynthClick.el = null;
     }
@@ -2232,8 +2276,8 @@ function clampPosition(x, y, radius = 26) {
         });
     }
     let hitRoadWall = bestD > 0.001;
-    let cx = Math.max(radius, Math.min(MAP_SIZE - radius, best.x));
-    let cy = Math.max(radius, Math.min(MAP_SIZE - radius, best.y));
+    let cx = Math.max(radius - 80, Math.min(MAP_SIZE - radius + 80, best.x));
+    let cy = Math.max(radius - 80, Math.min(MAP_SIZE - radius + 80, best.y));
     if (cx !== best.x || cy !== best.y) hitRoadWall = true;
     return { x: cx, y: cy, hitWall: hitRoadWall };
 }
@@ -2267,7 +2311,12 @@ class Entity {
             this.damagers.add(attackerEntity);
         }
         let critHit = false;
-        if (attackerEntity instanceof Hero && attackerEntity !== this && type === 'physical' && !suppressCrit && attackerEntity.equipBonuses) {
+        let isExtraHit = false;
+        if (attackerEntity instanceof Hero) {
+            isExtraHit = (attackerEntity._lastHitT === gameTimeSeconds && attackerEntity._lastHitTarget === this);
+            attackerEntity._lastHitT = gameTimeSeconds; attackerEntity._lastHitTarget = this;
+        }
+        if (attackerEntity instanceof Hero && attackerEntity !== this && type === 'physical' && !suppressCrit && !isExtraHit && attackerEntity.equipBonuses) {
             let cr = attackerEntity.equipBonuses.critRate || 0;
             if (cr > 0 && Math.random() < cr) {
                 dmg *= (2 + (attackerEntity.equipBonuses.critDmgBonus || 0));
@@ -2322,7 +2371,7 @@ class Entity {
                 this._inReflect = true;
                 attackerEntity.takeDamage(reflectDmg, this.team, 'true', this);
                 this._inReflect = false;
-                if (attackerEntity.alive) damageTexts.push({ x: attackerEntity.x, y: attackerEntity.y - 45, value: `反彈 ${Math.floor(reflectDmg)}`, color: '#fca5a5', life: 0.8 });
+                /* 反彈傷害數字統一由 takeDamage 顯示 */
             }
 
             if (this.equipBonuses && this.equipBonuses.hasAbsorbHeal && (this.absorbCd || 0) <= 0 && dmg > 0) {
@@ -2420,7 +2469,7 @@ class Entity {
         }
         
         if (this === player && dmg > 0) {
-            damageTexts.push({ x: this.x, y: this.y - 45, value: `-${Math.floor(dmg)}`, color: type === 'true' ? '#ff9800' : '#ff3366', life: 0.8 });
+        /* 傷害數字統一由 takeDamage 依傷害類型顯示 */
         }
 
         if (this.hp <= 0) {
@@ -2466,7 +2515,7 @@ class Building extends Entity {
         this.attackRange = 300; 
         this.currentTarget = null;
         this.towerAtkStack = 0;
-        if (type === 'fountain') { this.maxHp = 1e9; this.hp = 1e9; this.attackRange = 340; this.isUntargetable = true; this.atkTimer = 60; }
+        if (type === 'fountain') { this.maxHp = 1e9; this.hp = 1e9; this.attackRange = ROOM_R; this.isUntargetable = true; this.atkTimer = 60; }
     }
     takeDamage(dmg, sourceTeam, type = 'physical', attackerEntity = null) {
         if (!this.alive) return;
@@ -2485,7 +2534,7 @@ class Building extends Entity {
             }
         }
         this.hp -= dmg;
-        damageTexts.push({ x: this.x, y: this.y - 45, value: `-${Math.floor(dmg)}`, color: '#ff4444', life: 0.8 });
+        /* 傷害數字統一由 takeDamage 依傷害類型顯示 */
         if (this.hp <= 0) {
             this.hp = 0;
             this.alive = false;
@@ -2501,7 +2550,7 @@ class Building extends Entity {
                 entities.forEach(e => {
                     if (!e.alive || e.team === this.team || e.isUntargetable || e instanceof Building) return;
                     let d = Math.hypot(e.x - this.x, e.y - this.y);
-                    if (d <= this.attackRange + e.radius && d < bd) { bd = d; best = e; }
+                    if (d <= ROOM_R && d < bd) { bd = d; best = e; }
                 });
                 if (best) {
                     this.atkTimer = 0;
@@ -2515,13 +2564,13 @@ class Building extends Entity {
         this.atkTimer++;
         if (this.currentTarget) {
             let dist = Math.hypot(this.currentTarget.x - this.x, this.currentTarget.y - this.y);
-            if (!this.currentTarget.alive || dist > this.attackRange) {
+            if (!this.currentTarget.alive || this.currentTarget.isUntargetable || dist > this.attackRange) {
                 this.currentTarget = null;
                 this.towerAtkStack = 0;
             }
         }
         if (!this.currentTarget) {
-            let inRangeEnemies = entities.filter(e => e.alive && e.team !== this.team && Math.hypot(e.x - this.x, e.y - this.y) <= this.attackRange);
+            let inRangeEnemies = entities.filter(e => e.alive && e.team !== this.team && !e.isUntargetable && Math.hypot(e.x - this.x, e.y - this.y) <= this.attackRange);
             let minionTarget = inRangeEnemies.find(e => e instanceof Minion);
             let heroTarget = inRangeEnemies.find(e => e instanceof Hero);
             let newTarget = minionTarget || heroTarget || null;
@@ -2537,7 +2586,7 @@ class Building extends Entity {
                 let finalTowerDmg = calcRandomDmg(baseTowerDmg * Math.pow(1.5, this.towerAtkStack));
                 this.towerAtkStack++;
 
-                this.currentTarget.takeDamage(finalTowerDmg, this.team, 'true', this);
+                this.currentTarget.takeDamage(finalTowerDmg, this.team, 'physical', this);
                 
                 if (this.currentTarget instanceof Hero) {
                     if (!this.currentTarget.isSuperArmor) {
@@ -3220,8 +3269,9 @@ function magaTick(h) {
         if (h.magaDecay >= 1) { h.magaDecay = 0; h.magaStacks--; }
     }
     if ((h.magaStacks || 0) > 0) {
+        const batInterval = 1 / h.magaStacks;   // 每（1/蝙蝠數量）秒飛出一隻
         h.magaBatTimer = (h.magaBatTimer || 0) + dt;
-        if (h.magaBatTimer >= 0.5) {
+        if (h.magaBatTimer >= batInterval) {
             let tgt = null, best = 1e9;
             entities.forEach(e => {
                 if (e.alive && e.team !== h.team && !(e instanceof Building) && !e.isUntargetable) {
@@ -3231,11 +3281,11 @@ function magaTick(h) {
             });
             if (tgt) {
                 h.magaBatTimer = 0;
-                let d = 5 + h.getFullStats().mAtk * 0.05;
+                let d = 20 + h.getFullStats().mAtk * 0.10;
                 tgt.takeDamage(d, h.team, 'magical', h);
                 damageTexts.push({ x: tgt.x, y: tgt.y - 30, value: `${Math.floor(d)}`, color: '#c084fc', life: 0.6 });
                 attackEffects.push({ x: tgt.x, y: tgt.y, life: 0.2, radius: 14, color: '#a855f7' });
-            } else h.magaBatTimer = 0.5;
+            } else h.magaBatTimer = batInterval;
         }
     } else h.magaBatTimer = 0;
     if (h.magaPet) {
@@ -3717,7 +3767,7 @@ Hero.prototype.update = function() {
         let preX = this.x, preY = this.y;
         this.runAi(speed, distToFountain);
         let ef = fountainPos(this.team === 'blue' ? 'red' : 'blue');
-        let lim = 340 + this.radius + 40;
+        let lim = ROOM_R + this.radius + 30;
         if (!this.isDashing && Math.hypot(this.x - ef.x, this.y - ef.y) < lim && Math.hypot(preX - ef.x, preY - ef.y) >= lim) {
             this.x = preX; this.y = preY;   // AI 不會自己走進溫泉塔範圍（位移技能進去不受限）
         }
@@ -3988,7 +4038,7 @@ function _applyEquipmentBasicAttackBonus(attacker, target, pAtkVal) {
             elemDmg = calcRandomDmg(pAtkVal);
         }
         target.takeDamage(elemDmg, attacker.team, elemType, attacker);
-        damageTexts.push({ x: target.x, y: target.y - 48, value: `元素+${Math.floor(elemDmg)}`, color: elemColor, life: 0.8 });
+        /* 傷害數字統一由 takeDamage 依傷害類型顯示 */
     }
     if (b.hasAim) {
         target.takeDamage(calcRandomDmg(20), attacker.team, 'physical', attacker);
@@ -4015,7 +4065,7 @@ function _applyEquipmentBasicAttackBonus(attacker, target, pAtkVal) {
         attacker.frostExtremeCd = 10.0;
         let fx = (target.maxHp || 0) * 0.10;
         target.takeDamage(fx, attacker.team, 'physical', attacker);
-        damageTexts.push({ x: target.x, y: target.y - 52, value: `極霜+${Math.floor(fx)}`, color: '#7dd3fc', life: 0.8 });
+        /* 傷害數字統一由 takeDamage 依傷害類型顯示 */
     }
     if (b.hasFrostSlow && target instanceof Hero && (attacker.frostSlowCd || 0) <= 0) {
         attacker.frostSlowCd = 0.2;
@@ -4455,9 +4505,9 @@ function performAttackAs(player, mode = 'normal') {
         nearestTarget.takeDamage(finalDmg, player.team, 'physical', player);
         applyEquipmentBasicAttackBonus(player, nearestTarget, pAtkVal);
         if (player.heroKey === 'maga') {
-            let magaExtra = calcRandomDmg(player.getFullStats().mAtk * 1.0);
+            // 額外魔法傷害：固定 100% 魔法攻擊（不吃物理攻擊加成、無浮動），為魔法傷害所以吃魔法吸血
+            let magaExtra = Math.max(1, Math.floor(player.getFullStats().mAtk * 1.0));
             nearestTarget.takeDamage(magaExtra, player.team, 'magical', player);
-            damageTexts.push({ x: nearestTarget.x, y: nearestTarget.y - 48, value: `${Math.floor(magaExtra)}`, color: '#c084fc', life: 0.7 });
         }
         if (player.heroKey === 'maga' && player.magaChain) {
             player.magaChainStacks = Math.min(8, (player.magaChainStacks || 0) + 1);
@@ -6875,7 +6925,7 @@ function gameLoop() {
         let dt = damageTexts[i];
         dt.life -= 1 / 60; dt.y -= 1.2;
         if (dt.life <= 0) { damageTexts.splice(i, 1); continue; }
-        if (!dt.auto && /^\d+$/.test(String(dt.value))) continue;   // 傷害數字統一由 takeDamage 依傷害類型顯示
+        if (!dt.auto && /^[\d.]+$/.test(String(dt.value))) continue;   // 傷害數字統一由 takeDamage 依傷害類型顯示
         ctx.save();
         ctx.globalAlpha = Math.max(0, dt.life);
         ctx.font = (dt.big ? 'bold 20px' : 'bold 15px') + ' sans-serif'; ctx.textAlign = 'center';
