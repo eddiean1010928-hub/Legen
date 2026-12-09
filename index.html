@@ -83,6 +83,11 @@
         .announcement-banner { position: absolute; top: 65px; left: 50%; transform: translateX(-50%); background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(13, 27, 46, 0.85) 50%, rgba(0,0,0,0) 100%); padding: 8px 40px; border-top: 1px solid #ffd700; border-bottom: 1px solid #ffd700; z-index: 100; pointer-events: none; text-align: center; transition: opacity 0.3s ease; }
         .announcement-text { font-size: 1.3rem; font-weight: 900; font-style: italic; color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.8), 0 0 20px rgba(255, 69, 0, 0.6); letter-spacing: 1.5px; }
 
+        .preorder-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; background: rgba(0, 210, 255, 0.08); border: 1px dashed #00d2ff; border-radius: 8px; padding: 4px 6px; }
+        .preorder-chips { display: flex; gap: 4px; overflow-x: auto; min-width: 0; }
+        .preorder-chip { flex: 0 0 auto; font-size: 0.7rem; color: #e2e8f0; background: #1e3a5f; border: 1px solid #334155; border-radius: 5px; padding: 2px 6px; cursor: pointer; white-space: nowrap; }
+        .preorder-chip.first { border-color: #00d2ff; color: #00d2ff; font-weight: bold; }
+        .owned-slots-area { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 8px; border: 1px dashed transparent; cursor: pointer; }
         #btn-settings { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border-radius: 50%; background: rgba(13, 27, 46, 0.9); border: 2px solid #f3c654; color: #f3c654; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1900; pointer-events: auto !important; }
         #settings-modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 2500; pointer-events: auto !important; }
         .settings-box { width: min(86%, 340px); background: #0d1b2e; border: 2px solid #f3c654; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
@@ -425,6 +430,7 @@
                         <button class="shop-cat-btn" data-shop-cat="magic">🟪 魔法</button>
                         <button class="shop-cat-btn" data-shop-cat="defense">⬛️ 防禦</button>
                         <button class="shop-cat-btn" data-shop-cat="movement">🟥 移動</button>
+                        <button class="shop-cat-btn" data-shop-cat="preorder">📌 預購</button>
                     </div>
                     <div class="shop-main-area">
                         <div class="shop-item-list" id="shop-item-list"></div>
@@ -747,7 +753,9 @@ const ROLE_DEF_MAP = {
 let currentEconTab = 1;
 let currentShopCategory = 'all';
 let selectedShopItemId = 'short_sword';
-let preorderedItemId = null;
+let preorderedItemId = null;   // = 預購列第一個（左邊預購卡片使用）
+let preorderList = [];
+function syncPreorder() { preorderedItemId = preorderList.length ? preorderList[0] : null; }
 
 function initUserData() {
     const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -853,7 +861,6 @@ bindClick('rs-tab-detail', () => { resultTab = 'detail'; document.getElementById
         let cost = getEffectiveBuyPrice(player, item);
         if (player.gold >= cost) {
             buyItemForHero(player, targetId);
-            preorderedItemId = null;
             updateQuickBuyButton();
             triggerAnnouncement(`已購買預購裝備：${item.name}`, '#00e676');
         }
@@ -979,7 +986,7 @@ function buyItemForHero(hero, itemId) {
     }
     hero.recalculateEquipmentStats();
     if (hero.isPlayer) {
-        if (preorderedItemId === itemId) preorderedItemId = null;
+        { let pi = preorderList.indexOf(itemId); if (pi !== -1) { preorderList.splice(pi, 1); syncPreorder(); } }   // 只會少最前面的 1 個
         updateTopScopeUI();
         updateQuickBuyButton();
         updateActiveItemUI();
@@ -1296,12 +1303,33 @@ function updateQuickBuyButton() {
     }
 }
 
+function addToPreorderList(itemId) {
+    if (!itemId || !ITEM_DB[itemId]) return;
+    if (preorderList.length >= 6) { triggerAnnouncement('預購列最多 6 件', '#ff4444'); return; }
+    preorderList.push(itemId);
+    syncPreorder();
+    updateQuickBuyButton();
+    renderShopModal();
+}
+
 function renderShopModal() {
     if (!player) return;
     document.getElementById('shop-gold-text').innerText = `🪙 ${Math.floor(player.gold)}`;
 
     const listEl = document.getElementById('shop-item-list');
-    let items = Object.values(ITEM_DB).filter(it => currentShopCategory === 'all' || it.category === currentShopCategory);
+    let items;
+    if (currentShopCategory === 'preorder') {
+        items = [];
+        const addTree = (id) => {
+            let it = ITEM_DB[id];
+            if (!it) return;
+            if (!items.includes(it)) items.push(it);
+            (it.recipe || []).forEach(addTree);
+        };
+        preorderList.forEach(addTree);
+    } else {
+        items = Object.values(ITEM_DB).filter(it => currentShopCategory === 'all' || it.category === currentShopCategory);
+    }
     if (!items.some(it => it.id === selectedShopItemId) && items.length > 0) {
         selectedShopItemId = items[0].id;
     }
@@ -1309,7 +1337,7 @@ function renderShopModal() {
     listEl.innerHTML = items.map(it => {
         let effPrice = getEffectiveBuyPrice(player, it);
         let canAfford = player.gold >= effPrice;
-        let isPreordered = (preorderedItemId === it.id);
+        let isPreordered = preorderList.includes(it.id);
         return `
             <div class="shop-item-card ${it.id === selectedShopItemId ? 'selected' : ''}" data-select-item="${it.id}">
                 <div>
@@ -1325,6 +1353,9 @@ function renderShopModal() {
         `;
     }).join('');
 
+    if (items.length === 0) {
+        listEl.innerHTML = `<div style="color:#94a3b8; font-size:0.85rem; padding:12px; line-height:1.6;">${currentShopCategory === 'preorder' ? '預購列是空的。<br>先點選一件裝備，再點下方「裝備欄」就能加入預購列。' : '沒有裝備'}</div>`;
+    }
     listEl.querySelectorAll('[data-select-item]').forEach(card => {
         bindClickElement(card, () => {
             selectedShopItemId = card.dataset.selectItem;
@@ -1337,7 +1368,7 @@ function renderShopModal() {
     if (selItem) {
         let effPrice = getEffectiveBuyPrice(player, selItem);
         let canBuy = player.gold >= effPrice;
-        let isPreordered = (preorderedItemId === selItem.id);
+        let isPreordered = preorderList.includes(selItem.id);
         let subRecs = getRecommendedSubItems(player, selItem);
         let subRecHtml = subRecs.length > 0
             ? `<div style="margin-top:8px; padding-top:6px; border-top:1px solid rgba(255,255,255,0.1); font-size:0.75rem; color:#38bdf8;">
@@ -1359,7 +1390,7 @@ function renderShopModal() {
                     ${canBuy ? `購買裝備 (🪙 ${effPrice})` : '金幣不足'}
                 </div>
                 <div class="buy-action-btn" style="background:#1e3a5f; border-color:#00d2ff; margin-top:6px;" id="btn-preorder-item">
-                    ${isPreordered ? '已設為預購（點擊取消）' : '設為預購裝備'}
+                    加入預購列（也可點下方裝備欄）${isPreordered ? `（目前有 ${preorderList.filter(x => x === selItem.id).length} 件）` : ''}
                 </div>
             </div>
         `;
@@ -1367,9 +1398,7 @@ function renderShopModal() {
             if (canBuy) buyItemForHero(player, selItem.id);
         });
         bindClick('btn-preorder-item', () => {
-            preorderedItemId = isPreordered ? null : selItem.id;
-            updateQuickBuyButton();
-            renderShopModal();
+            addToPreorderList(selItem.id);
         });
     }
 
@@ -1389,12 +1418,29 @@ function renderShopModal() {
             slotsHtml += `<div class="owned-slot-icon" style="border-style:dashed; opacity:0.3;">+</div>`;
         }
     }
+    let chips = preorderList.map((id, idx) => {
+        let it = ITEM_DB[id];
+        return `<div class="preorder-chip ${idx === 0 ? 'first' : ''}" data-po-idx="${idx}" title="點擊移除">${idx + 1}.${it ? it.name : id}<span style="opacity:.7;"> ✕</span></div>`;
+    }).join('');
     ownedBar.innerHTML = `
-        <div style="display:flex; gap:6px; align-items:center; width:100%; justify-content:space-between;">
-            <span style="font-size:0.78rem; color:#94a3b8;">裝備欄 (${player.inventory.length}/6)：</span>
-            <div style="display:flex; gap:6px;">${slotsHtml}</div>
+        <div style="display:flex; gap:8px; align-items:stretch; width:100%;">
+            <div class="preorder-row">
+                <span style="font-size:0.72rem; color:#00d2ff; white-space:nowrap;">預購列</span>
+                <div class="preorder-chips">${chips || '<span style="font-size:0.7rem; color:#64748b;">（空）</span>'}</div>
+            </div>
+            <div id="owned-slots-area" class="owned-slots-area" title="點選裝備後，點這裡加入預購列">
+                <span style="font-size:0.72rem; color:#94a3b8; white-space:nowrap;">裝備欄 (${player.inventory.length}/6)</span>
+                <div style="display:flex; gap:6px;">${slotsHtml}</div>
+            </div>
         </div>
     `;
+    bindClickElement(document.getElementById('owned-slots-area'), () => addToPreorderList(selectedShopItemId));
+    ownedBar.querySelectorAll('[data-po-idx]').forEach(ch => {
+        bindClickElement(ch, () => {
+            preorderList.splice(parseInt(ch.dataset.poIdx), 1);
+            syncPreorder(); updateQuickBuyButton(); renderShopModal();
+        });
+    });
     ownedBar.querySelectorAll('[data-sell-idx]').forEach(btn => {
         bindClickElement(btn, () => {
             sellItemForHero(player, parseInt(btn.dataset.sellIdx));
@@ -1634,6 +1680,7 @@ const HERO_DB = {
     }
 };
 
+{ const _b = HERO_DB.biluoer, _m = HERO_DB.maga; delete HERO_DB.maga; delete HERO_DB.biluoer; HERO_DB.biluoer = _b; HERO_DB.maga = _m; }
 let suppressCrit = false;
 let coreExplosion = null;
 let matchStartGold = 0;
@@ -1915,7 +1962,7 @@ function confirmStartGame() {
     challengerCooldown = 0; healSpellCooldown = 0; healActiveTimer = 0; challengerBuffTimer = 0;
     unallocatedPoints = 1;
     activeSkillDrag = null;
-    preorderedItemId = null;
+    preorderedItemId = null; preorderList = [];
 
     heroSkillStage = {
         'lindis': {},
@@ -3823,7 +3870,6 @@ Hero.prototype.aiTryCast = function(target, hero, dist) {
         castSkillAs(this, this.aiCds, this.aiLvls, sid, dx, dy, custom, pointed);
         if (this.aiCds[sid] <= 0 && !this.aiPendingStage() && !(this.heroKey === 'xiaoqing' && sid === 3 && this.xiaoqingS3Stage2Ready) && !(this.heroKey === 'florentino' && sid === 2 && this.florentinoS2Stage > 1)) this.aiCds[sid] = 1.5;
         this.aiSkillCooldownTimer = 30;
-        this.outOfCombatTimer = 0;
         return;
     }
 };
@@ -4599,7 +4645,6 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
     let mAtkBonus = player.getFullStats().mAtk;
     let pAtkBonus = player.getEffectiveAtk();
     let krixiPassive = (heroKey === 'krixi') ? 30 : 0;
-    player.outOfCombatTimer = 0;
 
     if (player.equipBonuses.hasElementalForce && (player.equipBonuses.elementalCd || 0) <= 0) {
         player.elementalReady = true;
@@ -5924,11 +5969,15 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
         } else if (skillId === 2) {
             skillCooldowns[2] = Math.max(3.0, 8.0 - (sLv - 1) * 0.5) * cdrMult;
             let shieldAmt = mAtkBonus * 2.5 + 300;
-            player.shield = Math.min(player.maxHp * 0.5, (player.shield || 0) + shieldAmt);
-            player.speedBuffTimer = 180;
             skillEffects.push({ x: player.x, y: player.y, life: 0.5, size: 240, color: 'rgba(255, 255, 255, 0.3)', team: player.team });
-            damageTexts.push({ x: player.x, y: player.y - 45, value: `護盾 +${Math.floor(shieldAmt)}`, color: '#ffffff', life: 1.2 });
-            setTimeout(() => { if (player) player.shield = Math.max(0, (player.shield || 0) - shieldAmt); }, 5000);
+            entities.forEach(a => {
+                if (!(a instanceof Hero) || !a.alive || a.team !== player.team) return;
+                if (a !== player && Math.hypot(a.x - player.x, a.y - player.y) > 240) return;
+                a.shield = Math.min(a.maxHp * 0.5, (a.shield || 0) + shieldAmt);
+                a.speedBuffTimer = 180;
+                damageTexts.push({ x: a.x, y: a.y - 45, value: `護盾 +${Math.floor(shieldAmt)}`, color: '#ffffff', life: 1.2 });
+                setTimeout(() => { if (a) a.shield = Math.max(0, (a.shield || 0) - shieldAmt); }, 5000);
+            });
         } else if (skillId === 3) {
             skillCooldowns[3] = Math.max(8.0, 23.0 - (sLv - 1) * 4.0) * cdrMult;
             let tx = player.x + dirX * Math.min(240, customDist || 240);
