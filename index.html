@@ -2554,8 +2554,8 @@ class Building extends Entity {
                 });
                 if (best) {
                     this.atkTimer = 0;
-                    best.takeDamage(100000, this.team, 'true', this);
-                    damageTexts.push({ x: best.x, y: best.y - 40, value: '100000', color: '#ffffff', life: 0.9 });
+                    best.takeDamage(5000, this.team, 'physical', this);
+                    damageTexts.push({ x: best.x, y: best.y - 40, value: '5000', color: '#facc15', life: 0.9 });
                     attackEffects.push({ startX: this.x, startY: this.y, x: best.x, y: best.y, life: 0.3, isLaser: true, color: this.team === 'blue' ? '#00d2ff' : '#ff4444' });
                 }
             }
