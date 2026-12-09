@@ -83,6 +83,9 @@
         .announcement-banner { position: absolute; top: 65px; left: 50%; transform: translateX(-50%); background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(13, 27, 46, 0.85) 50%, rgba(0,0,0,0) 100%); padding: 8px 40px; border-top: 1px solid #ffd700; border-bottom: 1px solid #ffd700; z-index: 100; pointer-events: none; text-align: center; transition: opacity 0.3s ease; }
         .announcement-text { font-size: 1.3rem; font-weight: 900; font-style: italic; color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.8), 0 0 20px rgba(255, 69, 0, 0.6); letter-spacing: 1.5px; }
 
+        .bar-toggle-btn { flex: 0 0 auto; padding: 8px 14px; border-radius: 8px; background: #1e3a5f; border: 1px solid #00d2ff; color: #00d2ff; font-weight: bold; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+        .po-slot { border-color: #00d2ff !important; }
+        .po-slot.po-first { box-shadow: 0 0 6px #00d2ff; }
         .preorder-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; background: rgba(0, 210, 255, 0.08); border: 1px dashed #00d2ff; border-radius: 8px; padding: 4px 6px; }
         .preorder-chips { display: flex; gap: 4px; overflow-x: auto; min-width: 0; }
         .preorder-chip { flex: 0 0 auto; font-size: 0.7rem; color: #e2e8f0; background: #1e3a5f; border: 1px solid #334155; border-radius: 5px; padding: 2px 6px; cursor: pointer; white-space: nowrap; }
@@ -754,8 +757,10 @@ let currentEconTab = 1;
 let currentShopCategory = 'all';
 let selectedShopItemId = 'short_sword';
 let preorderedItemId = null;   // = 預購列第一個（左邊預購卡片使用）
-let preorderList = [];
-function syncPreorder() { preorderedItemId = preorderList.length ? preorderList[0] : null; }
+let preorderSlots = [null, null, null, null, null, null];   // 預購列：固定 6 格
+let shopBarMode = 'equip';                                   // 'equip' 裝備欄 / 'preorder' 預購欄
+function preorderIds() { return preorderSlots.filter(Boolean); }
+function syncPreorder() { let ids = preorderIds(); preorderedItemId = ids.length ? ids[0] : null; }
 
 function initUserData() {
     const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -986,7 +991,7 @@ function buyItemForHero(hero, itemId) {
     }
     hero.recalculateEquipmentStats();
     if (hero.isPlayer) {
-        { let pi = preorderList.indexOf(itemId); if (pi !== -1) { preorderList.splice(pi, 1); syncPreorder(); } }   // 只會少最前面的 1 個
+        { let ids = preorderIds(); let pi = ids.indexOf(itemId); if (pi !== -1) { ids.splice(pi, 1); while (ids.length < 6) ids.push(null); preorderSlots = ids; syncPreorder(); } }   // 只會少最前面的 1 個，後面的往前補
         updateTopScopeUI();
         updateQuickBuyButton();
         updateActiveItemUI();
@@ -1303,10 +1308,11 @@ function updateQuickBuyButton() {
     }
 }
 
-function addToPreorderList(itemId) {
+function addToPreorderList(itemId, slotIdx = -1) {
     if (!itemId || !ITEM_DB[itemId]) return;
-    if (preorderList.length >= 6) { triggerAnnouncement('預購列最多 6 件', '#ff4444'); return; }
-    preorderList.push(itemId);
+    let slot = (slotIdx >= 0) ? slotIdx : preorderSlots.indexOf(null);
+    if (slot === -1) { triggerAnnouncement('預購列已滿（6 格）', '#ff4444'); return; }
+    preorderSlots[slot] = itemId;
     syncPreorder();
     updateQuickBuyButton();
     renderShopModal();
@@ -1326,7 +1332,7 @@ function renderShopModal() {
             if (!items.includes(it)) items.push(it);
             (it.recipe || []).forEach(addTree);
         };
-        preorderList.forEach(addTree);
+        preorderIds().forEach(addTree);
     } else {
         items = Object.values(ITEM_DB).filter(it => currentShopCategory === 'all' || it.category === currentShopCategory);
     }
@@ -1337,7 +1343,7 @@ function renderShopModal() {
     listEl.innerHTML = items.map(it => {
         let effPrice = getEffectiveBuyPrice(player, it);
         let canAfford = player.gold >= effPrice;
-        let isPreordered = preorderList.includes(it.id);
+        let isPreordered = preorderIds().includes(it.id);
         return `
             <div class="shop-item-card ${it.id === selectedShopItemId ? 'selected' : ''}" data-select-item="${it.id}">
                 <div>
@@ -1368,7 +1374,7 @@ function renderShopModal() {
     if (selItem) {
         let effPrice = getEffectiveBuyPrice(player, selItem);
         let canBuy = player.gold >= effPrice;
-        let isPreordered = preorderList.includes(selItem.id);
+        let isPreordered = preorderIds().includes(selItem.id);
         let subRecs = getRecommendedSubItems(player, selItem);
         let subRecHtml = subRecs.length > 0
             ? `<div style="margin-top:8px; padding-top:6px; border-top:1px solid rgba(255,255,255,0.1); font-size:0.75rem; color:#38bdf8;">
@@ -1390,7 +1396,7 @@ function renderShopModal() {
                     ${canBuy ? `購買裝備 (🪙 ${effPrice})` : '金幣不足'}
                 </div>
                 <div class="buy-action-btn" style="background:#1e3a5f; border-color:#00d2ff; margin-top:6px;" id="btn-preorder-item">
-                    加入預購列（也可點下方裝備欄）${isPreordered ? `（目前有 ${preorderList.filter(x => x === selItem.id).length} 件）` : ''}
+                    加入預購列（放到第一個空格）${isPreordered ? `（目前有 ${preorderIds().filter(x => x === selItem.id).length} 件）` : ''}
                 </div>
             </div>
         `;
@@ -1418,26 +1424,40 @@ function renderShopModal() {
             slotsHtml += `<div class="owned-slot-icon" style="border-style:dashed; opacity:0.3;">+</div>`;
         }
     }
-    let chips = preorderList.map((id, idx) => {
-        let it = ITEM_DB[id];
-        return `<div class="preorder-chip ${idx === 0 ? 'first' : ''}" data-po-idx="${idx}" title="點擊移除">${idx + 1}.${it ? it.name : id}<span style="opacity:.7;"> ✕</span></div>`;
-    }).join('');
+    let poHtml = '';
+    for (let i = 0; i < 6; i++) {
+        let id = preorderSlots[i];
+        if (id && ITEM_DB[id]) {
+            poHtml += `<div class="owned-slot-icon po-slot ${i === preorderSlots.findIndex(Boolean) ? 'po-first' : ''}" data-po-slot="${i}" title="${ITEM_DB[id].name}">${ITEM_DB[id].name.slice(0, 2)}<div class="sell-mini-icon-btn" data-po-del="${i}">✕</div></div>`;
+        } else {
+            poHtml += `<div class="owned-slot-icon po-slot" data-po-slot="${i}" style="border-style:dashed; opacity:0.55;">+</div>`;
+        }
+    }
+    const inPre = (shopBarMode === 'preorder');
     ownedBar.innerHTML = `
-        <div style="display:flex; gap:8px; align-items:stretch; width:100%;">
-            <div class="preorder-row">
-                <span style="font-size:0.72rem; color:#00d2ff; white-space:nowrap;">預購列</span>
-                <div class="preorder-chips">${chips || '<span style="font-size:0.7rem; color:#64748b;">（空）</span>'}</div>
-            </div>
-            <div id="owned-slots-area" class="owned-slots-area" title="點選裝備後，點這裡加入預購列">
-                <span style="font-size:0.72rem; color:#94a3b8; white-space:nowrap;">裝備欄 (${player.inventory.length}/6)</span>
-                <div style="display:flex; gap:6px;">${slotsHtml}</div>
+        <div style="display:flex; gap:8px; align-items:center; width:100%;">
+            <div class="bar-toggle-btn" id="btn-bar-toggle">${inPre ? '裝備' : '預購'}</div>
+            <div class="owned-slots-area" style="flex:1; justify-content:space-between;">
+                <span style="font-size:0.78rem; color:${inPre ? '#00d2ff' : '#94a3b8'}; white-space:nowrap;">${inPre ? '預購欄（先選裝備，再點格子）' : `裝備欄 (${player.inventory.length}/6)：`}</span>
+                <div style="display:flex; gap:6px;">${inPre ? poHtml : slotsHtml}</div>
             </div>
         </div>
     `;
-    bindClickElement(document.getElementById('owned-slots-area'), () => addToPreorderList(selectedShopItemId));
-    ownedBar.querySelectorAll('[data-po-idx]').forEach(ch => {
-        bindClickElement(ch, () => {
-            preorderList.splice(parseInt(ch.dataset.poIdx), 1);
+    bindClickElement(document.getElementById('btn-bar-toggle'), () => {
+        shopBarMode = inPre ? 'equip' : 'preorder';
+        renderShopModal();
+    });
+    ownedBar.querySelectorAll('[data-po-slot]').forEach(el => {
+        bindClickElement(el, () => {
+            let idx = parseInt(el.dataset.poSlot);
+            if (preorderSlots[idx] === selectedShopItemId) preorderSlots[idx] = null;   // 再點一次同樣的裝備 = 清空
+            else preorderSlots[idx] = selectedShopItemId;
+            syncPreorder(); updateQuickBuyButton(); renderShopModal();
+        });
+    });
+    ownedBar.querySelectorAll('[data-po-del]').forEach(el => {
+        bindClickElement(el, () => {
+            preorderSlots[parseInt(el.dataset.poDel)] = null;
             syncPreorder(); updateQuickBuyButton(); renderShopModal();
         });
     });
@@ -1962,7 +1982,7 @@ function confirmStartGame() {
     challengerCooldown = 0; healSpellCooldown = 0; healActiveTimer = 0; challengerBuffTimer = 0;
     unallocatedPoints = 1;
     activeSkillDrag = null;
-    preorderedItemId = null; preorderList = [];
+    preorderedItemId = null; preorderSlots = [null, null, null, null, null, null]; shopBarMode = 'equip';
 
     heroSkillStage = {
         'lindis': {},
