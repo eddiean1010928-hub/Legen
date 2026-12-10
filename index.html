@@ -6988,7 +6988,7 @@ function gameLoop() {
             } else {
                 zoneRGB = '56, 189, 248';
             }
-            ctx.fillStyle = `rgba(${zoneRGB}, 0.22)`;
+            ctx.fillStyle = `rgba(${zoneRGB}, ${(player && e.team === player.team) ? 0.38 : 0.22})`;   // 我方塔：整圈填藍，透明度較高
             ctx.strokeStyle = `rgba(${zoneRGB}, 0.85)`;
             ctx.lineWidth = 3;
             ctx.beginPath(); ctx.arc(e.x, e.y, e.attackRange, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
