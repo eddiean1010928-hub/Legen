@@ -3452,7 +3452,7 @@ function suWorldTick() {
     for (let i = suBullets.length - 1; i >= 0; i--) {
         let b = suBullets[i], dead = false;
         for (let sub = 0; sub < 2 && !dead; sub++) {
-            let m = 500 / 60 / 2;   // 子彈速度 500/秒
+            let m = 800 / 60 / 2;   // 子彈速度 800/秒
             b.x += b.dx * m; b.y += b.dy * m; b.traveled += m;
             for (const e of entities) {
                 if (!e.alive || e.team === b.team || e.isUntargetable || b.hit.has(e)) continue;
@@ -3581,7 +3581,7 @@ function xyFoxOrbTick() {
             let d = calcRandomDmg(o.cast.base) * (1 + 0.5 * cnt);   // 同一目標每多中一顆，多 50% 傷害
             e.takeDamage(d, o.team, 'physical', o.owner);
             let total = d;
-            if (o.cast.enh) { let ex = calcRandomDmg(500 + o.cast.pAtk * 0.6); e.takeDamage(ex, o.team, 'magical', o.owner); total += ex;
+            if (o.cast.enh) { let ex = calcRandomDmg(300 + o.cast.pAtk * 0.4); e.takeDamage(ex, o.team, 'magical', o.owner); total += ex;
                 let heal = total * 0.5 * healMult(o.owner);
                 o.owner.hp = Math.min(o.owner.maxHp, o.owner.hp + heal); }
             if (!e.xySlowed) { e.xySlowed = true; e.isSlowed = true; e.slowFactor = 0.4; setTimeout(() => { if (e) { e.isSlowed = false; e.xySlowed = false; } }, 1000); }
@@ -4519,6 +4519,7 @@ function performAttackAs(player, mode = 'normal') {
     const skillLevels = (player === getHumanPlayer()) ? getHumanSkillLevels() : (player ? player.aiLvls : null);
     if (!player || !player.alive || player.isReviving) return;
     if (player.atkCooldown > 0) return;
+    if (player.isDashing) return;   // 技能與普攻是一個一個放的：位移（衝刺）期間不能再放普攻／強化普攻
 
     let attackRange = getAttackRangeOf(player);
 
@@ -5021,7 +5022,7 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
         } else if (skillId === 2) {
             skillCooldowns[2] = 11 * cdrMult;
             player.startDash(player.x + dirX * 150, player.y + dirY * 150, 38);
-            let cast = { hits: new Map(), enh: enh, base: 700 + (sLv - 1) * 50 + pAtkBonus * 1.2, pAtk: pAtkBonus };
+            let cast = { hits: new Map(), enh: enh, base: 500 + (sLv - 1) * 50 + pAtkBonus * 0.7, pAtk: pAtkBonus };
             if (enh) { player.setCC('霸體', 2); refresh(3); }
             setTimeout(() => {   // 到達終點 0.2 秒後，360 度每 30 度一顆法球
                 if (!isRunning || !player.alive) return;
