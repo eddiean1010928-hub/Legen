@@ -3534,7 +3534,7 @@ function xyTick(h) {
     } else h.xyShieldCd = undefined;
 }
 function xyEnhancedAttack(h, target) {
-    h.xyEnhNext = false;
+    h.xyEnhCount = Math.max(0, (h.xyEnhCount || 0) - 1);   // 消耗一發強化普攻
     h.atkCooldown = 60;
     h.attackLockTimer = 18;
     h.xyEnhTimer = 1.3;
@@ -3578,12 +3578,17 @@ function xyFoxOrbTick() {
             if (Math.hypot(e.x - o.x, e.y - o.y) > e.radius + 12) continue;
             let cnt = o.cast.hits.get(e) || 0;
             o.cast.hits.set(e, cnt + 1);
-            let d = calcRandomDmg(o.cast.base) * (1 + 0.5 * cnt);   // 同一目標每多中一顆，多 50% 傷害
-            e.takeDamage(d, o.team, 'physical', o.owner);
-            let total = d;
-            if (o.cast.enh) { let ex = calcRandomDmg(300 + o.cast.pAtk * 0.4); e.takeDamage(ex, o.team, 'magical', o.owner); total += ex;
-                let heal = total * 0.5 * healMult(o.owner);
-                o.owner.hp = Math.min(o.owner.maxHp, o.owner.hp + heal); }
+            let total = 0;
+            if (cnt < (o.cast.enh ? 3 : 2)) {   // 單一目標最多吃 2 顆（強化 3 顆）法球的傷害；超過的仍會緩速、給能量，但不再造成傷害
+                let d = calcRandomDmg(o.cast.base);
+                e.takeDamage(d, o.team, 'physical', o.owner);
+                total = d;
+                if (o.cast.enh) {
+                    let ex = calcRandomDmg(300 + o.cast.pAtk * 0.2);
+                    e.takeDamage(ex, o.team, 'magical', o.owner); total += ex;
+                    o.owner.hp = Math.min(o.owner.maxHp, o.owner.hp + total * 0.5 * healMult(o.owner));
+                }
+            }
             if (!e.xySlowed) { e.xySlowed = true; e.isSlowed = true; e.slowFactor = 0.4; setTimeout(() => { if (e) { e.isSlowed = false; e.xySlowed = false; } }, 1000); }
             xyGain(o.owner, 20);
             damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(total)}`, color: '#fbbf24', life: 0.8 });
@@ -4300,7 +4305,7 @@ function getCurrentPlayerAttackRange() { return getAttackRangeOf(player); }
 function getAttackRangeOf(player) {
     if (!player) return 200;
     let attackRange = player.range;
-    if (player.heroKey === 'xuanying' && player.xyEnhNext) attackRange = 240;   // 強化普攻為長距離
+    if (player.heroKey === 'xuanying' && (player.xyEnhCount || 0) > 0) attackRange = 240;   // 強化普攻為長距離
     if (player.heroKey === 'liliana') {
         attackRange = player.lilianaForm === 'human' ? 240 : 60;
         if (player.lilianaForm === 'fox' && player.lilianaFoxAutoReady) {
@@ -4662,7 +4667,7 @@ function performAttackAs(player, mode = 'normal') {
             return;
         }
 
-        if (player.heroKey === 'xuanying' && player.xyEnhNext) { xyEnhancedAttack(player, nearestTarget); return; }
+        if (player.heroKey === 'xuanying' && (player.xyEnhCount || 0) > 0) { xyEnhancedAttack(player, nearestTarget); return; }
         if (player.heroKey === 'slimz') {
             player.atkCooldown = Math.round(currentInterval * equipAtkSpeedMult * 60);
             player.attackLockTimer = Math.round((player.heroData.atkRecovery || 0.1) * 60);
@@ -4997,7 +5002,7 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
     if (heroKey === 'xuanying') {
         let enh = (player.xyEnergy || 0) >= 100;   // 能量 ≥100：消耗 100 並強化此技能
         if (enh) player.xyEnergy -= 100;
-        player.xyEnhNext = true;   // 使用技能後，下一次普攻變成強化普攻
+        player.xyEnhCount = Math.min(3, (player.xyEnhCount || 0) + 1);   // 使用技能 +1 發強化普攻，最多儲存 3 發
         const refresh = (id) => { skillCooldowns[id] = Math.max(0, (skillCooldowns[id] || 0) - 5); };
         if (skillId === 1) {
             skillCooldowns[1] = 11 * cdrMult;
@@ -5022,7 +5027,7 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
         } else if (skillId === 2) {
             skillCooldowns[2] = 11 * cdrMult;
             player.startDash(player.x + dirX * 150, player.y + dirY * 150, 38);
-            let cast = { hits: new Map(), enh: enh, base: 500 + (sLv - 1) * 50 + pAtkBonus * 0.7, pAtk: pAtkBonus };
+            let cast = { hits: new Map(), enh: enh, base: 500 + (sLv - 1) * 50 + pAtkBonus * 0.6, pAtk: pAtkBonus };
             if (enh) { player.setCC('霸體', 2); refresh(3); }
             setTimeout(() => {   // 到達終點 0.2 秒後，360 度每 30 度一顆法球
                 if (!isRunning || !player.alive) return;
@@ -6579,6 +6584,9 @@ function updateStatusBuffBar() {
     }
     if ((player.thornActiveTimer || 0) > 0) {
         items.push({ name: '反彈傷害', icon: '反甲', timer: player.thornActiveTimer, border: '#fca5a5', color: '#fca5a5' });
+    }
+    if (player.heroKey === 'xuanying' && (player.xyEnhCount || 0) > 0) {
+        items.push({ name: `強化普攻 ${player.xyEnhCount}發`, icon: '強普', timer: 0, border: '#f59e0b', color: '#fbbf24' });
     }
     if (player.equipBonuses.hasTwilight && (player.twilightStacks || 0) > 0) {
         items.push({ name: `暮光 ${player.twilightStacks}層`, icon: '暮光', timer: player.twilightTimer || 0, border: '#c084fc', color: '#c084fc' });
