@@ -2464,9 +2464,9 @@ class Entity {
 
         if (attackerEntity instanceof Hero && attackerEntity !== this && attackerEntity.team !== this.team) {
             if (attackerEntity.heroKey === 'su') { attackerEntity.suStealth = false; attackerEntity.suStealthLock = 1.5; }   // 蘇：打到敵人才現形
-            if (attackerEntity.heroKey === 'xuanying' && !xyBonusing && (type === 'physical' || type === 'magical') && xyTier(attackerEntity) >= 4) {
-                xyBonusing = true;
-                try { this.takeDamage(dmg * 0.2, sourceTeam, 'magical', attackerEntity); } finally { xyBonusing = false; }   // 殘血段：額外 20% 魔法傷害
+            if (attackerEntity.heroKey === 'xuanying' && (type === 'physical' || type === 'magical') && xyTier(attackerEntity) >= 3) {
+                let healV = dmg * 0.05 * healMult(attackerEntity);   // 50%～25% 段：造成傷害時恢復傷害的 5% 生命
+                attackerEntity.hp = Math.min(attackerEntity.maxHp, attackerEntity.hp + healV);
             }
         }
         if (this instanceof Hero) {
@@ -3512,9 +3512,9 @@ let xyOrbs = [], foxOrbs = [], xyBonusing = false;
 function xyTier(h) { let f = h.hp / (h.maxHp || 1); return f > 0.75 ? 1 : (f > 0.5 ? 2 : (f > 0.25 ? 3 : 4)); }
 function xyReduction(h) {
     let r = 0;
-    if (xyTier(h) >= 3) r += 0.4;
-    if ((h.xyEnhTimer || 0) > 0) r += 0.6;
-    if ((h.xyRedTimer || 0) > 0) r += 0.5;
+    if (xyTier(h) >= 3) r += 0.2;   // 50%～25% 段：20% 減傷
+    if ((h.xyEnhTimer || 0) > 0) r += 0.2;   // 強普過程：20% 減傷
+    if ((h.xyRedTimer || 0) > 0) r += 0.2;   // 強化三技能：20% 減傷 1 秒
     return Math.min(1, r);
 }
 function xyGain(h, n) { h.xyEnergy = Math.min(300, (h.xyEnergy || 0) + n); }
@@ -3534,7 +3534,9 @@ function xyTick(h) {
     } else h.xyShieldCd = undefined;
 }
 function xyEnhancedAttack(h, target) {
-    h.xyEnhCount = Math.max(0, (h.xyEnhCount || 0) - 1);   // 消耗一發強化普攻
+    const fromSkill = h.xyEnhType || 0;   // 這發強普是哪個技能給的
+    h.xyEnhType = 0;                      // 強普不可疊加：用掉就沒了
+    h.xyBusy = true;                      // 強普過程中不可使用技能
     h.atkCooldown = 60;
     h.attackLockTimer = 18;
     h.xyEnhTimer = 1.3;
@@ -3542,6 +3544,7 @@ function xyEnhancedAttack(h, target) {
     h.setStatus('強化普攻', 1.0);
     const stamp = (h.xySeq = (h.xySeq || 0) + 1);
     const alive = () => isRunning && h.alive && h.xySeq === stamp;
+    setTimeout(() => { if (h.xySeq === stamp) h.xyBusy = false; }, 1100);   // 全程約 1 秒，結束後才能放技能
     setTimeout(() => {   // 蓄力 0.3 秒後衝向敵人
         if (!alive()) return;
         let c = clampPosition(target.x, target.y, h.radius);
@@ -3556,6 +3559,11 @@ function xyEnhancedAttack(h, target) {
                     damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(d)}`, color: '#c084fc', life: 0.8 });
                 }
             });
+            {   // 爆炸時刷新技能：一技強普→2 技、二技強普→3 技、三技強普→1 技（各減 5 秒冷卻）
+                let nextId = fromSkill === 1 ? 2 : (fromSkill === 2 ? 3 : (fromSkill === 3 ? 1 : 0));
+                let cds = h.isPlayer ? skillCooldowns : h.aiCds;
+                if (nextId && cds) cds[nextId] = Math.max(0, (cds[nextId] || 0) - 5);
+            }
             setTimeout(() => {   // 0.3 秒後向指定方向位移 240，並累積 60 能量
                 if (!alive()) return;
                 let dx, dy;
@@ -3586,7 +3594,7 @@ function xyFoxOrbTick() {
                 if (o.cast.enh) {
                     let ex = calcRandomDmg(300 + o.cast.pAtk * 0.2);
                     e.takeDamage(ex, o.team, 'magical', o.owner); total += ex;
-                    o.owner.hp = Math.min(o.owner.maxHp, o.owner.hp + total * 0.5 * healMult(o.owner));
+                    o.owner.hp = Math.min(o.owner.maxHp, o.owner.hp + total * 0.1 * healMult(o.owner));
                 }
             }
             if (!e.xySlowed) { e.xySlowed = true; e.isSlowed = true; e.slowFactor = 0.4; setTimeout(() => { if (e) { e.isSlowed = false; e.xySlowed = false; } }, 1000); }
@@ -4305,7 +4313,7 @@ function getCurrentPlayerAttackRange() { return getAttackRangeOf(player); }
 function getAttackRangeOf(player) {
     if (!player) return 200;
     let attackRange = player.range;
-    if (player.heroKey === 'xuanying' && (player.xyEnhCount || 0) > 0) attackRange = 240;   // 強化普攻為長距離
+    if (player.heroKey === 'xuanying' && (player.xyEnhType || 0) > 0) attackRange = 240;   // 強化普攻為長距離
     if (player.heroKey === 'liliana') {
         attackRange = player.lilianaForm === 'human' ? 240 : 60;
         if (player.lilianaForm === 'fox' && player.lilianaFoxAutoReady) {
@@ -4667,7 +4675,7 @@ function performAttackAs(player, mode = 'normal') {
             return;
         }
 
-        if (player.heroKey === 'xuanying' && (player.xyEnhCount || 0) > 0) { xyEnhancedAttack(player, nearestTarget); return; }
+        if (player.heroKey === 'xuanying' && (player.xyEnhType || 0) > 0) { xyEnhancedAttack(player, nearestTarget); return; }
         if (player.heroKey === 'slimz') {
             player.atkCooldown = Math.round(currentInterval * equipAtkSpeedMult * 60);
             player.attackLockTimer = Math.round((player.heroData.atkRecovery || 0.1) * 60);
@@ -4947,7 +4955,7 @@ function executeAiSkill(aiObj, skillId, dirX, dirY) {
 function healMult(h) {
     if (!h) return 1;
     let m = (h.heroKey === 'florentino' && (h.florentinoUltTimer || 0) > 0) ? 2 : 1;
-    if (h.heroKey === 'xuanying') m *= 1.25;   // 被動：+25% 恢復效果
+    if (h.heroKey === 'xuanying' && xyTier(h) >= 4) m *= 1.3;   // 25%～1% 段：+30% 恢復量
     if ((h.soulBindTimer || 0) > 0) m *= Math.max(0, 1 - 0.3 * (h.soulBindStacks || 0));
     if (h.equipBonuses && h.equipBonuses.hasDruidSynergy && h.maxHp > 0) {
         let lostPct = Math.max(0, 1 - (h.hp / h.maxHp));
@@ -5000,10 +5008,10 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
     }
 
     if (heroKey === 'xuanying') {
+        if (player.xyBusy) return;   // 強普過程中不可使用技能
         let enh = (player.xyEnergy || 0) >= 100;   // 能量 ≥100：消耗 100 並強化此技能
         if (enh) player.xyEnergy -= 100;
-        player.xyEnhCount = Math.min(3, (player.xyEnhCount || 0) + 1);   // 使用技能 +1 發強化普攻，最多儲存 3 發
-        const refresh = (id) => { skillCooldowns[id] = Math.max(0, (skillCooldowns[id] || 0) - 5); };
+        player.xyEnhType = skillId;   // 使用技能後下一次普攻變強普；強普不可疊加，以最後使用的技能為準
         if (skillId === 1) {
             skillCooldowns[1] = 11 * cdrMult;
             let ox = player.x, oy = player.y;
@@ -5023,12 +5031,12 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
                 }
             });
             xyGain(player, 20 * n);
-            if (enh) { player.setCC('霸體', 2); refresh(2); }
+            if (enh) player.setCC('霸體', 2);
         } else if (skillId === 2) {
             skillCooldowns[2] = 11 * cdrMult;
             player.startDash(player.x + dirX * 150, player.y + dirY * 150, 38);
             let cast = { hits: new Map(), enh: enh, base: 500 + (sLv - 1) * 50 + pAtkBonus * 0.6, pAtk: pAtkBonus };
-            if (enh) { player.setCC('霸體', 2); refresh(3); }
+            if (enh) player.setCC('霸體', 2);
             setTimeout(() => {   // 到達終點 0.2 秒後，360 度每 30 度一顆法球
                 if (!isRunning || !player.alive) return;
                 for (let k = 0; k < 12; k++) {
@@ -5040,7 +5048,7 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             skillCooldowns[3] = 11 * cdrMult;
             player.attackLockTimer = Math.max(player.attackLockTimer, 24);
             player.setStatus('蓄力', 0.4);
-            if (enh) { player.setCC('霸體', 2); refresh(1); xyGain(player, 160); player.xyRedTimer = 3; }
+            if (enh) { player.setCC('霸體', 2); xyGain(player, 160); player.xyRedTimer = 1; }
             setTimeout(() => {
                 if (!isRunning || !player.alive) return;
                 let d = 1200 + (sLv - 1) * 60 + pAtkBonus * 1.2;
@@ -6585,8 +6593,8 @@ function updateStatusBuffBar() {
     if ((player.thornActiveTimer || 0) > 0) {
         items.push({ name: '反彈傷害', icon: '反甲', timer: player.thornActiveTimer, border: '#fca5a5', color: '#fca5a5' });
     }
-    if (player.heroKey === 'xuanying' && (player.xyEnhCount || 0) > 0) {
-        items.push({ name: `強化普攻 ${player.xyEnhCount}發`, icon: '強普', timer: 0, border: '#f59e0b', color: '#fbbf24' });
+    if (player.heroKey === 'xuanying' && (player.xyEnhType || 0) > 0) {
+        items.push({ name: `強化普攻（${player.xyEnhType}技）`, icon: '強普', timer: 0, border: '#f59e0b', color: '#fbbf24' });
     }
     if (player.equipBonuses.hasTwilight && (player.twilightStacks || 0) > 0) {
         items.push({ name: `暮光 ${player.twilightStacks}層`, icon: '暮光', timer: player.twilightTimer || 0, border: '#c084fc', color: '#c084fc' });
