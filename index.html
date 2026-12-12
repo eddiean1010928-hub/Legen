@@ -3484,8 +3484,7 @@ function suTick(h) {
     const lv = h.isPlayer ? skillLevels : (h.aiLvls || {});
     for (let sid = 1; sid <= 2; sid++) {
         if (!lv[sid]) continue;
-        if (h.suCharges[sid] <= 0) { h.suStarted = h.suStarted || {}; h.suStarted[sid] = true; }   // 第一次用完（0 發）才開始充能
-        if (h.suCharges[sid] < SU_MAX_CHARGES && h.suStarted && h.suStarted[sid]) {
+        if (h.suCharges[sid] < SU_MAX_CHARGES) {   // 技能至少 1 等就會充能
             h.suProg[sid] += 1 / 60;
             if (h.suProg[sid] >= suInterval(h, sid)) { h.suProg[sid] = 0; h.suCharges[sid]++; }
         } else h.suProg[sid] = 0;
@@ -3669,7 +3668,7 @@ function sjDash(h) {   // 三技的一段位移（150）
     let pAtk = h.getEffectiveAtk();
     let collided = false;
     entities.forEach(e => {
-        if (e.alive && e.team !== h.team && !(e instanceof Building) && !e.isUntargetable && inDirRect(e, ox, oy, dx, dy, 150, 40 + e.radius)) {
+        if (e.alive && e.team !== h.team && !(e instanceof Building) && !e.isUntargetable && inDirRect(e, ox, oy, dx, dy, 150, 50 + e.radius)) {
             let d = calcRandomDmg(400 + pAtk * 0.2);
             e.takeDamage(d, h.team, 'physical', h);
             damageTexts.push({ x: e.x, y: e.y - 40, value: `${Math.floor(d)}`, color: '#fbbf24', life: 0.8 });
@@ -3680,13 +3679,15 @@ function sjDash(h) {   // 三技的一段位移（150）
         if (o.team !== h.team) return;
         let px = o.x - ox, py = o.y - oy;
         let t = Math.max(0, Math.min(150, px * dx + py * dy));
-        if (Math.hypot(px - dx * t, py - dy * t) <= 45) collided = true;
+        if (Math.hypot(px - dx * t, py - dy * t) <= 60) collided = true;
     });
-    let ch = h.sjChain || (h.sjChain = { count: 0, limit: 3, t: 2.5 });
+    let ch = h.sjChain || (h.sjChain = { count: 0, enh: 0, t: 3, pause: 0 });
     ch.count++;
-    if (collided && ch.count < ch.limit) {
-        ch.t = 2.5;   // 可以再次用搖桿位移
-        h.setStatus(`颯枷·位移 ${ch.count}/${ch.limit}`, 2.5);
+    // 繼續位移的條件：第 1、2 次要撞到敵人或自身技能；第 3 次要撞到且大招期間用過至少 1 次強普；第 4 次要撞到且至少用過 2 次強普；第 5 次之後直接起飛
+    let goOn = (ch.count <= 2) ? collided : (ch.count === 3 ? (collided && ch.enh >= 1) : (ch.count === 4 ? (collided && ch.enh >= 2) : false));
+    if (goOn) {
+        ch.t = 3; ch.pause = 0.4;   // 停住，等左搖桿再次移動
+        h.setStatus(`颯枷·位移 ${ch.count}（推左搖桿繼續）`, 3);
         if (!h.isPlayer) setTimeout(() => { if (isRunning && h.alive && h.sjChain) sjDash(h); }, 450);
     } else sjEndChain(h);
 }
@@ -3711,8 +3712,7 @@ function sjEndChain(h) {
 function sjTick(h) {
     if (!h.sjCharges) { h.sjCharges = { 2: 1 }; h.sjProg = { 2: 0 }; }
     if (sjLv(h, 2) > 0) {
-        if (h.sjCharges[2] <= 0) h.sjStarted = true;   // 第一次用完（0 發）才開始充能
-        if (h.sjCharges[2] < SJ_MAX_CHARGES && h.sjStarted) {
+        if (h.sjCharges[2] < SJ_MAX_CHARGES) {   // 技能至少 1 等就會充能
             h.sjProg[2] += 1 / 60;
             if (h.sjProg[2] >= sjInterval(h)) { h.sjProg[2] = 0; h.sjCharges[2]++; }
         } else h.sjProg[2] = 0;
@@ -3724,7 +3724,8 @@ function sjTick(h) {
     }
     if (h.sjChain) {
         h.sjChain.t -= 1 / 60;
-        if (h.isPlayer && !h.isDashing && Math.hypot(joystickDir.x, joystickDir.y) > 0.3) sjDash(h);   // 靠左搖桿位移，不用重按大招
+        if (h.sjChain.pause > 0) h.sjChain.pause -= 1 / 60;
+        else if (h.isPlayer && !h.isDashing && Math.hypot(joystickDir.x, joystickDir.y) > 0.3) sjDash(h);   // 靠左搖桿位移，不用重按大招
         if (h.sjChain && h.sjChain.t <= 0) sjEndChain(h);
     }
     if (h.sjFlight) {
@@ -4883,7 +4884,7 @@ function performAttackAs(player, mode = 'normal') {
                 player.attackLockTimer = Math.round(0.3 * 60);
                 let ang = Math.atan2(nearestTarget.y - player.y, nearestTarget.x - player.x);
                 sjBolts.push({ kind: 'enh', x: player.x, y: player.y, dx: Math.cos(ang), dy: Math.sin(ang), traveled: 0, max: 420, speed: 14, owner: player, team: player.team, dmg: 300 + player.getFullStats().mAtk * 1.0, hit: new Set() });
-                if (player.sjChain) { if (player.sjChain.limit < 5) player.sjChain.limit++; sjAddStacks(player, 4); }   // 三技期間：+1 段位移、+4 風煞
+                if (player.sjChain) { player.sjChain.enh++; sjAddStacks(player, 4); }   // 三技期間：記錄強普次數（解鎖第 4、5 段位移）、+4 風煞
                 if (player === getHumanPlayer()) updateSkillUI();
                 return;
             }
@@ -5239,7 +5240,7 @@ function castSkillAs(player, skillCooldowns, skillLevels, skillId, dirX, dirY, c
             if (player.sjChain) { sjEndChain(player); }   // 位移中再按一次三技：直接停下來
             else {
                 if (skillCooldowns[3] > 0) return;
-                player.sjChain = { count: 0, limit: 3, t: 3 };   // 先待命，等左搖桿有動作才開始位移
+                player.sjChain = { count: 0, enh: 0, t: 3, pause: 0 };   // 先待命，等左搖桿有動作才開始位移
                 player.setStatus('颯枷·待命（推左搖桿位移）', 3);
                 if (!isHumanCaster) sjDash(player);   // AI：直接朝最近的敵人位移
             }
@@ -7564,6 +7565,17 @@ function gameLoop() {
         ctx.fillStyle = '#fef9c3'; ctx.shadowColor = '#facc15'; ctx.shadowBlur = 14;
         ctx.beginPath(); ctx.arc(b.x, b.y, 12, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
+    });
+    entities.forEach(h => {
+        if (!(h instanceof Hero) || !h.alive || h.heroKey !== 'sajia') return;
+        if (h.sjChain) {
+            ctx.save(); ctx.fillStyle = 'rgba(56, 189, 248, 0.10)'; ctx.strokeStyle = 'rgba(125, 211, 252, 0.8)'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(h.x, h.y, 150, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+        }
+        if (h.sjFlight) {
+            ctx.save(); ctx.fillStyle = 'rgba(190, 242, 100, 0.12)'; ctx.strokeStyle = 'rgba(190, 242, 100, 0.85)'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(h.x, h.y, 120, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+        }
     });
     sjOrbs.forEach(o => {
         ctx.save();
